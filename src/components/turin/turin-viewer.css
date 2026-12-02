@@ -280,8 +280,3 @@
   letter-spacing: 0.06em;
   border-bottom: none;
 }
-.tv-note {
-  margin-top: 0.75rem;
-  font-size: 0.76rem;
-  color: var(--color-muted-foreground, #56655c);
-}
