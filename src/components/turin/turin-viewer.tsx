@@ -72,10 +72,9 @@ export function TurinViewer() {
           <div className="tv-title tv-panel">
             <h1>Torino Urban Twin</h1>
             <p>
-              Environmental digital twin of the Po&ndash;Stura confluence study area. Every city
-              object (buildings, vegetation, squares, land-use areas, water and bridges) and street
-              tree carries satellite measurements. Press <b>Stress</b> to highlight the objects under
-              environmental stress; click any object for its values.
+              Environmental digital twin of the Po&ndash;Stura confluence study area. Press{" "}
+              <b>Stress</b> to highlight the objects under environmental stress; click any object for
+              its values.
             </p>
             <div className="tv-stats">
               <div className="tv-stat">
