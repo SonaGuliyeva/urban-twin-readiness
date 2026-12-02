@@ -2,58 +2,47 @@ import { useEffect, useRef } from "react";
 import { mountTurinViewer } from "./turin-engine";
 import "./turin-viewer.css";
 
-const S2_DATES: [string, string][] = [
-  ["2018-04-22", "spring"],
-  ["2018-08-10", "summer"],
-  ["2019-04-30", "spring"],
-  ["2019-08-03", "summer"],
-  ["2020-04-11", "spring"],
-  ["2020-08-07", "summer"],
-  ["2021-04-14", "spring"],
-  ["2021-08-09", "summer"],
-  ["2022-04-19", "delivered at 14.40 m, unlike every other date"],
-  ["2022-08-02", "summer"],
-  ["2023-04-26", "spring"],
-  ["2023-08-07", "summer"],
-  ["2024-04-13", "spring"],
-  ["2024-08-08", "summer"],
-  ["2025-04-25", "spring"],
-  ["2025-08-05", "summer"],
-  ["2022-01-22", "winter reference"],
-  ["2022-09-18", "early autumn reference"],
-];
-
-const OTHER_SOURCES: string[][] = [
+// Satellite scenes actually behind the screening numbers.
+const SAT_SOURCES: string[][] = [
   [
     "SDGSAT-1 TIS",
-    "2022-07-22 09:38 UTC",
-    "B2, B3 (L4B)",
+    "22 Jul 2022",
+    "B2, B3 (L4B thermal)",
     "30 m",
-    "land surface temperature; one clear-sky scene",
+    "surface-heat criterion (relative LST threshold); scene KX10_TIS_20220722",
   ],
-  ["PlanetScope", "2022 summer", "RGB + NIR", "3 m", "high-cadence greenness and change"],
   [
-    "Leica CityMapper-2, airborne",
-    "2022-01",
-    "RGB + NIR",
-    "5 cm / 0.5 m",
-    "ground sealing and canopy, flown along the road corridors",
+    "Sentinel-2 MSI",
+    "21 Jan · 19 Apr · 02 Aug · 18 Sep 2022",
+    "B04, B08, B11, B8A",
+    "10–20 m",
+    "NDVI / NDWI / NDMI; the 02 Aug scene drives low summer greenness",
   ],
-  ["Airborne LiDAR, DTM and DSM", "2022-01", "—", "2 m", "height above nearest drainage"],
   [
-    "PGRA flood hazard maps",
-    "in force",
-    "vector",
-    "—",
-    "modelled flood exposure, Po River District Authority",
+    "Sentinel-2 MSI, summer baseline",
+    "summers 2018–2025",
+    "B04, B08, B11, B8A",
+    "10–20 m",
+    "interannual drought z-scores",
   ],
-  ["Copernicus EMS, EMSR192", "2016-11", "vector", "—", "flood extent actually observed"],
   [
-    "City of Turin topographic database + street-tree census",
+    "PlanetScope SuperDove",
+    "2025: 15 Aug, 29 Sep, 25 Oct, 22 Nov, 14 Dec · 2026: 11 Jan, 24 Feb, 26 Mar, 25 Apr, 10 Jul",
+    "8-band SR + udm2",
+    "3 m",
+    "object-level greenness and declared support (measured vs context); 15 Aug 2025 and 10 Jul 2026 give the measured greenness",
+  ],
+];
+
+// Vector / model inputs behind two criteria — not satellite scenes.
+const NON_SAT_SOURCES: string[][] = [
+  ["PGRA flood-hazard maps", "in force", "vector", "—", "flood exposure"],
+  [
+    "City of Turin CityGML + street-tree census",
     "2025",
-    "vector",
+    "vector / model",
     "—",
-    "the city objects and trees themselves",
+    "the city objects and street trees themselves",
   ],
 ];
 
@@ -135,15 +124,14 @@ export function TurinViewer() {
       <div className="tv-foot">
         <p>
           Sentinel-2 (10&ndash;20&nbsp;m) &middot; SDGSAT-1 thermal (30&nbsp;m,
-          22&nbsp;July&nbsp;2022) &middot; PlanetScope (3&nbsp;m) &middot; airborne imagery and LiDAR
-          (5&nbsp;cm / 0.5&nbsp;m, January&nbsp;2022) &middot; PGRA flood hazard maps &middot;
-          Copernicus EMS EMSR192 (November&nbsp;2016). City objects and street trees derived from
-          Citt&agrave; di Torino open geodata,{" "}
+          22&nbsp;July&nbsp;2022) &middot; PlanetScope SuperDove (3&nbsp;m) &middot; PGRA
+          flood-hazard maps. City objects and street trees from Citt&agrave; di Torino CityGML and
+          the street-tree census,{" "}
           <a href="https://creativecommons.org/licenses/by/4.0/">CC&nbsp;BY&nbsp;4.0</a>. Meant for
           spotting and prioritising problems, not for detailed design.
         </p>
         <details>
-          <summary>The satellite scenes behind these numbers</summary>
+          <summary>The sources behind these numbers</summary>
           <div className="tv-table">
             <table>
               <thead>
@@ -156,16 +144,17 @@ export function TurinViewer() {
                 </tr>
               </thead>
               <tbody>
-                {S2_DATES.map(([d, n]) => (
-                  <tr key={d}>
-                    <td>Sentinel-2 MSI</td>
-                    <td>{d}</td>
-                    <td>B04, B08, B11, B8A</td>
-                    <td>10 m / 20 m</td>
-                    <td>{n}</td>
+                {SAT_SOURCES.map((r) => (
+                  <tr key={r[0]}>
+                    {r.map((c, i) => (
+                      <td key={i}>{c}</td>
+                    ))}
                   </tr>
                 ))}
-                {OTHER_SOURCES.map((r) => (
+                <tr className="tv-group">
+                  <td colSpan={5}>Non-satellite inputs, behind two criteria</td>
+                </tr>
+                {NON_SAT_SOURCES.map((r) => (
                   <tr key={r[0]}>
                     {r.map((c, i) => (
                       <td key={i}>{c}</td>
@@ -175,6 +164,10 @@ export function TurinViewer() {
               </tbody>
             </table>
           </div>
+          <p className="tv-note">
+            Also in the archive but not used for these numbers: a Tanager hyperspectral scene
+            (20&nbsp;March&nbsp;2026).
+          </p>
         </details>
       </div>
     </div>
