@@ -1,424 +1,459 @@
 // @ts-nocheck
-/* eslint-disable */
-// Imperative canvas engine ported from the published "Turin Object Screening" viewer.
+// Torino Urban Twin viewer — three.js engine, ported from the published artifact
+// (https://claude.ai/artifact/ALT1kShJGe7oE3MG12Cdks) and adapted to mount into a
+// contained element with a disposable cleanup. Data: public/data/turin/{objects,scene}.json.
+import * as THREE from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+
 export function mountTurinViewer(root: HTMLElement, base: string): () => void {
-"use strict";
-var cv=root.querySelector("#tv-c"),ctx=cv.getContext("2d"),panel=root.querySelector("#panel"),
-    loading=root.querySelector("#loading"),legend=root.querySelector("#legend");
-var css=getComputedStyle(root);
-function tok(n){return css.getPropertyValue(n).trim();}
-var SEV=[tok("--s0"),tok("--s1"),tok("--s2"),tok("--s3")];
-var BASE_COL={bld:tok("--c-bld"),veg:tok("--c-veg"),sq:tok("--c-sq"),road:tok("--c-road"),wat:tok("--c-wat"),land:tok("--c-land"),brg:tok("--c-road")};
-var NODATA=tok("--nodata");
+  const q = (sel: string) => root.querySelector(sel) as HTMLElement | null;
+  const stage = q(".tv-stage");
+  if (!stage) return () => {};
+  const loadEl = q(".tv-load");
 
-var SETS=[{file:base+"study_area.json",kind:"aoi"},{file:base+"land_use.json",kind:"land"},
-          {file:base+"bridges.json",kind:"brg"},
-          {file:base+"water.json",kind:"wat"},
-          {file:base+"vegetation.json",kind:"veg"},{file:base+"squares.json",kind:"sq"},
-          {file:base+"roads.json",kind:"road"},{file:base+"buildings.json",kind:"bld"}];
-var LAYER={land:0,wat:1,veg:2,sq:3,brg:4,road:5,bld:6};
-// In the screening view the legend doubles as a filter: each row can be switched off
-// so that only the objects of interest stay on screen.
-var FILT={};                       // "<mode>:<bucket>" -> false when switched off
-var FKEYS={screening:["0","1","2","3","wat"],
-           heat:["h0","h1","h2","nm","wat"],
-           drought:["d0","d1","d2","wat"],
-           flood:["f0","f1","f2","f3"],
-           green:["g0","g1","g2","gd","nm"]};
-// Which legend row an object belongs to, matching colourOf exactly. Roads are coloured
-// by their own criteria count in every view, so outside the screening view they sit in
-// no row of the legend and are never filtered; the same holds for anything unclassified.
-function bucket(f){
-  var p=f.p;
-  if(mode==="screening"){
-    if(f.kind==="wat")return "wat";
-    return String(Math.min(3,(f.kind==="road")?(+p.n_criteria||0):(+p.N_INDICATORS||0)));
-  }
-  if(f.kind==="road")return null;
-  if(mode==="heat"){
-    if(f.kind==="wat")return "wat";
-    var v=p.LST_MEASURED_C; if(v==null)return "nm";
-    return v<39?"h0":(v<41?"h1":"h2");
-  }
-  if(mode==="drought"){
-    if(f.kind==="wat")return "wat";
-    var y=+p.N_YEARS_STRESSED||0;
-    return y===0?"d0":(y<3?"d1":"d2");
-  }
-  if(mode==="green"){
-    if(p.GREEN_INFRA_DEFICIT==="yes")return "gd";
-    var k=p.CANOPY_PCT; if(k==null)return "nm";
-    return k>=30?"g0":(k>=10?"g1":"g2");
-  }
-  if(mode==="flood"){
-    if(p.FLOODED_2016==="yes")return "f3";
-    var q=+p.PGRA_M_PCT||0;
-    return q<=0?"f0":(q>=100?"f2":"f1");
-  }
-  return null;
-}
-function shown(f){ var k=bucket(f); return k===null||FILT[mode+":"+k]!==false; }
-var feats=[],lon0=0,lat0=0,mx=1,my=1,ready=false;
-var yaw=-0.42,elev=0.62,zoom=1,mode="screening",sel=null,dragging=false;
+  let disposed = false;
+  let renderer: THREE.WebGLRenderer | null = null;
+  let controls: OrbitControls | null = null;
+  let ro: ResizeObserver | null = null;
+  const teardown: Array<() => void> = [];
 
-function lerp(a,b,t){return a+(b-a)*t;}
-function mix(c1,c2,t){return "rgb("+Math.round(lerp(c1[0],c2[0],t))+","+Math.round(lerp(c1[1],c2[1],t))+","+Math.round(lerp(c1[2],c2[2],t))+")";}
-function rgb(h){h=h.replace("#","");if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
-  return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
-function shade(col,k){var m=/rgb\((\d+),(\d+),(\d+)\)/.exec(col);var c=m?[+m[1],+m[2],+m[3]]:rgb(col);
-  return "rgb("+Math.round(c[0]*k)+","+Math.round(c[1]*k)+","+Math.round(c[2]*k)+")";}
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = () => {
+    const t = document.documentElement.getAttribute("data-theme");
+    return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  };
 
-function rings(g){ // -> array of coordinate rings (outer rings only)
-  if(!g)return [];
-  if(g.type==="Polygon")return [g.coordinates[0]];
-  if(g.type==="MultiPolygon")return g.coordinates.map(function(p){return p[0];});
-  if(g.type==="LineString")return [g.coordinates];
-  if(g.type==="MultiLineString")return g.coordinates;
-  return [];
-}
+  (async () => {
+    const [O, S] = await Promise.all([
+      fetch(base + "objects.json").then((r) => r.json()),
+      fetch(base + "scene.json").then((r) => r.json()),
+    ]);
+    if (disposed) return;
 
-Promise.all(SETS.map(function(s){return fetch(s.file).then(function(r){return r.json();})
-  .then(function(j){return {kind:s.kind,json:j};}).catch(function(){return {kind:s.kind,json:null};});}))
-.then(function(res){
-  var minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9,all=[];
-  res.forEach(function(r){ if(!r.json)return;
-    r.json.features.forEach(function(f){ all.push({kind:r.kind,p:f.properties||{},g:f.geometry}); });});
-  all.forEach(function(o){ rings(o.g).forEach(function(rg){ rg.forEach(function(c){
-    if(c[0]<minx)minx=c[0]; if(c[0]>maxx)maxx=c[0]; if(c[1]<miny)miny=c[1]; if(c[1]>maxy)maxy=c[1];});});});
-  lon0=(minx+maxx)/2; lat0=(miny+maxy)/2;
-  mx=111320*Math.cos(lat0*Math.PI/180); my=110540;
-  all.forEach(function(o){
-    var rs=rings(o.g).map(function(rg){
-      var pts=rg.map(function(c){return [(c[0]-lon0)*mx,(c[1]-lat0)*my];});
-      // normalise to counter-clockwise so wall visibility is a single test
-      var a=0; for(var i=0,n=pts.length;i<n;i++){var j=(i+1)%n; a+=pts[i][0]*pts[j][1]-pts[j][0]*pts[i][1];}
-      if(a<0)pts.reverse();
-      return pts;});
-    if(!rs.length)return;
-    var cx=0,cy=0,k=0;
-    rs.forEach(function(p){p.forEach(function(q){cx+=q[0];cy+=q[1];k++;});});
-    var h=o.kind==="bld"?Math.max(2,+o.p.HEIGHT||3):0;
-    feats.push({kind:o.kind,p:o.p,rs:rs,cx:cx/k,cy:cy/k,h:h});
-  });
-  bounds={minx:1e9,maxx:-1e9,miny:1e9,maxy:-1e9};
-  feats.forEach(function(f){ if(f.kind==="aoi")return;   // frame the objects, not the study-area square
-    f.rs.forEach(function(rg){ rg.forEach(function(q){
-    if(q[0]<bounds.minx)bounds.minx=q[0]; if(q[0]>bounds.maxx)bounds.maxx=q[0];
-    if(q[1]<bounds.miny)bounds.miny=q[1]; if(q[1]>bounds.maxy)bounds.maxy=q[1];});});});
-  ready=true; loading.hidden=true; counts(); setLegend(); resize();
-});
+    const records = O.objs; // [cls,h,screen,flood,heat,drought,green,support,lst,ring]
+    const LO = O.meta.lst_lo,
+      HI = O.meta.lst_hi;
 
-function counts(){
-  var n=0,fl=0;
-  feats.forEach(function(f){ if(f.kind==="road"||f.kind==="aoi")return; n++; if(+f.p.N_INDICATORS>0)fl++; });
-  root.querySelector("#counts").innerHTML=
-    '<div><b>'+n.toLocaleString("en")+'</b>objects</div>'+
-    '<div><b>'+fl.toLocaleString("en")+'</b>flagged</div>'+
-    '<div><b>'+Math.round(100*fl/n)+'%</b>of all objects</div>';
-}
+    const W = () => stage.clientWidth || 1;
+    const H = () => stage.clientHeight || 1;
 
-// ---- colour by mode
-var HEAT=[rgb("#f0e4c3"),rgb("#e4a955"),rgb("#c45a2a"),rgb("#8c2416")];
-function ramp(t,stops){ t=Math.max(0,Math.min(1,t)); var s=t*(stops.length-1),i=Math.floor(s);
-  if(i>=stops.length-1)return "rgb("+stops[stops.length-1].join(",")+")"; return mix(stops[i],stops[i+1],s-i);}
-function colourOf(f){
-  var p=f.p;
-  if(f.kind==="road"){ return (+p.n_criteria>0)?SEV[Math.min(3,+p.n_criteria)]:BASE_COL.road; }
-  if(f.kind==="wat"&&mode!=="flood"){ return BASE_COL.wat; }
-  if(mode==="screening"){ var n=+p.N_INDICATORS||0; return n?SEV[Math.min(3,n)]:(BASE_COL[f.kind]||SEV[0]); }
-  if(mode==="heat"){ var v=p.LST_MEASURED_C; if(v==null)return NODATA;
-    return ramp((v-36)/(44-36),HEAT); }
-  if(mode==="drought"){ var y=+p.N_YEARS_STRESSED; if(!y)return BASE_COL[f.kind]||SEV[0];
-    return ramp(y/5,[rgb("#e8d6a0"),rgb("#c98a2e"),rgb("#8c3b1e")]); }
-  if(mode==="green"){ if(p.GREEN_INFRA_DEFICIT==="yes")return "rgb(158,47,28)";
-    var k=p.CANOPY_PCT; if(k==null)return NODATA;
-    return ramp(Math.min(1,k/45),[rgb("#e7e2d2"),rgb("#9db882"),rgb("#3f6b3a")]); }
-  if(mode==="flood"){ if(p.FLOODED_2016==="yes")return "rgb(30,90,150)";
-    var q=+p.PGRA_M_PCT; if(!q)return BASE_COL[f.kind]||SEV[0];
-    return ramp(q/100,[rgb("#b8cfe0"),rgb("#2e6c9e")]); }
-  return SEV[0];
-}
-var LEG={
- screening:["All four objectives",[[BASE_COL.bld,"nothing flagged"],[SEV[1],"1 indicator"],[SEV[2],"2 indicators"],[SEV[3],"3 or more"],[BASE_COL.wat,"water"]]],
- heat:["Reduce urban heat · surface temperature, 22 July 2022",[["rgb(240,228,195)","below 39 °C"],["rgb(214,142,70)","39 to 41 °C"],["rgb(140,36,22)","41 °C and above"],[NODATA,"object smaller than one pixel"],[BASE_COL.wat,"water, not measured"]]],
- drought:["Prepare for drought · summers under stress, 2018–2025",[[BASE_COL.bld,"none"],["rgb(213,168,92)","1 to 2 years"],["rgb(177,106,40)","3 to 4 years"],[BASE_COL.wat,"water, not assessed"]]],
- flood:["Reduce river flood risk · exposure",[[SEV[0],"outside the hazard zone"],["rgb(184,207,224)","partly in the hazard zone"],["rgb(46,108,158)","fully in the hazard zone"],["rgb(30,90,150)","flooded in November 2016"]]],
- green:["Expand green and blue infrastructure · tree canopy",[["rgb(63,107,58)","30 % and above under tree crowns"],["rgb(157,184,130)","10 to 30 %"],["rgb(231,226,210)","below 10 %"],["rgb(158,47,28)","little greenery and much sealed surface"],[NODATA,"canopy not measured"]]]
-};
-function setLegend(){ var L=LEG[mode]; legend.hidden=false;
-  root.querySelector("#legend-title").textContent=L[0];
-  var body=root.querySelector("#legend-body"), keys=FKEYS[mode]||[];
-  var h=L[1].map(function(r,i){
-    var k=keys[i];
-    if(!k) return '<div class="row"><span class="sw" style="background:'+r[0]+'"></span>'+r[1]+'</div>';
-    return '<label class="row"><input type="checkbox" data-b="'+k+'"'+
-           (FILT[mode+":"+k]!==false?" checked":"")+
-           '><span class="sw" style="background:'+r[0]+'"></span>'+r[1]+'</label>';}).join("");
-  var tot=0,vis=0;
-  feats.forEach(function(f){ if(f.kind==="road"||f.kind==="aoi")return; tot++; if(shown(f))vis++; });
-  if(vis!==tot) h+='<div class="shown">'+vis.toLocaleString("en")+' of '+
-                   tot.toLocaleString("en")+' objects shown</div>';
-  body.innerHTML=h;
-  Array.prototype.forEach.call(body.querySelectorAll("input[data-b]"),function(cb){
-    cb.addEventListener("change",function(){
-      FILT[mode+":"+cb.getAttribute("data-b")]=cb.checked;
-      if(sel&&!shown(sel)){ sel=null; show(null); }
-      setLegend(); draw();
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.domElement.style.cssText = "display:block;width:100%;height:100%;touch-action:none";
+    stage.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(50, W() / H(), 1, 16000);
+    controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.maxPolarAngle = Math.PI * 0.495;
+    controls.minDistance = 40;
+    controls.maxDistance = 3600;
+    controls.autoRotate = !reduce;
+    controls.autoRotateSpeed = 0.32;
+
+    function skyTex(a: string, b: string) {
+      const c = document.createElement("canvas");
+      c.width = 4;
+      c.height = 256;
+      const x = c.getContext("2d")!,
+        g = x.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0, a);
+      g.addColorStop(1, b);
+      x.fillStyle = g;
+      x.fillRect(0, 0, 4, 256);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+    const sun = new THREE.DirectionalLight(0xffffff, 1);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    const SH = (O.meta.size_m || 2700) * 0.62;
+    Object.assign(sun.shadow.camera, {
+      left: -SH,
+      right: SH,
+      top: SH,
+      bottom: -SH,
+      near: 1,
+      far: SH * 4,
     });
-  });
-}
+    sun.shadow.bias = -0.0004;
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x4a5a44, 0.9);
+    const amb = new THREE.AmbientLight(0xffffff, 0.25);
+    scene.add(sun, hemi, amb);
 
-// ---- projection
-var W=0,H=0,scale=1,ox=0,oy=0,base=1,bounds=null;
-function project(x,y,z){ var c=Math.cos(yaw),s=Math.sin(yaw);
-  var X=x*c-y*s, Y=x*s+y*c;
-  return [ox+X*scale, oy-(Y*Math.sin(elev)+z*Math.cos(elev))*scale];
-}
-function resize(){
-  var r=cv.parentNode.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);
-  W=Math.max(1,Math.round(r.width)); H=Math.max(1,Math.round(r.height));
-  cv.width=W*d; cv.height=H*d; ctx.setTransform(d,0,0,d,0,0);
-  draw();
-}
-function frame(){ // keep the district centred and filling the view as the camera turns
-  if(!bounds)return;
-  var c=Math.cos(yaw),s=Math.sin(yaw),se=Math.sin(elev),xs=[],ys=[];
-  [[bounds.minx,bounds.miny],[bounds.maxx,bounds.miny],[bounds.maxx,bounds.maxy],[bounds.minx,bounds.maxy]]
-    .forEach(function(p){ xs.push(p[0]*c-p[1]*s); ys.push((p[0]*s+p[1]*c)*se); });
-  var x1=Math.min.apply(null,xs),x2=Math.max.apply(null,xs),
-      y1=Math.min.apply(null,ys),y2=Math.max.apply(null,ys);
-  base=Math.min(W*0.92/Math.max(1,x2-x1), H*0.84/Math.max(1,y2-y1));
-  scale=base*zoom;
-  ox=W/2-(x1+x2)/2*scale; oy=H/2+(y1+y2)/2*scale;
-}
-function draw(){
-  ctx.clearRect(0,0,W,H);
-  if(!ready)return;
-  frame();
-  var aoi=null;
-  for(var ai=0;ai<feats.length;ai++) if(feats[ai].kind==="aoi"){ aoi=feats[ai]; break; }
-  if(aoi){ ctx.strokeStyle="rgba(90,96,100,.55)"; ctx.lineWidth=1.2; ctx.setLineDash([7,5]);
-    aoi.rs.forEach(function(rg){ ctx.beginPath();
-      for(var k=0;k<rg.length;k++){ var q=project(rg[k][0],rg[k][1],0); k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]); }
-      ctx.closePath(); ctx.stroke(); });
-    ctx.setLineDash([]); }
-  // Flat ground polygons are coplanar, so sorting them by depth alone is arbitrary and a
-  // land-use area can land on top of the river. Stack them by layer first; buildings are
-  // extruded and still need the painter's algorithm among themselves.
-  var order=feats.filter(function(f){return f.kind!=="aoi"&&shown(f);}).sort(function(a,b){
-    var ra=LAYER[a.kind]||0, rb=LAYER[b.kind]||0;
-    if(ra!==rb)return ra-rb;
-    var ca=Math.cos(yaw),sa=Math.sin(yaw);
-    var ya=a.cx*sa+a.cy*ca, yb=b.cx*sa+b.cy*ca;
-    if(yb!==ya)return yb-ya;
-    return a.h-b.h;});
-  var fast=dragging;
-  for(var i=0;i<order.length;i++){
-    var f=order[i],col=colourOf(f),isSel=(f===sel);
-    if(f.kind==="road"){
-      ctx.strokeStyle=isSel?tok("--accent"):col; ctx.lineWidth=isSel?4.5:3; ctx.lineJoin="round"; ctx.lineCap="round";
-      f.rs.forEach(function(rg){ ctx.beginPath();
-        for(var k=0;k<rg.length;k++){var q=project(rg[k][0],rg[k][1],0.4); k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}
-        ctx.stroke(); });
-      continue;
+    // ground / roads / aoi
+    const size = O.meta.size_m * 1.15;
+    const backdrop = new THREE.Mesh(
+      new THREE.PlaneGeometry(size * 2.6, size * 2.6),
+      new THREE.MeshStandardMaterial({ color: 0x89997b, roughness: 1 }),
+    );
+    backdrop.rotation.x = -Math.PI / 2;
+    backdrop.position.y = -0.8;
+    scene.add(backdrop);
+    const aoiShape = new THREE.Shape();
+    aoiShape.moveTo(O.aoi[0][0], -O.aoi[0][1]);
+    for (let i = 1; i < O.aoi.length; i++) aoiShape.lineTo(O.aoi[i][0], -O.aoi[i][1]);
+    const groundGeo = new THREE.ShapeGeometry(aoiShape);
+    groundGeo.rotateX(-Math.PI / 2);
+    const ground = new THREE.Mesh(
+      groundGeo,
+      new THREE.MeshStandardMaterial({ color: 0x7d9a5e, roughness: 1 }),
+    );
+    ground.position.y = -0.03;
+    ground.receiveShadow = true;
+    scene.add(ground);
+    function segGeom(list: number[][][], y: number) {
+      const p: number[] = [];
+      for (const s of list)
+        for (let i = 0; i < s.length - 1; i++)
+          p.push(s[i][0], y, s[i][1], s[i + 1][0], y, s[i + 1][1]);
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
+      return g;
     }
-    if(f.h>0&&!fast){ // walls, only the faces turned toward the viewer
-      ctx.fillStyle=shade(col,0.66);
-      for(var r0=0;r0<f.rs.length;r0++){ var rg=f.rs[r0];
-        for(var k=0;k<rg.length;k++){ var p1=rg[k],p2=rg[(k+1)%rg.length];
-          var c=Math.cos(yaw),s=Math.sin(yaw);
-          if((p2[0]-p1[0])*c-(p2[1]-p1[1])*s<=0)continue;
-          var a1=project(p1[0],p1[1],0),a2=project(p2[0],p2[1],0),
-              b2=project(p2[0],p2[1],f.h),b1=project(p1[0],p1[1],f.h);
-          ctx.beginPath();ctx.moveTo(a1[0],a1[1]);ctx.lineTo(a2[0],a2[1]);ctx.lineTo(b2[0],b2[1]);ctx.lineTo(b1[0],b1[1]);ctx.closePath();ctx.fill();
-        } }
+    const roads = new THREE.LineSegments(
+      segGeom(O.roads, 0.3),
+      new THREE.LineBasicMaterial({ color: 0x6b7a6b }),
+    );
+    scene.add(roads);
+    const aoiPos: number[] = [];
+    for (let i = 0; i < O.aoi.length - 1; i++) {
+      const a = O.aoi[i],
+        b = O.aoi[i + 1];
+      aoiPos.push(a[0], 0.4, a[1], b[0], 0.4, b[1]);
     }
-    ctx.fillStyle=col;
-    ctx.beginPath();
-    for(var r1=0;r1<f.rs.length;r1++){ var rr=f.rs[r1];
-      for(var m=0;m<rr.length;m++){ var pt=project(rr[m][0],rr[m][1],f.h); m?ctx.lineTo(pt[0],pt[1]):ctx.moveTo(pt[0],pt[1]); }
-      ctx.closePath(); }
-    ctx.fill();
-    if(isSel){ ctx.strokeStyle=tok("--accent"); ctx.lineWidth=2.5; ctx.stroke(); }
-    else if(f.kind==="bld"&&!fast&&scale>0.12){ ctx.strokeStyle="rgba(0,0,0,.14)"; ctx.lineWidth=0.5; ctx.stroke(); }
-  }
-  if(!fast){ var vg=ctx.createRadialGradient(W/2,H*0.52,Math.min(W,H)*0.25,W/2,H*0.52,Math.max(W,H)*0.72);
-    vg.addColorStop(0,"rgba(0,0,0,0)"); vg.addColorStop(1,"rgba(0,0,0,.16)");
-    ctx.fillStyle=vg; ctx.fillRect(0,0,W,H); }
-}
+    const aoiG = new THREE.BufferGeometry();
+    aoiG.setAttribute("position", new THREE.Float32BufferAttribute(aoiPos, 3));
+    scene.add(new THREE.LineSegments(aoiG, new THREE.LineBasicMaterial({ color: 0x3f5a46 })));
 
-// ---- interaction
-function inPoly(px,py,ring,h){
-  var hit=false;
-  for(var i=0,j=ring.length-1;i<ring.length;j=i++){
-    var a=project(ring[i][0],ring[i][1],h),b=project(ring[j][0],ring[j][1],h);
-    if((a[1]>py)!==(b[1]>py)&&px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0])hit=!hit;}
-  return hit;
-}
-function pick(px,py){
-  var ca=Math.cos(yaw),sa=Math.sin(yaw);
-  var order=feats.slice().sort(function(a,b){
-    var ya=a.cx*sa+a.cy*ca, yb=b.cx*sa+b.cy*ca; return ya-yb;});
-  for(var i=0;i<order.length;i++){ var f=order[i];
-    if(f.kind==="road"||f.kind==="aoi"||!shown(f))continue;
-    for(var r=0;r<f.rs.length;r++) if(inPoly(px,py,f.rs[r],f.h))return f; }
-  for(var k=0;k<feats.length;k++){ var g=feats[k]; if(g.kind!=="road"||!shown(g))continue;
-    for(var q=0;q<g.rs.length;q++){ var rg=g.rs[q];
-      for(var m=0;m<rg.length-1;m++){ var a=project(rg[m][0],rg[m][1],0.4),b=project(rg[m+1][0],rg[m+1][1],0.4);
-        var dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy; if(!L)continue;
-        var t=Math.max(0,Math.min(1,((px-a[0])*dx+(py-a[1])*dy)/L));
-        var ex=a[0]+t*dx-px,ey=a[1]+t*dy-py;
-        if(ex*ex+ey*ey<36)return g; } } }
-  return null;
-}
-var CLASS={bld:"Building",veg:"Vegetation object",sq:"Pedestrian area",road:"Road segment",wat:"Water body",land:"Land-use area",brg:"Bridge"};
-function num(v,d,u){ if(v===null||v===undefined||v==="")return null;
-  var x=+v; if(isNaN(x))return String(v); return x.toFixed(d===undefined?2:d)+(u||""); }
-function dl(rows){ var out=rows.filter(function(r){return r[1]!=null;});
-  if(!out.length)return ""; return "<dl>"+out.map(function(r){return "<dt>"+r[0]+"</dt><dd>"+r[1]+"</dd>";}).join("")+"</dl>"; }
-function grp(title,body,note,lead){ if(!body)return "";
-  return '<div class="grp"><h3>'+title+'</h3>'+(lead?'<p class="lead">'+lead+'</p>':'')+body+
-         (note?'<p class="note">'+note+'</p>':'')+'</div>'; }
-function tech(t){ return ' <span class="tech">'+t+'</span>'; }
-var PLURAL={bld:"buildings",veg:"green areas",sq:"pedestrian areas",wat:"water bodies",land:"land-use areas",brg:"bridges"};
-function heatLead(p,kind){
-  if(p.LST_MEASURED_C==null)return null;
-  var a=p.LST_ANOM_K,r=p.LST_RANK_PCT,parts=[];
-  parts.push("On the summer day measured it was "+(+p.LST_MEASURED_C).toFixed(1)+" \u00B0C here");
-  if(a!=null)parts.push(Math.abs(a).toFixed(1)+" K "+(a>=0?"warmer":"cooler")+" than the district as a whole");
-  if(r!=null)parts.push("warmer than "+Math.round(r)+" % of the "+(PLURAL[kind]||"objects"));
-  return parts.join(", ")+".";
-}
-function droughtLead(p){
-  var y=p.N_YEARS_STRESSED;
-  if(y==null)return "Drought is not assessed for this kind of object.";
-  if(+y===0)return "The greenery here held up in every summer from 2018 to 2025.";
-  return "The greenery here suffered in "+y+" of the eight summers since 2018"+
-    (p.YEARS_STRESSED?" ("+String(p.YEARS_STRESSED).split(";").join(", ")+")":"")+
-    (p.COMPOUND_HEAT_DROUGHT==="yes"?", and in 2022 that came together with unusual surface heat":"")+".";
-}
-function floodLead(p){
-  if(p.FLOODED_2016==="yes")return "This object lies inside the area that was actually under water in November 2016.";
-  var q=p.PGRA_M_PCT;
-  if(q==null)return null;
-  if(+q<=0)return "It lies outside the official river-flood hazard zone.";
-  if(+q>=99)return "It lies entirely inside the official river-flood hazard zone.";
-  return Math.round(+q)+" % of it lies inside the official river-flood hazard zone.";
-}
-function greenLead(p){
-  var c=p.CANOPY_PCT,i=p.IMPERV_SC_PCT,out=[];
-  if(c==null&&i==null)return null;
-  if(i!=null)out.push(Math.round(+i)+" % of the surface is sealed");
-  if(c!=null)out.push(Math.round(+c)+" % is under tree crowns");
-  return out.join(" and ")+".";
-}
-function trendWords(sl,pv){
-  if(sl==null)return null;
-  var w=(pv!=null&&+pv<0.05)?((+sl<0)?"getting less green":"getting greener"):"no clear trend";
-  return w+tech((+sl).toFixed(4)+" per year, p "+(pv==null?"\u2013":(+pv).toFixed(2)));
-}
-function zWords(z){
-  if(z==null)return null;
-  return ((+z>=1)?"beyond the normal range":"within the normal range")+tech((+z).toFixed(2)+" \u00D7 normal variation");
-}
+    // palette
+    const col = (h: string) => new THREE.Color(h);
+    const C = { str: col("#c0392b"), na: col("#b7bfc2") };
+    function hashO(o) {
+      const p = o[9][0];
+      const s = Math.sin(p[0] * 12.9898 + p[1] * 78.233) * 43758.5453;
+      return s - Math.floor(s);
+    }
+    function realColor(o) {
+      const cls = o[0],
+        j = hashO(o);
+      if (cls === 0) {
+        const bse = j < 0.36 ? new THREE.Color("#b0724e") : new THREE.Color("#bbb4a6");
+        return bse.offsetHSL(0, 0, (j - 0.5) * 0.08);
+      }
+      if (cls === 1) return new THREE.Color("#6f8f54").offsetHSL((j - 0.5) * 0.03, 0, (j - 0.5) * 0.08);
+      if (cls === 2) return new THREE.Color("#c6c0b2").offsetHSL(0, 0, (j - 0.5) * 0.05);
+      if (cls === 3) return new THREE.Color("#aab694").offsetHSL((j - 0.5) * 0.02, 0, (j - 0.5) * 0.07);
+      if (cls === 4) return new THREE.Color("#3b6f9a");
+      if (cls === 5) return new THREE.Color("#8f9296");
+      return new THREE.Color("#b8b0a4");
+    }
+    const GREYW = new THREE.Color("#b0b4a8");
+    const MUTE = (c) => c.clone().lerp(GREYW, 0.5);
+    const HL = (c, t, a) => c.clone().lerp(t, a);
+    let mode = "real";
+    function objColor(o) {
+      const bse = realColor(o);
+      if (mode === "screen")
+        return o[2] === 1
+          ? HL(bse, C.str, 0.82)
+          : o[2] === 2
+            ? HL(MUTE(bse), C.na, 0.35)
+            : MUTE(bse);
+      return bse;
+    }
 
-function show(f){
-  sel=f;
-  if(!f){ panel.innerHTML='<p class="empty">Select an object in the view to see the satellite measurements that were '+
-    'derived for it, and the geometry each value was measured over.</p><div class="counts" id="counts"></div>';
-    counts(); draw(); return; }
-  var p=f.p,road=f.kind==="road";
-  var n=road?(+p.n_criteria||0):(+p.N_INDICATORS||0);
-  var flag=n>0?"Stressed":"Not stressed";
-  var h='<p class="idline">'+CLASS[f.kind]+'</p><h2>'+(road?(p.TOPONIMO||("Segment "+p.id_int)):p.gml_id)+'</h2>'+
-    '<span class="chip" style="background:'+SEV[Math.min(3,n)]+'22;color:var(--ink)">'+
-    '<span class="dot" style="background:'+SEV[Math.min(3,n)]+'"></span>'+flag+
-    (n?" &middot; "+n+(n>1?" indicators":" indicator"):"")+'</span>';
-  if(!road){
-    var appl=0;
-    ["FLOOD_EXPOSURE","DROUGHT_HEAT_EXPOSURE","GREEN_INFRA_DEFICIT","DROUGHT_VEG_IMPACT"].forEach(function(k){
-      if(p[k]!=null&&p[k]!=="")appl++; });
-    if(appl)h+='<p class="lead" style="margin-top:10px">Of the '+appl+' checks that apply to this kind of object, '+
-      (n?('it fails '+n+'.'):'it passes all.')+'</p>';
-  }
+    // object meshes
+    const CLSY = { 0: 0, 1: 0.18, 2: 0.1, 3: 0.05, 4: 0.13, 5: 0.24 };
+    function shapeFromRing(r) {
+      const s = new THREE.Shape();
+      s.moveTo(r[0][0], -r[0][1]);
+      for (let i = 1; i < r.length; i++) s.lineTo(r[i][0], -r[i][1]);
+      return s;
+    }
+    const bGeos: THREE.BufferGeometry[] = [],
+      gGeos: THREE.BufferGeometry[] = [];
+    records.forEach((o, idx) => {
+      const cls = o[0],
+        ring = o[9];
+      let geo;
+      if (cls === 0) {
+        geo = new THREE.ExtrudeGeometry(shapeFromRing(ring), {
+          depth: o[1] || 6,
+          bevelEnabled: false,
+          steps: 1,
+        });
+        geo.rotateX(-Math.PI / 2);
+      } else {
+        geo = new THREE.ShapeGeometry(shapeFromRing(ring));
+        geo.rotateX(-Math.PI / 2);
+        geo.translate(0, CLSY[cls] || 0.1, 0);
+      }
+      const vc = geo.attributes.position.count;
+      const oid = new Float32Array(vc).fill(idx);
+      const cc = new Float32Array(vc * 3);
+      const c0 = objColor(o);
+      for (let i = 0; i < vc; i++) {
+        cc[i * 3] = c0.r;
+        cc[i * 3 + 1] = c0.g;
+        cc[i * 3 + 2] = c0.b;
+      }
+      geo.setAttribute("oid", new THREE.BufferAttribute(oid, 1));
+      geo.setAttribute("color", new THREE.BufferAttribute(cc, 3));
+      if (!geo.attributes.uv)
+        geo.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(vc * 2), 2));
+      (cls === 0 ? bGeos : gGeos).push(geo);
+    });
+    const bMesh = new THREE.Mesh(
+      mergeGeometries(bGeos, false),
+      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }),
+    );
+    bGeos.forEach((g) => g.dispose());
+    bMesh.castShadow = true;
+    bMesh.receiveShadow = true;
+    scene.add(bMesh);
+    const gMesh = new THREE.Mesh(
+      mergeGeometries(gGeos, false),
+      new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: 1,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
+      }),
+    );
+    gGeos.forEach((g) => g.dispose());
+    gMesh.receiveShadow = true;
+    scene.add(gMesh);
 
-  if(road){
-    var Y=function(v){return (v===true||v==="True")?"yes":"no";};
-    h+=grp("What was checked",dl([["In the river-flood hazard zone",Y(p.crit_flood)],
-      ["Unusually hot in summer",Y(p.crit_thermal)],
-      ["Greenery along the road suffered from drought",Y(p.crit_drought)],
-      ["Little greenery and much sealed surface",Y(p.crit_veg_imperv)]]));
-    h+=grp("Measured",dl([["Surface temperature, summer 2022",num(p.LST_MEAN,1," °C")],
-      ["Sealed surface",num(p.IMPERV_PCT,1," %")],["Distance to the river",num(p.DIST_RIVER,0," m")]]),
-      "One of the 82 segments of the published Chapter 3 analysis. Values are measured over buffers sized to each sensor: 10 m for the 5 cm airborne imagery, 30 m for Sentinel-2 and the thermal data.");
-    panel.innerHTML=h; draw(); return;
-  }
+    function recolor() {
+      const cache = new Array(records.length);
+      for (const m of [bMesh, gMesh]) {
+        const oid = m.geometry.attributes.oid,
+          a = m.geometry.attributes.color.array;
+        for (let i = 0; i < oid.count; i++) {
+          const id = oid.getX(i);
+          let c = cache[id];
+          if (!c) {
+            c = objColor(records[id]);
+            cache[id] = c;
+          }
+          a[i * 3] = c.r;
+          a[i * 3 + 1] = c.g;
+          a[i * 3 + 2] = c.b;
+        }
+        m.geometry.attributes.color.needsUpdate = true;
+      }
+    }
 
-  var ctxNote = p.SUPPORT_LST==="context"
-    ? "This object is smaller than one 30 m thermal pixel, so the temperature describes its surroundings, not the object itself."
-    : (p.ZONE_TYPE==="ring30"
-       ? "Measured over a 30 m ring around the footprint, so that several pixels contribute. It describes the surroundings of the building."
-       : "The object covers at least one whole pixel, so the value is measured on the object.");
+    // trees (instanced)
+    const G = S.meta.genera;
+    const gcol = G.map((g) => new THREE.Color(g.color));
+    const trees = S.trees,
+      blIdx: number[] = [],
+      cnIdx: number[] = [];
+    trees.forEach((t, i) => (G[t[5]].conifer ? cnIdx : blIdx).push(i));
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b5844, roughness: 1 });
+    const leafMat = new THREE.MeshStandardMaterial({ roughness: 0.92, flatShading: true });
+    const trunks = new THREE.InstancedMesh(
+      new THREE.CylinderGeometry(1, 1.25, 1, 6),
+      trunkMat,
+      trees.length,
+    );
+    const leaves = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), leafMat, blIdx.length);
+    const cones = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 7), leafMat.clone(), cnIdx.length);
+    const treeGroup = new THREE.Group();
+    [trunks, leaves, cones].forEach((m) => {
+      m.castShadow = true;
+      treeGroup.add(m);
+    });
+    scene.add(treeGroup);
+    const dum = new THREE.Object3D();
+    trees.forEach((t, i) => {
+      const [x, z, h, , cb] = t;
+      const r = Math.min(Math.max(h * 0.028, 0.1), 0.5);
+      dum.position.set(x, cb / 2, z);
+      dum.scale.set(r, Math.max(cb, 0.5), r);
+      dum.rotation.set(0, 0, 0);
+      dum.updateMatrix();
+      trunks.setMatrixAt(i, dum.matrix);
+    });
+    function foliage(mesh, idx, cone) {
+      idx.forEach((ti, k) => {
+        const [x, z, h, cd, cb, gi] = trees[ti];
+        const cr = Math.max(cd / 2, 0.8),
+          ch = Math.max(h - cb, cr * 1.1);
+        if (cone) {
+          dum.position.set(x, cb + ch / 2, z);
+          dum.scale.set(cr, ch, cr);
+        } else {
+          dum.position.set(x, cb + ch * 0.5, z);
+          dum.scale.set(cr, ch * 0.6, cr);
+        }
+        dum.rotation.set(0, (x * 0.7 + z * 0.3) % Math.PI, 0);
+        dum.updateMatrix();
+        mesh.setMatrixAt(k, dum.matrix);
+        const f = (Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1,
+          bse = gcol[gi].clone();
+        bse.offsetHSL((f - 0.5) * 0.03, (f - 0.5) * 0.05, (f - 0.5) * 0.15);
+        mesh.setColorAt(k, bse);
+      });
+      mesh.instanceColor.needsUpdate = true;
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+    foliage(leaves, blIdx, false);
+    foliage(cones, cnIdx, true);
+    trunks.instanceMatrix.needsUpdate = true;
 
-  h+=grp("Summer heat",dl([["Surface temperature, 22 July 2022",num(p.LST_MEAN,1," °C")],
-      ["Compared with the district",p.LST_ANOM_K!=null?(Math.abs(p.LST_ANOM_K).toFixed(1)+" K "+(p.LST_ANOM_K>=0?"warmer":"cooler")):null],
-      ["Hotter than other objects of its kind",p.LST_RANK_PCT!=null?("warmer than "+Math.round(p.LST_RANK_PCT)+" %"):null]]),
-      ctxNote,heatLead(p,f.kind));
+    // theme
+    function applyTheme() {
+      const d = isDark();
+      scene.background = d ? skyTex("#17313f", "#0d1a22") : skyTex("#a9d4ec", "#e9f3ec");
+      scene.fog = new THREE.Fog(d ? 0x12232d : 0xdcebe4, size * 0.5, size * 1.4);
+      sun.position.set(d ? -SH * 0.7 : SH * 0.8, SH * 0.95, d ? -SH * 0.4 : SH * 0.5);
+      sun.color.set(d ? 0xbcd0ff : 0xfff2d8);
+      sun.intensity = d ? 0.5 : 1.0;
+      hemi.intensity = d ? 0.5 : 0.9;
+      hemi.color.set(d ? 0x24364a : 0xffffff);
+      hemi.groundColor.set(d ? 0x1c241e : 0x4a5a44);
+      ground.material.color.set(d ? 0x44583a : 0x7d9a5e);
+      backdrop.material.color.set(d ? 0x33402f : 0x89997b);
+      roads.material.color.set(d ? 0x51605a : 0x6b7a6b);
+    }
+    applyTheme();
+    const mqDark = matchMedia("(prefers-color-scheme: dark)");
+    mqDark.addEventListener("change", applyTheme);
+    teardown.push(() => mqDark.removeEventListener("change", applyTheme));
+    const themeObs = new MutationObserver(applyTheme);
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    teardown.push(() => themeObs.disconnect());
 
-  h+=grp("Drought stress, 2018–2025",dl([
-      ["Summers when the greenery suffered",p.N_YEARS_STRESSED!=null?p.N_YEARS_STRESSED+" of 8":null],
-      ["Which summers",p.YEARS_STRESSED?String(p.YEARS_STRESSED).split(";").join(", "):null],
-      ["Loss of greenness in 2022"+tech("NDVI"),zWords(p.DROUGHT_Z_NDVI)],
-      ["Loss of moisture in 2022"+tech("NDMI"),zWords(p.DROUGHT_Z_NDMI)],
-      ["How green in August 2022"+tech("0 = bare, 0.8 = dense"),num(p.NDVI_S2_AUG,2)],
-      ["Change since 2018",trendWords(p.NDVI_TREND_AUG,p.NDVI_TREND_P)],
-      ["Heat and drought in the same summer",p.COMPOUND_HEAT_DROUGHT||null]]),
-      "Measured from Sentinel-2 satellite images. What is measured is how much greenness an object loses between April and August, with each summer compared against the other seven, so no year is assumed in advance to be the dry one. Two summers stand out, 2022 and 2025, and for different reasons: 2022 was poor from spring onwards, during the Po drought, while 2025 began with the greenest spring of the eight years and lost it during the July heat, in a year when northern Italy was in fact wetter than normal. So a summer counted here means the greenery lost condition, not necessarily that water was short.",
-      droughtLead(p));
+    function frame() {
+      const d = O.meta.size_m * 0.52;
+      camera.position.set(d * 0.72, d * 0.6, d * 0.95);
+      controls!.target.set(0, 20, 0);
+      controls!.update();
+    }
+    frame();
 
-  h+=grp("River flooding",dl([
-      ["Share inside the hazard zone"+tech("1-in-100 years or more often"),num(p.PGRA_M_PCT,0," %")],
-      ["Was it flooded in November 2016",p.FLOODED_2016||null],
-      ["Height above the nearest watercourse"+tech("lower means more exposed"),num(p.HAND_MEAN,1," m")],
-      ["Flooding and drought on the same object",p.MULTI_STRESS||null]]),
-      "The hazard zone comes from the official flood maps of the Po River District; the 2016 extent was mapped from satellite images by the Copernicus emergency service. Both are outlines on a map, so these shares are exact for this object.",
-      floodLead(p));
+    // stats
+    const T = O.meta.totals,
+      totObj = T.stressed + T["not stressed"] + T["not assessed"];
+    const setTxt = (sel: string, v: string) => {
+      const el = q(sel);
+      if (el) el.textContent = v;
+    };
+    setTxt(".tv-s-obj", totObj.toLocaleString("en-US"));
+    setTxt(".tv-s-str", Math.round((100 * T.stressed) / totObj) + "%");
+    setTxt(".tv-s-tree", S.meta.count.toLocaleString("en-US"));
 
-  h+=grp("Greenery and hard surfaces",dl([
-      ["Under tree crowns",num(p.CANOPY_PCT,1," %")],
-      ["Sealed: asphalt, concrete, roofs",num(p.IMPERV_SC_PCT,1," %")]]),
-      p.IMPERV_SC_PCT==null?"Sealing was mapped only along the road corridors, so there is no value here yet.":
-      "Measured from the aerial survey of January 2022, at 5 cm and 50 cm detail.",
-      greenLead(p));
+    // stress overlay toggle
+    const legendEl = q(".tv-legend");
+    const stressBtn = q(".tv-stress");
+    if (stressBtn)
+      stressBtn.onclick = () => {
+        mode = mode === "screen" ? "real" : "screen";
+        stressBtn.setAttribute("aria-pressed", String(mode === "screen"));
+        if (legendEl) legendEl.hidden = mode !== "screen";
+        recolor();
+      };
+    const rb = q(".tv-rotate");
+    if (rb) {
+      if (reduce) rb.setAttribute("aria-pressed", "false");
+      rb.onclick = () => {
+        controls!.autoRotate = !controls!.autoRotate;
+        rb.setAttribute("aria-pressed", String(controls!.autoRotate));
+      };
+    }
+    const resetBtn = q(".tv-reset");
+    if (resetBtn) resetBtn.onclick = frame;
 
-  var mc=p.FLAG_FREQ_MC!=null?Math.round(100*p.FLAG_FREQ_MC):null;
-  h+=grp("How certain is this",dl([
-      ["Still flagged when the thresholds are varied",mc!=null?mc+" % of 2,000 tests":null]]),
-      "The thresholds that decide \u201Cstressed\u201D are a judgement. The test moves all of them at once, 2,000 times, within reasonable limits.",
-      mc==null?null:(mc>=90?"The result is stable: moving the thresholds barely changes it.":
-        (mc<=10?"The result is stable: this object stays below the thresholds.":
-         "This object sits near a threshold, so the answer depends on where the line is drawn.")));
-  panel.innerHTML=h; draw();
-}
+    // pick
+    const ray = new THREE.Raycaster(),
+      ptr = new THREE.Vector2(),
+      chip = q(".tv-chip");
+    let mx = 0,
+      my = 0,
+      need = false;
+    const CLSN = ["building", "vegetation", "square / open space", "land use", "water", "bridge"];
+    const CRIT = (label: string, code: number) =>
+      `${label}: ${code === 1 ? '<b style="color:#c0392b">met</b>' : code === 0 ? "not met" : "n/a"}`;
+    const onMove = (e: PointerEvent) => {
+      const rect = stage.getBoundingClientRect();
+      mx = e.clientX - rect.left;
+      my = e.clientY - rect.top;
+      ptr.x = (mx / rect.width) * 2 - 1;
+      ptr.y = -(my / rect.height) * 2 + 1;
+      need = true;
+    };
+    const onLeave = () => {
+      if (chip) chip.style.opacity = "0";
+    };
+    renderer.domElement.addEventListener("pointermove", onMove);
+    renderer.domElement.addEventListener("pointerleave", onLeave);
+    function pick() {
+      need = false;
+      if (!chip) return;
+      ray.setFromCamera(ptr, camera);
+      const hits = ray.intersectObjects([bMesh, gMesh, leaves, cones], false);
+      if (!hits.length) {
+        chip.style.opacity = "0";
+        return;
+      }
+      const h = hits[0];
+      if (h.object === leaves || h.object === cones) {
+        const ti = (h.object === leaves ? blIdx : cnIdx)[h.instanceId!];
+        const t = trees[ti];
+        const g = G[t[5]];
+        chip.innerHTML = `<b>${g.label}</b><small>tree · h ${t[2]} m · crown ${t[3]} m</small>`;
+      } else {
+        const oid = h.object.geometry.attributes.oid.getX(h.face!.a);
+        const o = records[oid];
+        const lst = o[8] == null ? "n/a" : o[8] + " °C";
+        const flag = ["not stressed", "stressed", "not assessed"][o[2]];
+        chip.innerHTML = `<b>${CLSN[o[0]]} · ${flag}</b><small>${CRIT("Flood", o[3])} &nbsp; ${CRIT("Surface heat", o[4])}<br>${CRIT("Drought", o[5])} &nbsp; ${CRIT("Low greenness", o[6])}<br>LST ${lst} · support ${o[7] === 1 ? "measured" : o[7] === 0 ? "context" : "n/a"}</small>`;
+      }
+      chip.style.left = mx + "px";
+      chip.style.top = my + "px";
+      chip.style.opacity = "1";
+    }
 
-var px0=0,py0=0,y0=0,e0=0,moved=0;
-cv.addEventListener("pointerdown",function(e){dragging=true;moved=0;px0=e.clientX;py0=e.clientY;y0=yaw;e0=elev;
-  cv.classList.add("dragging");cv.setPointerCapture(e.pointerId);});
-cv.addEventListener("pointermove",function(e){ if(!dragging)return;
-  var dx=e.clientX-px0,dy=e.clientY-py0; moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));
-  yaw=y0+dx*0.006; elev=Math.max(0.18,Math.min(1.5,e0+dy*0.004)); draw();});
-function endDrag(e){ if(!dragging)return; dragging=false; cv.classList.remove("dragging"); draw();
-  if(moved<5){ var r=cv.getBoundingClientRect(); show(pick(e.clientX-r.left,e.clientY-r.top)); } }
-cv.addEventListener("pointerup",endDrag);
-cv.addEventListener("pointercancel",function(){dragging=false;cv.classList.remove("dragging");draw();});
-cv.addEventListener("wheel",function(e){e.preventDefault();zoom=Math.max(0.4,Math.min(14,zoom*(e.deltaY<0?1.12:0.89)));draw();},{passive:false});
-cv.addEventListener("dblclick",function(){yaw=-0.42;elev=0.62;zoom=1;draw();});
-root.querySelectorAll("[data-mode]").forEach(function(b){
-  b.addEventListener("click",function(){
-    root.querySelectorAll("[data-mode]").forEach(function(o){o.setAttribute("aria-pressed",o===b?"true":"false");});
-    mode=b.dataset.mode; setLegend(); draw();});});
-window.addEventListener("resize",resize);
-resize();
-return function(){ window.removeEventListener("resize",resize); };
+    function resize() {
+      if (!renderer) return;
+      renderer.setSize(W(), H(), false);
+      camera.aspect = W() / H();
+      camera.updateProjectionMatrix();
+    }
+    ro = new ResizeObserver(resize);
+    ro.observe(stage);
+    resize();
+    if (loadEl) loadEl.hidden = true;
 
+    renderer.setAnimationLoop(() => {
+      controls!.update();
+      if (need) pick();
+      renderer!.render(scene, camera);
+    });
+    teardown.push(() => {
+      renderer!.domElement.removeEventListener("pointermove", onMove);
+      renderer!.domElement.removeEventListener("pointerleave", onLeave);
+    });
+  })();
+
+  return () => {
+    disposed = true;
+    teardown.forEach((fn) => fn());
+    if (renderer) {
+      renderer.setAnimationLoop(null);
+      renderer.dispose();
+      renderer.domElement.remove();
+    }
+    if (controls) controls.dispose();
+    if (ro) ro.disconnect();
+  };
 }

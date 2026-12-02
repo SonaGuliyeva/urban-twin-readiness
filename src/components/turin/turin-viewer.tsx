@@ -31,6 +31,7 @@ const OTHER_SOURCES: string[][] = [
     "30 m",
     "land surface temperature; one clear-sky scene",
   ],
+  ["PlanetScope", "2022 summer", "RGB + NIR", "3 m", "high-cadence greenness and change"],
   [
     "Leica CityMapper-2, airborne",
     "2022-01",
@@ -38,30 +39,22 @@ const OTHER_SOURCES: string[][] = [
     "5 cm / 0.5 m",
     "ground sealing and canopy, flown along the road corridors",
   ],
-  ["Airborne LiDAR, DTM and DSM", "2022-01", "\u2014", "2 m", "height above nearest drainage"],
+  ["Airborne LiDAR, DTM and DSM", "2022-01", "—", "2 m", "height above nearest drainage"],
   [
     "PGRA flood hazard maps",
     "in force",
     "vector",
-    "\u2014",
+    "—",
     "modelled flood exposure, Po River District Authority",
   ],
-  ["Copernicus EMS, EMSR192", "2016-11", "vector", "\u2014", "flood extent actually observed"],
+  ["Copernicus EMS, EMSR192", "2016-11", "vector", "—", "flood extent actually observed"],
   [
-    "City of Turin topographic database",
-    "2025-12",
+    "City of Turin topographic database + street-tree census",
+    "2025",
     "vector",
-    "\u2014",
-    "the city objects themselves",
+    "—",
+    "the city objects and trees themselves",
   ],
-];
-
-const MODES = [
-  { id: "screening", label: "Result" },
-  { id: "heat", label: "Summer heat" },
-  { id: "drought", label: "Drought stress" },
-  { id: "flood", label: "Flood exposure" },
-  { id: "green", label: "Green infrastructure" },
 ];
 
 export function TurinViewer() {
@@ -75,57 +68,78 @@ export function TurinViewer() {
   return (
     <div>
       <div ref={rootRef} className="tv">
-        <div className="tv-head">
-          <div>
-            <h1>A first look at each object of the Turin city model</h1>
+        <div className="tv-stage">
+          <div className="tv-title tv-panel">
+            <h1>Torino Urban Twin</h1>
             <p>
-              Po&ndash;Stura confluence district. Satellite measurements attached to each object of
-              a 3D city model (CityGML): 1,988 buildings, 1,800 land-use areas, 1,258 vegetation
-              objects, 828 pedestrian areas, 39 water bodies, 5 bridges, and the 82 road segments of
-              the published analysis. Each of the four objective views answers one environmental
-              objective a city selects in the assessment, and Result combines them. A temperature is
-              shown on an object only where the object covers a whole thermal pixel; elsewhere the
-              reading belongs to the surroundings and is labelled so. Click any object; the scenes
-              behind every number are listed below.
+              Environmental digital twin of the Po&ndash;Stura confluence study area. Every city
+              object (buildings, vegetation, squares, land-use areas, water and bridges) and street
+              tree carries satellite measurements. Press <b>Stress</b> to highlight the objects under
+              environmental stress; click any object for its values.
             </p>
-          </div>
-          <div className="modes" role="group" aria-label="Colour the city by">
-            {MODES.map((m) => (
-              <button key={m.id} data-mode={m.id} aria-pressed={m.id === "screening"}>
-                {m.label}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="tv-main">
-          <div className="stage">
-            <canvas id="tv-c" />
-            <div className="legend" id="legend" hidden>
-              <h3 id="legend-title">All four objectives</h3>
-              <div id="legend-body" />
-            </div>
-            <div className="hint">
-              Drag to turn &middot; scroll to zoom &middot; double-click to reset
-            </div>
-            <div className="loading" id="loading">
-              Loading the city model&hellip;
+            <div className="tv-stats">
+              <div className="tv-stat">
+                <b className="tv-s-obj">&mdash;</b>
+                <span>objects</span>
+              </div>
+              <div className="tv-stat">
+                <b className="tv-s-str">&mdash;</b>
+                <span>under stress</span>
+              </div>
+              <div className="tv-stat">
+                <b className="tv-s-tree">&mdash;</b>
+                <span>trees</span>
+              </div>
             </div>
           </div>
-          <aside id="panel">
-            <p className="empty">
-              Select an object in the view to see the satellite measurements made for it, and the
-              geometry each value was measured over.
-            </p>
-            <div className="counts" id="counts" />
+
+          <div className="tv-controls" role="group" aria-label="View controls">
+            <button type="button" className="tv-ctl tv-stress" aria-pressed="false">
+              &#9724; Stress
+            </button>
+            <button type="button" className="tv-ctl tv-rotate" aria-pressed="true">
+              &#8635; Rotate
+            </button>
+            <button type="button" className="tv-ctl tv-reset">
+              Recenter
+            </button>
+          </div>
+
+          <aside className="tv-legend tv-panel" hidden>
+            <h2>Screening</h2>
+            <div className="tv-leg">
+              <div className="tv-it">
+                <span className="tv-dot" style={{ background: "#c0392b" }} />
+                stressed
+              </div>
+              <div className="tv-it">
+                <span className="tv-dot" style={{ background: "#8fae8f" }} />
+                not stressed
+              </div>
+              <div className="tv-it">
+                <span className="tv-dot" style={{ background: "#b7bfc2" }} />
+                not assessed
+              </div>
+            </div>
           </aside>
+
+          <div className="tv-chip tv-panel" />
+          <div className="tv-hint">Drag to turn &middot; scroll to zoom &middot; Recenter to reset</div>
+          <div className="tv-load">
+            <div>
+              <b>Torino Urban Twin</b>Building the digital twin&hellip;
+            </div>
+          </div>
         </div>
       </div>
+
       <div className="tv-foot">
         <p>
           Sentinel-2 (10&ndash;20&nbsp;m) &middot; SDGSAT-1 thermal (30&nbsp;m,
-          22&nbsp;July&nbsp;2022) &middot; airborne imagery and LiDAR (5&nbsp;cm / 0.5&nbsp;m,
-          January&nbsp;2022) &middot; PGRA flood hazard maps &middot; Copernicus EMS EMSR192
-          (November&nbsp;2016). City objects derived from Citt&agrave; di Torino open geodata,{" "}
+          22&nbsp;July&nbsp;2022) &middot; PlanetScope (3&nbsp;m) &middot; airborne imagery and LiDAR
+          (5&nbsp;cm / 0.5&nbsp;m, January&nbsp;2022) &middot; PGRA flood hazard maps &middot;
+          Copernicus EMS EMSR192 (November&nbsp;2016). City objects and street trees derived from
+          Citt&agrave; di Torino open geodata,{" "}
           <a href="https://creativecommons.org/licenses/by/4.0/">CC&nbsp;BY&nbsp;4.0</a>. Meant for
           spotting and prioritising problems, not for detailed design.
         </p>
