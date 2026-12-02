@@ -260,9 +260,28 @@
   text-align: left;
   padding: 6px 10px;
   border-bottom: 1px solid var(--color-border, rgba(20, 40, 28, 0.1));
-  white-space: nowrap;
+  vertical-align: top;
 }
 .tv-table th {
   color: var(--color-foreground, #1d2a24);
   font-weight: 600;
+  white-space: nowrap;
+}
+.tv-table td:nth-child(3),
+.tv-table td:nth-child(4) {
+  white-space: nowrap;
+}
+.tv-table tr.tv-group td {
+  padding-top: 12px;
+  color: var(--color-muted-foreground, #56655c);
+  font-weight: 600;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: none;
+}
+.tv-note {
+  margin-top: 0.75rem;
+  font-size: 0.76rem;
+  color: var(--color-muted-foreground, #56655c);
 }
