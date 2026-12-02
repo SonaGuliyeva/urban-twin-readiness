@@ -93,23 +93,17 @@ export function TurinViewer() {
             </button>
           </div>
 
-          <aside className="tv-legend tv-panel" hidden>
-            <h2>Screening</h2>
-            <div className="tv-leg">
-              <div className="tv-it">
-                <span className="tv-dot" style={{ background: "#c0392b" }} />
-                stressed
-              </div>
-              <div className="tv-it">
-                <span className="tv-dot" style={{ background: "#8fae8f" }} />
-                not stressed
-              </div>
-              <div className="tv-it">
+          <div className="tv-dock tv-panel" hidden>
+            <div className="tv-legend">
+              <span>low</span>
+              <span className="tv-ramp" aria-hidden="true" />
+              <span>high &middot; stress (criteria met)</span>
+              <span className="tv-it">
                 <span className="tv-dot" style={{ background: "#b7bfc2" }} />
                 not assessed
-              </div>
+              </span>
             </div>
-          </aside>
+          </div>
 
           <div className="tv-chip tv-panel" />
           <div className="tv-hint">Drag to turn &middot; scroll to zoom &middot; Recenter to reset</div>

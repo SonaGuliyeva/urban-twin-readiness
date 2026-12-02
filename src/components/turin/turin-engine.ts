@@ -162,15 +162,16 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
     const GREYW = new THREE.Color("#b0b4a8");
     const MUTE = (c) => c.clone().lerp(GREYW, 0.5);
     const HL = (c, t, a) => c.clone().lerp(t, a);
+    // one stress scale: 1 → 4 criteria met (darker = more criteria met)
+    const RAMP = [col("#f6d55c"), col("#ec9a3c"), col("#d9532b"), col("#a11d1d")];
     let mode = "real";
     function objColor(o) {
       const bse = realColor(o);
-      if (mode === "screen")
-        return o[2] === 1
-          ? HL(bse, C.str, 0.82)
-          : o[2] === 2
-            ? HL(MUTE(bse), C.na, 0.35)
-            : MUTE(bse);
+      if (mode === "stress") {
+        const n = (o[3] === 1) + (o[4] === 1) + (o[5] === 1) + (o[6] === 1);
+        if (n === 0) return o[2] === 2 ? HL(MUTE(bse), C.na, 0.3) : MUTE(bse);
+        return HL(bse, RAMP[Math.min(n, 4) - 1], 0.85);
+      }
       return bse;
     }
 
@@ -359,13 +360,13 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
     setTxt(".tv-s-tree", S.meta.count.toLocaleString("en-US"));
 
     // stress overlay toggle
-    const legendEl = q(".tv-legend");
+    const dockEl = q(".tv-dock");
     const stressBtn = q(".tv-stress");
     if (stressBtn)
       stressBtn.onclick = () => {
-        mode = mode === "screen" ? "real" : "screen";
-        stressBtn.setAttribute("aria-pressed", String(mode === "screen"));
-        if (legendEl) legendEl.hidden = mode !== "screen";
+        mode = mode === "stress" ? "real" : "stress";
+        stressBtn.setAttribute("aria-pressed", String(mode === "stress"));
+        if (dockEl) dockEl.hidden = mode !== "stress";
         recolor();
       };
     const rb = q(".tv-rotate");
@@ -415,7 +416,8 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
       const oid = h.object.geometry.attributes.oid.getX(h.face!.a);
       const o = records[oid];
       const flag = ["not stressed", "stressed", "not assessed"][o[2]];
-      chip.innerHTML = `<b>${CLSN[o[0]]} · ${flag}</b><small>${CRIT("Flood", o[3])} &nbsp; ${CRIT("Surface heat", o[4])}<br>${CRIT("Drought", o[5])} &nbsp; ${CRIT("Low greenness", o[6])}</small>`;
+      const nm = (o[3] === 1) + (o[4] === 1) + (o[5] === 1) + (o[6] === 1);
+      chip.innerHTML = `<b>${CLSN[o[0]]} · ${flag}</b><small>${CRIT("Flood", o[3])} &nbsp; ${CRIT("Surface heat", o[4])}<br>${CRIT("Drought", o[5])} &nbsp; ${CRIT("Low greenness", o[6])}${nm ? `<br><b>${nm} criteria met</b>` : ""}</small>`;
       chip.style.left = mx + "px";
       chip.style.top = my + "px";
       chip.style.opacity = "1";
