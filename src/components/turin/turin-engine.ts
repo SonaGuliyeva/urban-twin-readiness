@@ -125,7 +125,7 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
     }
     const roads = new THREE.LineSegments(
       segGeom(O.roads, 0.3),
-      new THREE.LineBasicMaterial({ color: 0x6b7a6b }),
+      new THREE.LineBasicMaterial({ color: 0x7a756d }),
     );
     scene.add(roads);
     const zr = zoneRings[0];
@@ -329,7 +329,7 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
       hemi.groundColor.set(d ? 0x1c241e : 0x4a5a44);
       ground.material.color.set(d ? 0x44583a : 0x7d9a5e);
       backdrop.material.color.set(d ? 0x33402f : 0x89997b);
-      roads.material.color.set(d ? 0x51605a : 0x6b7a6b);
+      roads.material.color.set(d ? 0x595c5e : 0x7a756d);
     }
     applyTheme();
     const mqDark = matchMedia("(prefers-color-scheme: dark)");
@@ -406,23 +406,16 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
       need = false;
       if (!chip) return;
       ray.setFromCamera(ptr, camera);
-      const hits = ray.intersectObjects([bMesh, gMesh, leaves, cones], false);
+      const hits = ray.intersectObjects([bMesh, gMesh], false);
       if (!hits.length) {
         chip.style.opacity = "0";
         return;
       }
       const h = hits[0];
-      if (h.object === leaves || h.object === cones) {
-        const ti = (h.object === leaves ? blIdx : cnIdx)[h.instanceId!];
-        const t = trees[ti];
-        const g = G[t[5]];
-        chip.innerHTML = `<b>${g.label}</b><small>tree · h ${t[2]} m · crown ${t[3]} m</small>`;
-      } else {
-        const oid = h.object.geometry.attributes.oid.getX(h.face!.a);
-        const o = records[oid];
-        const flag = ["not stressed", "stressed", "not assessed"][o[2]];
-        chip.innerHTML = `<b>${CLSN[o[0]]} · ${flag}</b><small>${CRIT("Flood", o[3])} &nbsp; ${CRIT("Surface heat", o[4])}<br>${CRIT("Drought", o[5])} &nbsp; ${CRIT("Low greenness", o[6])}</small>`;
-      }
+      const oid = h.object.geometry.attributes.oid.getX(h.face!.a);
+      const o = records[oid];
+      const flag = ["not stressed", "stressed", "not assessed"][o[2]];
+      chip.innerHTML = `<b>${CLSN[o[0]]} · ${flag}</b><small>${CRIT("Flood", o[3])} &nbsp; ${CRIT("Surface heat", o[4])}<br>${CRIT("Drought", o[5])} &nbsp; ${CRIT("Low greenness", o[6])}</small>`;
       chip.style.left = mx + "px";
       chip.style.top = my + "px";
       chip.style.opacity = "1";
