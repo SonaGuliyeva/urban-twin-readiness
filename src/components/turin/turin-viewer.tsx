@@ -164,10 +164,6 @@ export function TurinViewer() {
               </tbody>
             </table>
           </div>
-          <p className="tv-note">
-            Also in the archive but not used for these numbers: a Tanager hyperspectral scene
-            (20&nbsp;March&nbsp;2026).
-          </p>
         </details>
       </div>
     </div>
