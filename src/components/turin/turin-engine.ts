@@ -90,16 +90,23 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
     const size = O.meta.size_m * 1.15;
     const backdrop = new THREE.Mesh(
       new THREE.PlaneGeometry(size * 2.6, size * 2.6),
-      new THREE.MeshStandardMaterial({ color: 0x89997b, roughness: 1 }),
+      new THREE.MeshStandardMaterial({ color: 0x8a9a7c, roughness: 1 }),
     );
     backdrop.rotation.x = -Math.PI / 2;
-    backdrop.position.y = -0.8;
+    backdrop.position.y = -1.4;
     scene.add(backdrop);
-    const aoiShape = new THREE.Shape();
-    aoiShape.moveTo(O.aoi[0][0], -O.aoi[0][1]);
-    for (let i = 1; i < O.aoi.length; i++) aoiShape.lineTo(O.aoi[i][0], -O.aoi[i][1]);
-    const groundGeo = new THREE.ShapeGeometry(aoiShape);
-    groundGeo.rotateX(-Math.PI / 2);
+    // ground shaped to the zone of interest (analysed footprint); falls back to the AOI polygon
+    const zoneRings = O.meta.zone || [O.aoi];
+    const zoneGeos = zoneRings.map((ring) => {
+      const sh = new THREE.Shape();
+      sh.moveTo(ring[0][0], -ring[0][1]);
+      for (let i = 1; i < ring.length; i++) sh.lineTo(ring[i][0], -ring[i][1]);
+      const g = new THREE.ShapeGeometry(sh);
+      g.rotateX(-Math.PI / 2);
+      return g;
+    });
+    const groundGeo = mergeGeometries(zoneGeos, false);
+    zoneGeos.forEach((g) => g.dispose());
     const ground = new THREE.Mesh(
       groundGeo,
       new THREE.MeshStandardMaterial({ color: 0x7d9a5e, roughness: 1 }),
@@ -121,11 +128,10 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
       new THREE.LineBasicMaterial({ color: 0x6b7a6b }),
     );
     scene.add(roads);
+    const zr = zoneRings[0];
     const aoiPos: number[] = [];
-    for (let i = 0; i < O.aoi.length - 1; i++) {
-      const a = O.aoi[i],
-        b = O.aoi[i + 1];
-      aoiPos.push(a[0], 0.4, a[1], b[0], 0.4, b[1]);
+    for (let i = 0; i < zr.length - 1; i++) {
+      aoiPos.push(zr[i][0], 0.4, zr[i][1], zr[i + 1][0], 0.4, zr[i + 1][1]);
     }
     const aoiG = new THREE.BufferGeometry();
     aoiG.setAttribute("position", new THREE.Float32BufferAttribute(aoiPos, 3));
@@ -414,9 +420,8 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
       } else {
         const oid = h.object.geometry.attributes.oid.getX(h.face!.a);
         const o = records[oid];
-        const lst = o[8] == null ? "n/a" : o[8] + " °C";
         const flag = ["not stressed", "stressed", "not assessed"][o[2]];
-        chip.innerHTML = `<b>${CLSN[o[0]]} · ${flag}</b><small>${CRIT("Flood", o[3])} &nbsp; ${CRIT("Surface heat", o[4])}<br>${CRIT("Drought", o[5])} &nbsp; ${CRIT("Low greenness", o[6])}<br>LST ${lst} · support ${o[7] === 1 ? "measured" : o[7] === 0 ? "context" : "n/a"}</small>`;
+        chip.innerHTML = `<b>${CLSN[o[0]]} · ${flag}</b><small>${CRIT("Flood", o[3])} &nbsp; ${CRIT("Surface heat", o[4])}<br>${CRIT("Drought", o[5])} &nbsp; ${CRIT("Low greenness", o[6])}</small>`;
       }
       chip.style.left = mx + "px";
       chip.style.top = my + "px";
