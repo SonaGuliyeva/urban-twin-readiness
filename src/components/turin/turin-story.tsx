@@ -6,50 +6,63 @@ type Row = { data: string; source: string; detail: string; gives: string };
 
 const BASE: Row[] = [
   {
-    data: "Road network and city objects",
-    source: "City of Turin topographic database (1:1000, December 2025 edition)",
-    detail: "Every object has a fixed ID",
-    gives: "The frame that every other dataset is attached to.",
+    data: "CityGML city model",
+    source: "Prepared by a colleague. LOD1 solids, EPSG:25832",
+    detail:
+      "5,918 objects in six classes: buildings 1,988, land use 1,800, vegetation 1,258, squares 828, water 39, bridges 5",
+    gives: "The 3D objects every value is attached to, with identifiers and class but no environmental data.",
   },
   {
-    data: "Aerial photos and LiDAR",
-    source: "Airborne survey (Leica CityMapper-2), January 2022",
-    detail: "Photos at 5 cm; terrain and surface models",
-    gives: "Terrain, sealed surfaces, tree canopy. A single winter snapshot.",
-  },
-  {
-    data: "Pavement condition",
-    source: "Survey vehicle scan (RIEGL VMY-2), January to February 2025",
-    detail: "Pavement Condition Index per road",
-    gives: "Road condition, kept next to the environmental values.",
+    data: "Road segments (roads_82)",
+    source: "Regional topographic map (CTC)",
+    detail: "82 segments; type, surface, number of lanes, name",
+    gives: "The road network screened alongside the city objects.",
   },
 ];
 
 const ADDED: Row[] = [
   {
     data: "Sentinel-2 images",
-    source: "Copernicus Data Space. Four dates in 2022, plus April and August of 2018 to 2025",
-    detail: "10 m, a new image every five days",
+    source: "Copernicus. Four seasons of 2022: January, April, August, September",
+    detail: "10–20 m; NDVI, NDWI, NDMI",
     gives:
-      "Plant health (NDVI), plant water (NDMI), open water (NDWI), and a history to compare 2022 against.",
+      "Plant health, plant water and open water, plus interannual drought z-scores from a multi-year summer series.",
+  },
+  {
+    data: "PlanetScope imagery",
+    source: "8-band surface reflectance, from the Turin catalogue",
+    detail: "3 m; impervious and canopy fractions",
+    gives: "Share of sealed ground and tree canopy at object level.",
   },
   {
     data: "Thermal satellite image",
-    source: "SDGSAT-1, 22 July 2022",
-    detail: "30 m, a new image every 11 days",
-    gives: "Surface temperature. Shows the hottest road segments.",
+    source: "SDGSAT-1 TIS, 22 July 2022 (summer)",
+    detail: "30 m; land surface temperature",
+    gives: "Surface temperature. Shows the hottest objects and road segments.",
+  },
+  {
+    data: "Airborne imagery",
+    source: "Winter aerial survey",
+    detail: "NDVI_Air, NDWI_Air",
+    gives: "Plant health and moisture from the air; also the survey behind the 3D geometry.",
   },
   {
     data: "Flood hazard maps",
-    source: "Official maps of the Po River District (PGRA), updated January 2024",
-    detail: "High, medium and low probability scenarios",
-    gives: "Which segments lie in flood-prone areas. The twin did not have this before.",
+    source: "Po River District (PGRA)",
+    detail: "Medium and low probability scenarios",
+    gives: "Which objects lie in flood-prone areas.",
   },
   {
     data: "Observed flood of 2016",
     source: "Copernicus Emergency Management Service, EMSR192",
-    detail: "Mapped flood extent, November 2016",
+    detail: "Mapped flood extent",
     gives: "An independent check of the flood result.",
+  },
+  {
+    data: "Terrain models (DTM / DSM)",
+    source: "Airborne survey",
+    detail: "HAND (height above nearest drainage), slope, height",
+    gives: "A terrain flood proxy where no official map exists.",
   },
 ];
 
@@ -76,7 +89,7 @@ const CHECKS = [
   },
   {
     n: 24,
-    t: "Green space deficit",
+    t: "Low summer greenness",
     d: "Little vegetation in summer and more than 80% of the ground sealed (Sentinel-2 and airborne photos).",
   },
   {
@@ -150,10 +163,11 @@ export function TurinStory() {
         How Turin did it
       </h2>
       <p className="mt-3 max-w-3xl leading-relaxed text-foreground/85">
-        Turin already had a detailed digital twin of its roads, built for road management. It knew
-        where each road is and how its pavement looks, but little about plants, water and heat. The
-        study added that environmental information from satellites and official flood maps, and
-        attached it to each road segment and, later, to each city object.
+        Turin started from a CityGML city model prepared by a colleague: the 3D geometry and class of
+        5,918 objects, with identifiers but no environmental information, and a separate layer of 82
+        road segments from the regional topographic map. The study added environmental information
+        from satellites, airborne imagery and official hazard maps, and attached it to each object
+        and road segment as new attributes.
       </p>
 
       <div className="mt-6 space-y-3">
@@ -191,12 +205,12 @@ export function TurinStory() {
           </ul>
           <p className="mt-6 max-w-3xl text-sm leading-relaxed text-foreground/85">
             The same four checks were then applied to 5,918 city objects of six classes (buildings,
-            vegetation, pedestrian areas, land use, water bodies and bridges). 1,662 of them, 28%,
-            meet at least one. The share is lower than the 74% of the road network because a check
-            is run only where the sensor resolves the object: 3,676 objects are smaller than a
-            single 30 m thermal pixel, so their temperature describes the surroundings and the heat
-            check is not run on them. An eight-year record picked out 2022 and 2025 as the unusual
-            summers, without being told which years to look for.
+            land use, vegetation, squares, water and bridges). 1,808 of them, 31%, meet at least
+            one. The share is lower than the 74% of the road network because a check is run only
+            where the sensor resolves the object: many objects are smaller than a single 30 m
+            thermal pixel, so their temperature describes the surroundings and the heat check is not
+            run on them. An eight-year record picked out 2022 and 2025 as the unusual summers,
+            without being told which years to look for.
           </p>
         </Fold>
       </div>

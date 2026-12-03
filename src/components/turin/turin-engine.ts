@@ -1,5 +1,5 @@
 // @ts-nocheck
-// Torino Urban Twin viewer — three.js engine, ported from the published artifact
+// Turin City Twin viewer — three.js engine, ported from the published artifact
 // (https://claude.ai/artifact/ALT1kShJGe7oE3MG12Cdks) and adapted to mount into a
 // contained element with a disposable cleanup. Data: public/data/turin/{objects,scene}.json.
 import * as THREE from "three";
