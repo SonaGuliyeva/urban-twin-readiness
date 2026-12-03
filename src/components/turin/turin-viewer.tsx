@@ -1,49 +1,89 @@
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import { mountTurinViewer } from "./turin-engine";
 import "./turin-viewer.css";
 
-// Satellite scenes actually behind the screening numbers.
-const SAT_SOURCES: string[][] = [
-  [
-    "SDGSAT-1 TIS",
-    "22 Jul 2022",
-    "B2, B3 (L4B thermal)",
-    "30 m",
-    "surface-heat criterion (relative LST threshold); scene KX10_TIS_20220722",
-  ],
-  [
-    "Sentinel-2 MSI",
-    "21 Jan · 19 Apr · 02 Aug · 18 Sep 2022",
-    "B04, B08, B11, B8A",
-    "10–20 m",
-    "NDVI / NDWI / NDMI; the 02 Aug scene drives low summer greenness",
-  ],
-  [
-    "Sentinel-2 MSI, summer baseline",
-    "summers 2018–2025",
-    "B04, B08, B11, B8A",
-    "10–20 m",
-    "interannual drought z-scores",
-  ],
-  [
-    "PlanetScope SuperDove",
-    "2025: 15 Aug, 29 Sep, 25 Oct, 22 Nov, 14 Dec · 2026: 11 Jan, 24 Feb, 26 Mar, 25 Apr, 10 Jul",
-    "8-band SR + udm2",
-    "3 m",
-    "object-level greenness and declared support (measured vs context); 15 Aug 2025 and 10 Jul 2026 give the measured greenness",
-  ],
-];
-
-// Vector / model inputs behind two criteria — not satellite scenes.
-const NON_SAT_SOURCES: string[][] = [
-  ["PGRA flood-hazard maps", "in force", "vector", "—", "flood exposure"],
-  [
-    "City of Turin CityGML + street-tree census",
-    "2025",
-    "vector / model",
-    "—",
-    "the city objects and street trees themselves",
-  ],
+// Every source behind the screening, grouped by what it is for.
+const SOURCE_GROUPS: { group: string; rows: string[][] }[] = [
+  {
+    group: "Base city model",
+    rows: [
+      [
+        "CityGML city model",
+        "LOD1 solids",
+        "—",
+        "EPSG:25832",
+        "geometry and class of 5,918 objects; the single model everything attaches to",
+      ],
+      ["Street-tree census (Alberate)", "City of Turin", "—", "—", "the street trees in the 3D view"],
+      [
+        "Road network (roads_82)",
+        "Regional topographic map (CTC)",
+        "—",
+        "—",
+        "82 road segments, screened for all four criteria alongside the object classes",
+      ],
+    ],
+  },
+  {
+    group: "Thermal — surface heat",
+    rows: [
+      [
+        "Airborne thermal survey (AVT)",
+        "day 15 Aug 2025 · night 16 Aug 2025",
+        "LWIR 7.5–14.0 µm",
+        "1 m",
+        "2025 surface-heat criterion; LST day/night, amplitude, SUHII, UTFVI",
+      ],
+      [
+        "SDGSAT-1 TIS",
+        "22 Jul 2022",
+        "thermal",
+        "30 m",
+        "2022 surface-heat criterion (contextual); change-of-support comparison",
+      ],
+      ["RGB camera (PhaseOne iXM150)", "15–16 Aug 2025", "RGB", "16 cm", "albedo / ATI — available, not yet used"],
+    ],
+  },
+  {
+    group: "Optical — drought and greenness",
+    rows: [
+      ["Sentinel-2 MSI", "22 Jan · 19 Apr · 02 Aug · 18 Sep 2022", "B04, B08, B11, B8A", "10–20 m", "NDVI / NDWI / NDMI"],
+      [
+        "Sentinel-2 MSI, multi-year",
+        "April & August, 2018–2025",
+        "B04, B08, B11",
+        "10–20 m",
+        "interannual drought z-scores (NDVI & NDMI z ≥ 1)",
+      ],
+      [
+        "PlanetScope",
+        "15 Aug 2025",
+        "8-band SR + udm2",
+        "3 m",
+        "2025 low-greenness criterion (NDVI < 0.15), finer than Sentinel-2",
+      ],
+    ],
+  },
+  {
+    group: "Flood and terrain",
+    rows: [
+      ["PGRA flood-hazard maps", "in force", "vector", "—", "flood-exposure criterion (scenarios H / M)"],
+      ["Copernicus EMS, EMSR192", "Nov 2016", "vector", "—", "validation of the flood criterion"],
+      ["LiDAR DTM / DSM", "regional", "—", "—", "HAND, slope, elevation; nDSM for canopy"],
+    ],
+  },
+  {
+    group: "Control",
+    rows: [
+      [
+        "Geodata catalogue (Catalogo_geodati)",
+        "lab registry",
+        "—",
+        "—",
+        "drives automatic dataset selection and attachment",
+      ],
+    ],
+  },
 ];
 
 export function TurinViewer() {
@@ -59,9 +99,9 @@ export function TurinViewer() {
       <div ref={rootRef} className="tv">
         <div className="tv-stage">
           <div className="tv-title tv-panel">
-            <h1>Turin City Twin</h1>
+            <h1>Turin Digital Twin</h1>
             <p>
-              Environmental digital twin of the Po&ndash;Stura confluence study area (2025). Press{" "}
+              Environmental digital twin of the Po&ndash;Stura confluence study area. Press{" "}
               <b>Stress</b> to highlight the objects under environmental stress; click any object for
               its values.
             </p>
@@ -95,7 +135,7 @@ export function TurinViewer() {
           <div className="tv-hint">Drag to turn &middot; scroll to zoom &middot; Recenter to reset</div>
           <div className="tv-load">
             <div>
-              <b>Turin City Twin</b>Building the digital twin&hellip;
+              <b>Turin Digital Twin</b>Building the digital twin&hellip;
             </div>
           </div>
         </div>
@@ -116,22 +156,19 @@ export function TurinViewer() {
                 </tr>
               </thead>
               <tbody>
-                {SAT_SOURCES.map((r) => (
-                  <tr key={r[0]}>
-                    {r.map((c, i) => (
-                      <td key={i}>{c}</td>
+                {SOURCE_GROUPS.map((g) => (
+                  <Fragment key={g.group}>
+                    <tr className="tv-group">
+                      <td colSpan={5}>{g.group}</td>
+                    </tr>
+                    {g.rows.map((r) => (
+                      <tr key={r[0]}>
+                        {r.map((c, i) => (
+                          <td key={i}>{c}</td>
+                        ))}
+                      </tr>
                     ))}
-                  </tr>
-                ))}
-                <tr className="tv-group">
-                  <td colSpan={5}>Non-satellite inputs, behind two criteria</td>
-                </tr>
-                {NON_SAT_SOURCES.map((r) => (
-                  <tr key={r[0]}>
-                    {r.map((c, i) => (
-                      <td key={i}>{c}</td>
-                    ))}
-                  </tr>
+                  </Fragment>
                 ))}
               </tbody>
             </table>

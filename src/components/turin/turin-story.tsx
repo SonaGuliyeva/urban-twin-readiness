@@ -7,62 +7,80 @@ type Row = { data: string; source: string; detail: string; gives: string };
 const BASE: Row[] = [
   {
     data: "CityGML city model",
-    source: "Prepared by a colleague. LOD1 solids, EPSG:25832",
+    source: "LOD1 solids, EPSG:25832",
     detail:
       "5,918 objects in six classes: buildings 1,988, land use 1,800, vegetation 1,258, squares 828, water 39, bridges 5",
-    gives: "The 3D objects every value is attached to, with identifiers and class but no environmental data.",
+    gives: "The single 3D model every value is attached to, with identifiers and class but no environmental data.",
   },
   {
-    data: "Road segments (roads_82)",
+    data: "Street-tree census (Alberate)",
+    source: "City of Turin",
+    detail: "Street trees",
+    gives: "The trees shown in the 3D view.",
+  },
+  {
+    data: "Road network (roads_82)",
     source: "Regional topographic map (CTC)",
-    detail: "82 segments; type, surface, number of lanes, name",
-    gives: "The road network screened alongside the city objects.",
+    detail: "82 segments; type, surface, lanes, name",
+    gives: "Screened for all four criteria alongside the six object classes.",
+  },
+  {
+    data: "Geodata catalogue (Catalogo_geodati)",
+    source: "Lab registry",
+    detail: "Living registry of datasets",
+    gives: "Drives the automatic selection and attachment of each dataset.",
   },
 ];
 
 const ADDED: Row[] = [
   {
-    data: "Sentinel-2 images",
-    source: "Copernicus. Four seasons of 2022: January, April, August, September",
-    detail: "10–20 m; NDVI, NDWI, NDMI",
+    data: "Airborne thermal survey (AVT)",
+    source: "Day 15 Aug 2025, night 16 Aug 2025",
+    detail: "LWIR 7.5–14.0 µm, 1 m",
     gives:
-      "Plant health, plant water and open water, plus interannual drought z-scores from a multi-year summer series.",
-  },
-  {
-    data: "PlanetScope imagery",
-    source: "8-band surface reflectance, from the Turin catalogue",
-    detail: "3 m; impervious and canopy fractions",
-    gives: "Share of sealed ground and tree canopy at object level.",
+      "Object-level day and night surface temperature, amplitude, SUHII and UTFVI; the 2025 surface-heat criterion.",
   },
   {
     data: "Thermal satellite image",
-    source: "SDGSAT-1 TIS, 22 July 2022 (summer)",
+    source: "SDGSAT-1 TIS, 22 July 2022",
     detail: "30 m; land surface temperature",
-    gives: "Surface temperature. Shows the hottest objects and road segments.",
+    gives: "The 2022 surface-heat criterion and the change-of-support comparison.",
   },
   {
-    data: "Airborne imagery",
-    source: "Winter aerial survey",
-    detail: "NDVI_Air, NDWI_Air",
-    gives: "Plant health and moisture from the air; also the survey behind the 3D geometry.",
+    data: "Sentinel-2 images",
+    source: "Copernicus. 22 Jan, 19 Apr, 02 Aug, 18 Sep 2022",
+    detail: "10–20 m; NDVI, NDWI, NDMI",
+    gives: "Plant health, plant water and open water.",
+  },
+  {
+    data: "Sentinel-2 multi-year series",
+    source: "April and August, 2018–2025",
+    detail: "10–20 m; needs SWIR",
+    gives: "Interannual drought z-scores (NDVI and NDMI z ≥ 1): the drought-impact criterion.",
+  },
+  {
+    data: "PlanetScope imagery",
+    source: "15 Aug 2025 (same day as the airborne)",
+    detail: "8-band SR + udm2, 3 m",
+    gives: "The 2025 low-greenness criterion (NDVI < 0.15), finer than Sentinel-2.",
   },
   {
     data: "Flood hazard maps",
     source: "Po River District (PGRA)",
-    detail: "Medium and low probability scenarios",
-    gives: "Which objects lie in flood-prone areas.",
+    detail: "Scenarios H and M, plan in force",
+    gives: "The flood-exposure criterion.",
   },
   {
     data: "Observed flood of 2016",
     source: "Copernicus Emergency Management Service, EMSR192",
-    detail: "Mapped flood extent",
-    gives: "An independent check of the flood result.",
+    detail: "Mapped flood extent, November 2016",
+    gives: "Validation of the flood criterion.",
   },
   {
-    data: "Terrain models (DTM / DSM)",
-    source: "Airborne survey",
-    detail: "HAND (height above nearest drainage), slope, height",
-    gives: "A terrain flood proxy where no official map exists.",
+    data: "LiDAR DTM / DSM",
+    source: "Regional",
+    detail: "HAND (height above nearest drainage), slope, elevation; nDSM",
+    gives: "A terrain flood proxy and canopy height.",
   },
 ];
 
@@ -83,19 +101,19 @@ const STEPS = [
 
 const CHECKS = [
   {
-    n: 40,
-    t: "Drought impact on roadside plants",
-    d: "Plants dried out more between April and August 2022 than in the seven other years (Sentinel-2).",
-  },
-  {
-    n: 24,
-    t: "Low summer greenness",
-    d: "Little vegetation in summer and more than 80% of the ground sealed (Sentinel-2 and airborne photos).",
-  },
-  {
     n: 21,
     t: "Surface heat",
-    d: "Surface temperature in the hottest quarter of segments, above 41.2 °C (SDGSAT-1). Treated as a stress linked to drought.",
+    d: "Among the hottest segments on the 2025 airborne thermal survey (1 m, day and night). Treated as a stress linked to drought.",
+  },
+  {
+    n: 17,
+    t: "Drought impact on roadside plants",
+    d: "Plants dried out more in 2025 than across 2018 to 2025 (Sentinel-2 NDVI and NDMI z-scores).",
+  },
+  {
+    n: 12,
+    t: "Low summer greenness",
+    d: "Little summer vegetation, NDVI below 0.15 on the 3 m PlanetScope scene of 15 August 2025.",
   },
   {
     n: 9,
@@ -163,11 +181,11 @@ export function TurinStory() {
         How Turin did it
       </h2>
       <p className="mt-3 max-w-3xl leading-relaxed text-foreground/85">
-        Turin started from a CityGML city model prepared by a colleague: the 3D geometry and class of
-        5,918 objects, with identifiers but no environmental information, and a separate layer of 82
-        road segments from the regional topographic map. The study added environmental information
-        from satellites, airborne imagery and official hazard maps, and attached it to each object
-        and road segment as new attributes.
+        Turin started from a CityGML city model: the 3D geometry and class of 5,918 objects, with
+        identifiers but no environmental information, and a separate layer of 82 road segments from
+        the regional topographic map. The study added environmental information from satellite,
+        airborne and official hazard data, and attached it to each object and road segment as new
+        attributes.
       </p>
 
       <div className="mt-6 space-y-3">
@@ -191,7 +209,7 @@ export function TurinStory() {
         </Fold>
         <Fold title="What it showed">
           <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
-            Each of the 82 road segments was checked against four criteria. 61 segments (74%) meet
+            Each of the 82 road segments was checked against four criteria. 50 segments (61%) meet
             at least one. The numbers below are segments out of 82.
           </p>
           <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -205,12 +223,13 @@ export function TurinStory() {
           </ul>
           <p className="mt-6 max-w-3xl text-sm leading-relaxed text-foreground/85">
             The same four checks were then applied to 5,918 city objects of six classes (buildings,
-            land use, vegetation, squares, water and bridges). 1,808 of them, 31%, meet at least
-            one. The share is lower than the 74% of the road network because a check is run only
-            where the sensor resolves the object: many objects are smaller than a single 30 m
-            thermal pixel, so their temperature describes the surroundings and the heat check is not
-            run on them. An eight-year record picked out 2022 and 2025 as the unusual summers,
-            without being told which years to look for.
+            land use, vegetation, squares, water and bridges). 1,542 of them, 26%, meet at least
+            one. The share is lower than the 61% of the road network because the roads run along the
+            sealed, flood-prone valley floor, where several stresses concentrate, while most
+            buildings and land parcels meet none. The 2025 airborne thermal survey resolves objects
+            at 1 m, so the surface-heat check now runs on individual objects and almost none are left
+            unassessed. An eight-year record (2018 to 2025) picked out 2022 and 2025 as the unusual
+            summers, without being told which years to look for.
           </p>
         </Fold>
       </div>
