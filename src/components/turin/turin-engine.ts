@@ -181,11 +181,18 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
     // one stress scale: 1 → 4 criteria met (darker = more criteria met)
     const RAMP = [col("#f6d55c"), col("#ec9a3c"), col("#d9532b"), col("#a11d1d")];
     let mode = "real";
+    // one scene, coloured by the 2025 screening
+    const HEAT = (o) => o[4]; // surface-heat criterion
+    const DRGT = (o) => o[5]; // drought criterion
+    const GRN = (o) => o[6]; // low-greenness criterion
+    const SCRN = (o) => o[2]; // screening flag
+    const RN = (r) => (r.n25 != null ? r.n25 : r.n); // road criteria count
+    const RC = (r) => r.c25 || r.c; // road criteria vector
     function objColor(o) {
       const bse = realColor(o);
       if (mode === "stress") {
-        const n = (o[3] === 1) + (o[4] === 1) + (o[5] === 1) + (o[6] === 1);
-        if (n === 0) return o[2] === 2 ? HL(MUTE(bse), C.na, 0.3) : MUTE(bse);
+        const n = (o[3] === 1) + (HEAT(o) === 1) + (DRGT(o) === 1) + (GRN(o) === 1);
+        if (n === 0) return SCRN(o) === 2 ? HL(MUTE(bse), C.na, 0.3) : MUTE(bse);
         return HL(bse, RAMP[Math.min(n, 4) - 1], 0.85);
       }
       return bse;
@@ -258,8 +265,10 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
     const roadRecords = O.roadsd || [];
     const asphalt = col("#615d58");
     function roadColor(r) {
-      if (mode === "stress")
-        return r.n > 0 ? HL(asphalt, RAMP[Math.min(r.n, 4) - 1], 0.85) : asphalt.clone().lerp(GREYW, 0.25);
+      if (mode === "stress") {
+        const n = RN(r);
+        return n > 0 ? HL(asphalt, RAMP[Math.min(n, 4) - 1], 0.85) : asphalt.clone().lerp(GREYW, 0.25);
+      }
       return asphalt;
     }
     const rgeos: THREE.BufferGeometry[] = [];
@@ -411,15 +420,6 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
     }
     frame();
 
-    // stats
-    const T = O.meta.totals,
-      totObj = T.stressed + T["not stressed"] + T["not assessed"];
-    const setTxt = (sel: string, v: string) => {
-      const el = q(sel);
-      if (el) el.textContent = v;
-    };
-    setTxt(".tv-s-str", Math.round((100 * T.stressed) / totObj) + "%");
-
     // stress overlay toggle
     const dockEl = q(".tv-dock");
     const stressBtn = q(".tv-stress");
@@ -476,13 +476,14 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
       const h = hits[0];
       if (h.object === roads) {
         const r = roadRecords[roads.geometry.attributes.oid.getX(h.face!.a)];
-        const flag = r.n > 0 ? "stressed" : "not stressed";
-        chip.innerHTML = `<b>road · ${flag}</b><small>${CRIT("Flood", r.c[0])} &nbsp; ${CRIT("Surface heat", r.c[1])}<br>${CRIT("Drought", r.c[2])} &nbsp; ${CRIT("Low greenness", r.c[3])}</small>`;
+        const c = RC(r) || [-1, -1, -1, -1],
+          flag = RN(r) > 0 ? "stressed" : "not stressed";
+        chip.innerHTML = `<b>road · ${flag}</b><small>${CRIT("Flood", c[0])} &nbsp; ${CRIT("Surface heat", c[1])}<br>${CRIT("Drought", c[2])} &nbsp; ${CRIT("Low greenness", c[3])}</small>`;
       } else {
         const oid = h.object.geometry.attributes.oid.getX(h.face!.a);
         const o = records[oid];
-        const flag = ["not stressed", "stressed", "not assessed"][o[2]];
-        chip.innerHTML = `<b>${CLSN[o[0]]} · ${flag}</b><small>${CRIT("Flood", o[3])} &nbsp; ${CRIT("Surface heat", o[4])}<br>${CRIT("Drought", o[5])} &nbsp; ${CRIT("Low greenness", o[6])}</small>`;
+        const flag = ["not stressed", "stressed", "not assessed"][SCRN(o)];
+        chip.innerHTML = `<b>${CLSN[o[0]]} · ${flag}</b><small>${CRIT("Flood", o[3])} &nbsp; ${CRIT("Surface heat", HEAT(o))}<br>${CRIT("Drought", DRGT(o))} &nbsp; ${CRIT("Low greenness", GRN(o))}</small>`;
       }
       chip.style.left = mx + "px";
       chip.style.top = my + "px";
