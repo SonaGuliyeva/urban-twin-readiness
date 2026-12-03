@@ -59,7 +59,7 @@ export function TurinViewer() {
       <div ref={rootRef} className="tv">
         <div className="tv-stage">
           <div className="tv-title tv-panel">
-            <h1>Torino Urban Twin</h1>
+            <h1>Turin City Twin</h1>
             <p>
               Environmental digital twin of the Po&ndash;Stura confluence study area. Press{" "}
               <b>Stress</b> to highlight the objects under environmental stress; click any object for
@@ -101,7 +101,7 @@ export function TurinViewer() {
           <div className="tv-hint">Drag to turn &middot; scroll to zoom &middot; Recenter to reset</div>
           <div className="tv-load">
             <div>
-              <b>Torino Urban Twin</b>Building the digital twin&hellip;
+              <b>Turin City Twin</b>Building the digital twin&hellip;
             </div>
           </div>
         </div>
