@@ -114,19 +114,41 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
     ground.position.y = -0.03;
     ground.receiveShadow = true;
     scene.add(ground);
-    function segGeom(list: number[][][], y: number) {
-      const p: number[] = [];
-      for (const s of list)
-        for (let i = 0; i < s.length - 1; i++)
-          p.push(s[i][0], y, s[i][1], s[i + 1][0], y, s[i + 1][1]);
+    // roads as flat shaded ribbons (a fixed width around each polyline)
+    function ribbonGeom(lines, width: number, y: number) {
+      const pos: number[] = [];
+      const hw = width / 2;
+      for (const seg of lines) {
+        for (let i = 0; i < seg.length - 1; i++) {
+          const a = seg[i],
+            b = seg[i + 1];
+          let dx = b[0] - a[0],
+            dz = b[1] - a[1];
+          const L = Math.hypot(dx, dz) || 1;
+          dx /= L;
+          dz /= L;
+          const px = -dz * hw,
+            pz = dx * hw;
+          const A = [a[0] + px, a[1] + pz],
+            B = [a[0] - px, a[1] - pz],
+            Cc = [b[0] + px, b[1] + pz],
+            D = [b[0] - px, b[1] - pz];
+          pos.push(
+            A[0], y, A[1], Cc[0], y, Cc[1], B[0], y, B[1],
+            B[0], y, B[1], Cc[0], y, Cc[1], D[0], y, D[1],
+          );
+        }
+      }
       const g = new THREE.BufferGeometry();
-      g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      g.computeVertexNormals();
       return g;
     }
-    const roads = new THREE.LineSegments(
-      segGeom(O.roads, 0.3),
-      new THREE.LineBasicMaterial({ color: 0x7a756d }),
+    const roads = new THREE.Mesh(
+      ribbonGeom(O.roads, 7, 0.35),
+      new THREE.MeshStandardMaterial({ color: 0x615d58, roughness: 1, side: THREE.DoubleSide }),
     );
+    roads.receiveShadow = true;
     scene.add(roads);
     const zr = zoneRings[0];
     const aoiPos: number[] = [];
@@ -330,7 +352,7 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
       hemi.groundColor.set(d ? 0x1c241e : 0x4a5a44);
       ground.material.color.set(d ? 0x44583a : 0x7d9a5e);
       backdrop.material.color.set(d ? 0x33402f : 0x89997b);
-      roads.material.color.set(d ? 0x595c5e : 0x7a756d);
+      roads.material.color.set(d ? 0x4c4e50 : 0x615d58);
     }
     applyTheme();
     const mqDark = matchMedia("(prefers-color-scheme: dark)");
@@ -357,7 +379,6 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
     };
     setTxt(".tv-s-obj", totObj.toLocaleString("en-US"));
     setTxt(".tv-s-str", Math.round((100 * T.stressed) / totObj) + "%");
-    setTxt(".tv-s-tree", S.meta.count.toLocaleString("en-US"));
 
     // stress overlay toggle
     const dockEl = q(".tv-dock");

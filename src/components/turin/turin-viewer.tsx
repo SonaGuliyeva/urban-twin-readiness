@@ -74,10 +74,6 @@ export function TurinViewer() {
                 <b className="tv-s-str">&mdash;</b>
                 <span>under stress</span>
               </div>
-              <div className="tv-stat">
-                <b className="tv-s-tree">&mdash;</b>
-                <span>trees</span>
-              </div>
             </div>
           </div>
 
