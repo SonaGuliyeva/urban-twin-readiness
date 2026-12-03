@@ -108,14 +108,6 @@ export function TurinViewer() {
       </div>
 
       <div className="tv-foot">
-        <p>
-          Sentinel-2 (10&ndash;20&nbsp;m) &middot; SDGSAT-1 thermal (30&nbsp;m,
-          22&nbsp;July&nbsp;2022) &middot; PlanetScope SuperDove (3&nbsp;m) &middot; PGRA
-          flood-hazard maps. City objects and street trees from Citt&agrave; di Torino CityGML and
-          the street-tree census,{" "}
-          <a href="https://creativecommons.org/licenses/by/4.0/">CC&nbsp;BY&nbsp;4.0</a>. Meant for
-          spotting and prioritising problems, not for detailed design.
-        </p>
         <details>
           <summary>The sources behind these numbers</summary>
           <div className="tv-table">
