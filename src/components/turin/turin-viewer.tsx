@@ -67,10 +67,6 @@ export function TurinViewer() {
             </p>
             <div className="tv-stats">
               <div className="tv-stat">
-                <b className="tv-s-obj">&mdash;</b>
-                <span>objects</span>
-              </div>
-              <div className="tv-stat">
                 <b className="tv-s-str">&mdash;</b>
                 <span>under stress</span>
               </div>
@@ -93,7 +89,7 @@ export function TurinViewer() {
             <div className="tv-legend">
               <span>low</span>
               <span className="tv-ramp" aria-hidden="true" />
-              <span>high &middot; stress (criteria met)</span>
+              <span>high &middot; stress</span>
               <span className="tv-it">
                 <span className="tv-dot" style={{ background: "#b7bfc2" }} />
                 not assessed

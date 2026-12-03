@@ -144,12 +144,6 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
       g.computeVertexNormals();
       return g;
     }
-    const roads = new THREE.Mesh(
-      ribbonGeom(O.roads, 7, 0.35),
-      new THREE.MeshStandardMaterial({ color: 0x615d58, roughness: 1, side: THREE.DoubleSide }),
-    );
-    roads.receiveShadow = true;
-    scene.add(roads);
     const zr = zoneRings[0];
     const aoiPos: number[] = [];
     for (let i = 0; i < zr.length - 1; i++) {
@@ -260,6 +254,39 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
     gMesh.receiveShadow = true;
     scene.add(gMesh);
 
+    // roads with their own screening (pickable, stress-coloured)
+    const roadRecords = O.roadsd || [];
+    const asphalt = col("#615d58");
+    function roadColor(r) {
+      if (mode === "stress")
+        return r.n > 0 ? HL(asphalt, RAMP[Math.min(r.n, 4) - 1], 0.85) : asphalt.clone().lerp(GREYW, 0.25);
+      return asphalt;
+    }
+    const rgeos: THREE.BufferGeometry[] = [];
+    roadRecords.forEach((r, idx) => {
+      if (!r.ln || r.ln.length < 2) return;
+      const g = ribbonGeom([r.ln], 6, 0.0);
+      const vc = g.attributes.position.count;
+      const oid = new Float32Array(vc).fill(idx);
+      const c0 = roadColor(r);
+      const ca = new Float32Array(vc * 3);
+      for (let i = 0; i < vc; i++) {
+        ca[i * 3] = c0.r;
+        ca[i * 3 + 1] = c0.g;
+        ca[i * 3 + 2] = c0.b;
+      }
+      g.setAttribute("oid", new THREE.BufferAttribute(oid, 1));
+      g.setAttribute("color", new THREE.BufferAttribute(ca, 3));
+      rgeos.push(g);
+    });
+    const roads = new THREE.Mesh(
+      mergeGeometries(rgeos, false),
+      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }),
+    );
+    rgeos.forEach((g) => g.dispose());
+    roads.receiveShadow = true;
+    scene.add(roads);
+
     function recolor() {
       const cache = new Array(records.length);
       for (const m of [bMesh, gMesh]) {
@@ -278,6 +305,21 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
         }
         m.geometry.attributes.color.needsUpdate = true;
       }
+      const roid = roads.geometry.attributes.oid,
+        ra = roads.geometry.attributes.color.array,
+        rc = new Array(roadRecords.length);
+      for (let i = 0; i < roid.count; i++) {
+        const id = roid.getX(i);
+        let c = rc[id];
+        if (!c) {
+          c = roadColor(roadRecords[id]);
+          rc[id] = c;
+        }
+        ra[i * 3] = c.r;
+        ra[i * 3 + 1] = c.g;
+        ra[i * 3 + 2] = c.b;
+      }
+      roads.geometry.attributes.color.needsUpdate = true;
     }
 
     // trees (instanced)
@@ -352,7 +394,6 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
       hemi.groundColor.set(d ? 0x1c241e : 0x4a5a44);
       ground.material.color.set(d ? 0x44583a : 0x7d9a5e);
       backdrop.material.color.set(d ? 0x33402f : 0x89997b);
-      roads.material.color.set(d ? 0x4c4e50 : 0x615d58);
     }
     applyTheme();
     const mqDark = matchMedia("(prefers-color-scheme: dark)");
@@ -377,7 +418,6 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
       const el = q(sel);
       if (el) el.textContent = v;
     };
-    setTxt(".tv-s-obj", totObj.toLocaleString("en-US"));
     setTxt(".tv-s-str", Math.round((100 * T.stressed) / totObj) + "%");
 
     // stress overlay toggle
@@ -428,17 +468,22 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
       need = false;
       if (!chip) return;
       ray.setFromCamera(ptr, camera);
-      const hits = ray.intersectObjects([bMesh, gMesh], false);
+      const hits = ray.intersectObjects([bMesh, gMesh, roads], false);
       if (!hits.length) {
         chip.style.opacity = "0";
         return;
       }
       const h = hits[0];
-      const oid = h.object.geometry.attributes.oid.getX(h.face!.a);
-      const o = records[oid];
-      const flag = ["not stressed", "stressed", "not assessed"][o[2]];
-      const nm = (o[3] === 1) + (o[4] === 1) + (o[5] === 1) + (o[6] === 1);
-      chip.innerHTML = `<b>${CLSN[o[0]]} · ${flag}</b><small>${CRIT("Flood", o[3])} &nbsp; ${CRIT("Surface heat", o[4])}<br>${CRIT("Drought", o[5])} &nbsp; ${CRIT("Low greenness", o[6])}${nm ? `<br><b>${nm} criteria met</b>` : ""}</small>`;
+      if (h.object === roads) {
+        const r = roadRecords[roads.geometry.attributes.oid.getX(h.face!.a)];
+        const flag = r.n > 0 ? "stressed" : "not stressed";
+        chip.innerHTML = `<b>road · ${flag}</b><small>${CRIT("Flood", r.c[0])} &nbsp; ${CRIT("Surface heat", r.c[1])}<br>${CRIT("Drought", r.c[2])} &nbsp; ${CRIT("Low greenness", r.c[3])}</small>`;
+      } else {
+        const oid = h.object.geometry.attributes.oid.getX(h.face!.a);
+        const o = records[oid];
+        const flag = ["not stressed", "stressed", "not assessed"][o[2]];
+        chip.innerHTML = `<b>${CLSN[o[0]]} · ${flag}</b><small>${CRIT("Flood", o[3])} &nbsp; ${CRIT("Surface heat", o[4])}<br>${CRIT("Drought", o[5])} &nbsp; ${CRIT("Low greenness", o[6])}</small>`;
+      }
       chip.style.left = mx + "px";
       chip.style.top = my + "px";
       chip.style.opacity = "1";
