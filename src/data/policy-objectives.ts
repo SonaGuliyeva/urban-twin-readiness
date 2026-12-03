@@ -9,8 +9,8 @@ import type { PolicyObjective, EoFit } from "@/data/types";
  * Rotterdam). The wording is the author's own, kept short while remaining traceable to each
  * source. Srinivas (GDRC Concept Note E-259) provides the conceptual background.
  *
- * `eoFit` records how well open satellite data can support the objective:
- *   strong    = observable directly from open Earth observation
+ * `eoFit` records how well satellite data can support the objective:
+ *   strong    = observable directly from Earth observation
  *   screening = EO provides a useful proxy indicator, not the full picture
  *   partial   = EO covers only part; local data are needed for the rest
  *
@@ -167,9 +167,9 @@ export const SOURCE_NOTE =
   "Objectives are grouped under the European Green Capital Award themes, mapped to SDG 11, and validated against the climate strategies of eight European cities.";
 
 export const EO_FIT_LABEL: Record<EoFit, string> = {
-  strong: "Observable directly from open satellite data",
-  screening: "Open satellite data give a screening indicator",
-  partial: "Open satellite data cover part; local data needed for the rest",
+  strong: "Observable directly from satellite data",
+  screening: "Satellite data give a screening indicator",
+  partial: "Satellite data cover part; local data needed for the rest",
 };
 
 /** Objective ids whose dataset lists are merged into a selected objective. */

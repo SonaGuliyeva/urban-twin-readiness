@@ -20,7 +20,7 @@ export interface PolicyObjective {
   source?: string;
   /** SDG 11 target the objective maps to */
   sdg?: string;
-  /** How well open satellite data can support the objective (draft judgement) */
+  /** How well satellite data can support the objective (draft judgement) */
   eoFit?: EoFit;
   /** Older objective ids whose data lists are merged into this one */
   alsoUses?: string[];
