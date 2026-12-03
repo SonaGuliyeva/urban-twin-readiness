@@ -61,16 +61,10 @@ export function TurinViewer() {
           <div className="tv-title tv-panel">
             <h1>Turin City Twin</h1>
             <p>
-              Environmental digital twin of the Po&ndash;Stura confluence study area. Press{" "}
+              Environmental digital twin of the Po&ndash;Stura confluence study area (2025). Press{" "}
               <b>Stress</b> to highlight the objects under environmental stress; click any object for
               its values.
             </p>
-            <div className="tv-stats">
-              <div className="tv-stat">
-                <b className="tv-s-str">&mdash;</b>
-                <span>under stress</span>
-              </div>
-            </div>
           </div>
 
           <div className="tv-controls" role="group" aria-label="View controls">
