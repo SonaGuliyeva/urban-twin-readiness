@@ -55,8 +55,8 @@ function TurinPage() {
       </h1>
       <p className="mt-3 max-w-3xl text-base leading-relaxed text-muted-foreground">
         Each indicator is stored as an attribute of a city object, with the geometry and date it was
-        measured over. This is how satellite data, even at coarse resolution, become usable in
-        an Urban Digital Twin, and how finer sources can be added later without changing the model.
+        measured over. This is how satellite data are integrated into an Urban Digital Twin: each
+        value joined to the object it describes.
       </p>
 
       <div className="mt-8">
