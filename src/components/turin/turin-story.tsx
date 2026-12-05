@@ -18,12 +18,6 @@ const BASE: Row[] = [
     detail: "Street trees",
     gives: "The trees shown in the 3D view.",
   },
-  {
-    data: "Road network (roads_82)",
-    source: "Regional topographic map (CTC)",
-    detail: "82 segments; type, surface, lanes, name",
-    gives: "Screened for all four criteria alongside the six object classes.",
-  },
 ];
 
 const ADDED: Row[] = [
@@ -81,38 +75,15 @@ const ADDED: Row[] = [
 const STEPS = [
   {
     t: "Give every object an ID",
-    d: "Turin's own IDs stayed in the 3D model, for road segments and for city objects such as buildings and green areas, so every new value knows which object it belongs to.",
+    d: "Turin's own IDs stayed in the 3D model, for every city object such as buildings and green areas, so every new value knows which object it belongs to.",
   },
   {
     t: "Measure around each object",
-    d: "For roads, a 10 m strip for the 5 cm photos and a 30 m strip for the satellite pixels. An object smaller than a satellite pixel is measured over a 30 m ring around it. Either way several pixels count and one odd pixel does not mislead.",
+    d: "An object smaller than a satellite pixel is measured over a 30 m ring around it, so several pixels count and one odd pixel does not mislead.",
   },
   {
     t: "Store the value with its date",
-    d: "Each value keeps its acquisition date and a label: measured, if the strip covers a whole satellite pixel, or context, if it does not.",
-  },
-];
-
-const CHECKS = [
-  {
-    n: 21,
-    t: "Surface heat",
-    d: "Among the hottest segments on the 2025 airborne thermal survey (1 m, day and night). Treated as a stress linked to drought.",
-  },
-  {
-    n: 17,
-    t: "Drought impact on roadside plants",
-    d: "Plants dried out more in 2025 than across 2018 to 2025 (Sentinel-2 NDVI and NDMI z-scores).",
-  },
-  {
-    n: 12,
-    t: "Low summer greenness",
-    d: "Little summer vegetation, NDVI below 0.15 on the 3 m PlanetScope scene of 15 August 2025.",
-  },
-  {
-    n: 9,
-    t: "Flood exposure",
-    d: "At least 10% of the strip inside the medium-probability flood zone (PGRA). Where no official map exists, a terrain index from LiDAR can stand in.",
+    d: "Each value keeps its acquisition date and a label: measured, if the ring covers a whole satellite pixel, or context, if it does not.",
   },
 ];
 
@@ -175,10 +146,9 @@ export function TurinStory() {
         How Turin did it
       </h2>
       <p className="mt-3 max-w-3xl leading-relaxed text-foreground/85">
-        Turin started from a CityGML city model: the 3D geometry and class of 5,918 objects, with
-        identifiers but no environmental information, and a separate layer of 82 road segments from
-        the regional topographic map. The study added environmental information from satellite,
-        airborne and official hazard data, and attached it to each object and road segment as new
+        Turin started from a CityGML city model: the 3D geometry and class of its objects, with
+        identifiers but no environmental information. The study added environmental information from
+        satellite, airborne and official hazard data, and attached it to each object as new
         attributes.
       </p>
 
@@ -202,28 +172,13 @@ export function TurinStory() {
           </ol>
         </Fold>
         <Fold title="What it showed">
-          <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
-            Each of the 82 road segments was checked against four criteria. 50 segments (61%) meet
-            at least one. The numbers below are segments out of 82.
-          </p>
-          <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {CHECKS.map((c) => (
-              <li key={c.t} className="rounded-lg border border-border bg-background p-4">
-                <p className="font-serif text-3xl text-primary">{c.n}</p>
-                <p className="mt-1 font-medium text-foreground">{c.t}</p>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{c.d}</p>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-6 max-w-3xl text-sm leading-relaxed text-foreground/85">
-            The same four checks were then applied to 5,918 city objects of six classes (buildings,
-            land use, vegetation, squares, water and bridges). 1,542 of them, 26%, meet at least
-            one. The share is lower than the 61% of the road network because the roads run along the
-            sealed, flood-prone valley floor, where several stresses concentrate, while most
-            buildings and land parcels meet none. The 2025 airborne thermal survey resolves objects
-            at 1 m, so the surface-heat check now runs on individual objects and almost none are left
-            unassessed. An eight-year record (2018 to 2025) picked out 2022 and 2025 as the unusual
-            summers, without being told which years to look for.
+          <p className="max-w-3xl text-sm leading-relaxed text-foreground/85">
+            Each of the 5,918 city objects was checked against four criteria: flood exposure, surface
+            heat, drought and low summer greenness. 1,542 of them, 26%, meet at least one. The 2025
+            airborne thermal survey resolves objects at 1 m, so the surface-heat check runs on
+            individual objects and almost none are left unassessed. An eight-year record (2018 to
+            2025) picked out 2022 and 2025 as the unusual summers, without being told which years to
+            look for.
           </p>
         </Fold>
       </div>
