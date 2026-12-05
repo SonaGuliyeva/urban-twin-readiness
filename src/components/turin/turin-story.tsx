@@ -24,21 +24,15 @@ const BASE: Row[] = [
     detail: "82 segments; type, surface, lanes, name",
     gives: "Screened for all four criteria alongside the six object classes.",
   },
-  {
-    data: "Geodata catalogue (Catalogo_geodati)",
-    source: "Lab registry",
-    detail: "Living registry of datasets",
-    gives: "Drives the automatic selection and attachment of each dataset.",
-  },
 ];
 
 const ADDED: Row[] = [
   {
-    data: "Airborne thermal survey (AVT)",
-    source: "Day 15 Aug 2025, night 16 Aug 2025",
-    detail: "LWIR 7.5–14.0 µm, 1 m",
+    data: "Airborne thermal survey",
+    source: "Day and night, 15–16 Aug 2025",
+    detail: "Thermal, 1 m",
     gives:
-      "Object-level day and night surface temperature, amplitude, SUHII and UTFVI; the 2025 surface-heat criterion.",
+      "Object-level day and night surface temperature; the 2025 surface-heat criterion.",
   },
   {
     data: "Thermal satellite image",
