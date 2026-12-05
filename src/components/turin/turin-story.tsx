@@ -227,28 +227,6 @@ export function TurinStory() {
           </p>
         </Fold>
       </div>
-
-      <p className="mt-6 max-w-3xl rounded-lg border border-recommended/30 bg-recommended/10 p-4 text-sm leading-relaxed text-foreground/85">
-        <span className="font-semibold">Where this stands.</span> The result is an enriched 3D
-        model, not yet a live digital twin. How each source would update the model (Sentinel-2 every
-        five days, SDGSAT-1 every 11 days, flood maps when the authorities revise them) is
-        specified, but the update loop is not running.
-      </p>
-
-      <p className="mt-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-        The road digital twin is the work of Scolamiero and Boccardo (
-        <a
-          href="https://doi.org/10.3390/s26030947"
-          target="_blank"
-          rel="noreferrer"
-          className="text-eo underline-offset-2 hover:underline"
-        >
-          2026
-        </a>
-        ); the environmental enrichment is the work presented in this thesis. Your city can follow
-        the same path: keep the detailed data you have, and add satellite data to see how things
-        change. The 3D view above shows the result on individual city objects.
-      </p>
     </section>
   );
 }
