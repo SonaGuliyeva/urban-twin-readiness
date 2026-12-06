@@ -478,12 +478,12 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
         const r = roadRecords[roads.geometry.attributes.oid.getX(h.face!.a)];
         const c = RC(r) || [-1, -1, -1, -1],
           flag = RN(r) > 0 ? "stressed" : "not stressed";
-        chip.innerHTML = `<b>road · ${flag}</b><small>${CRIT("Flood", c[0])} &nbsp; ${CRIT("Surface heat", c[1])}<br>${CRIT("Drought", c[2])} &nbsp; ${CRIT("Low greenness", c[3])}</small>`;
+        chip.innerHTML = `<b>road · ${flag} · 2025</b><small>${CRIT("Flood", c[0])} &nbsp; ${CRIT("Surface heat", c[1])}<br>${CRIT("Drought", c[2])} &nbsp; ${CRIT("Low greenness", c[3])}</small>`;
       } else {
         const oid = h.object.geometry.attributes.oid.getX(h.face!.a);
         const o = records[oid];
         const flag = ["not stressed", "stressed", "not assessed"][SCRN(o)];
-        chip.innerHTML = `<b>${CLSN[o[0]]} · ${flag}</b><small>${CRIT("Flood", o[3])} &nbsp; ${CRIT("Surface heat", HEAT(o))}<br>${CRIT("Drought", DRGT(o))} &nbsp; ${CRIT("Low greenness", GRN(o))}</small>`;
+        chip.innerHTML = `<b>${CLSN[o[0]]} · ${flag} · 2025</b><small>${CRIT("Flood", o[3])} &nbsp; ${CRIT("Surface heat", HEAT(o))}<br>${CRIT("Drought", DRGT(o))} &nbsp; ${CRIT("Low greenness", GRN(o))}</small>`;
       }
       chip.style.left = mx + "px";
       chip.style.top = my + "px";
