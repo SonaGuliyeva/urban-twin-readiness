@@ -134,23 +134,46 @@
   left: 50%;
   transform: translateX(-50%);
   bottom: 14px;
-  padding: 10px 14px;
-  max-width: min(94%, 560px);
+  padding: 10px 12px;
+  max-width: min(94%, 640px);
   z-index: 5;
+}
+.tv-seg {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.tv-seg button {
+  flex: 0 0 auto;
+  padding: 7px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--tv-border);
+  background: transparent;
+  color: var(--tv-fg);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tv-seg button[aria-pressed="true"] {
+  background: var(--tv-accent);
+  color: #fff;
+  border-color: var(--tv-accent);
 }
 .tv-legend {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 12px;
+  gap: 6px 14px;
+  margin-top: 10px;
   font-size: 0.78rem;
   color: var(--tv-muted);
 }
-.tv-ramp {
-  height: 11px;
-  width: 120px;
-  border-radius: 3px;
-  background: linear-gradient(90deg, #f6d55c, #ec9a3c, #d9532b, #a11d1d);
+.tv-legnote {
+  margin-top: 6px;
+  font-size: 0.7rem;
+  color: var(--tv-muted);
 }
 .tv-it {
   display: flex;

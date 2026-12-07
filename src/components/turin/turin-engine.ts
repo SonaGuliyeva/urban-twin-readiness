@@ -178,9 +178,11 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
     const GREYW = new THREE.Color("#b0b4a8");
     const MUTE = (c) => c.clone().lerp(GREYW, 0.5);
     const HL = (c, t, a) => c.clone().lerp(t, a);
-    // one stress scale: 1 → 4 criteria met (darker = more criteria met)
-    const RAMP = [col("#f6d55c"), col("#ec9a3c"), col("#d9532b"), col("#a11d1d")];
-    let mode = "real";
+    // thesis palette (Figure 3-3): one colour per criterion, one for two or more
+    const CRITC = [col("#3F7F9C"), col("#C0693F"), col("#B0812A"), col("#7A9B76")]; // flood, heat, drought, greenness
+    const MULTI = col("#2F5F64");
+    const COUNTC = [col("#f2c94c"), col("#e07b39"), col("#a8261b")]; // 1, 2, 3–4 criteria met
+    let mode = "real"; // "real" | "count" | "crit"
     // one scene, coloured by the 2025 screening
     const HEAT = (o) => o[4]; // surface-heat criterion
     const DRGT = (o) => o[5]; // drought criterion
@@ -188,12 +190,19 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
     const SCRN = (o) => o[2]; // screening flag
     const RN = (r) => (r.n25 != null ? r.n25 : r.n); // road criteria count
     const RC = (r) => r.c25 || r.c; // road criteria vector
+    const nMet = (c) => [0, 1, 2, 3].filter((k) => c[k] === 1).length;
+    function critColor(c) {
+      const met = [0, 1, 2, 3].filter((k) => c[k] === 1);
+      if (!met.length) return null;
+      return met.length > 1 ? MULTI : CRITC[met[0]];
+    }
     function objColor(o) {
       const bse = realColor(o);
-      if (mode === "stress") {
-        const n = (o[3] === 1) + (HEAT(o) === 1) + (DRGT(o) === 1) + (GRN(o) === 1);
-        if (n === 0) return SCRN(o) === 2 ? HL(MUTE(bse), C.na, 0.3) : MUTE(bse);
-        return HL(bse, RAMP[Math.min(n, 4) - 1], 0.85);
+      if (mode === "count" || mode === "crit") {
+        const c4 = [o[3], HEAT(o), DRGT(o), GRN(o)];
+        const cc = mode === "crit" ? critColor(c4) : nMet(c4) ? COUNTC[Math.min(nMet(c4), 3) - 1] : null;
+        if (!cc) return SCRN(o) === 2 ? HL(MUTE(bse), C.na, 0.3) : MUTE(bse);
+        return HL(bse, cc, 0.9);
       }
       return bse;
     }
@@ -265,9 +274,10 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
     const roadRecords = O.roadsd || [];
     const asphalt = col("#615d58");
     function roadColor(r) {
-      if (mode === "stress") {
-        const n = RN(r);
-        return n > 0 ? HL(asphalt, RAMP[Math.min(n, 4) - 1], 0.85) : asphalt.clone().lerp(GREYW, 0.25);
+      if (mode === "count" || mode === "crit") {
+        const c4 = RC(r) || [-1, -1, -1, -1];
+        const cc = mode === "crit" ? critColor(c4) : nMet(c4) ? COUNTC[Math.min(nMet(c4), 3) - 1] : null;
+        return cc ? HL(asphalt, cc, 0.9) : asphalt.clone().lerp(GREYW, 0.25);
       }
       return asphalt;
     }
@@ -420,16 +430,61 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
     }
     frame();
 
-    // stress overlay toggle
+    // screening overlay: two colour modes, each with its own legend
     const dockEl = q(".tv-dock");
     const stressBtn = q(".tv-stress");
-    if (stressBtn)
-      stressBtn.onclick = () => {
-        mode = mode === "stress" ? "real" : "stress";
-        stressBtn.setAttribute("aria-pressed", String(mode === "stress"));
-        if (dockEl) dockEl.hidden = mode !== "stress";
-        recolor();
-      };
+    const legendEl = q(".tv-legend");
+    const legnoteEl = q(".tv-legnote");
+    const countBtn = q(".tv-m-count");
+    const critBtn = q(".tv-m-crit");
+    let lastScreen = "count";
+    const LEG: Record<string, { items: [string, string][]; title: string; note: string }> = {
+      count: {
+        items: [
+          ["#f2c94c", "1 criterion"],
+          ["#e07b39", "2 criteria"],
+          ["#a8261b", "3–4 criteria"],
+          ["#e6eaea", "Not flagged"],
+        ],
+        title: "Number of screening criteria met",
+        note: "Darker = more criteria met. Not every criterion applies to every class (drought impact is not evaluated for buildings; water bodies and bridges are screened for flood exposure only).",
+      },
+      crit: {
+        items: [
+          ["#3F7F9C", "Flood exposure"],
+          ["#C0693F", "Surface heat"],
+          ["#7A9B76", "Low greenness"],
+          ["#B0812A", "Drought impact"],
+          ["#2F5F64", "Two or more criteria"],
+          ["#e6eaea", "Not flagged"],
+        ],
+        title: "Screening criterion met",
+        note: "One colour per criterion; objects that meet two or more share a single colour.",
+      },
+    };
+    function drawLegend() {
+      const L = LEG[mode];
+      if (!L || !legendEl) return;
+      legendEl.innerHTML =
+        `<span class="tv-it" style="color:var(--tv-fg);font-weight:600">${L.title}</span>` +
+        L.items
+          .map(([c, t]) => `<div class="tv-it"><span class="tv-dot" style="background:${c}"></span>${t}</div>`)
+          .join("");
+      if (legnoteEl) legnoteEl.textContent = L.note;
+      if (countBtn) countBtn.setAttribute("aria-pressed", String(mode === "count"));
+      if (critBtn) critBtn.setAttribute("aria-pressed", String(mode === "crit"));
+    }
+    function setMode(m: string) {
+      mode = m;
+      if (m !== "real") lastScreen = m;
+      if (stressBtn) stressBtn.setAttribute("aria-pressed", String(m !== "real"));
+      if (dockEl) dockEl.hidden = m === "real";
+      drawLegend();
+      recolor();
+    }
+    if (stressBtn) stressBtn.onclick = () => setMode(mode === "real" ? lastScreen : "real");
+    if (countBtn) countBtn.onclick = () => setMode("count");
+    if (critBtn) critBtn.onclick = () => setMode("crit");
     const rb = q(".tv-rotate");
     if (rb) {
       if (reduce) rb.setAttribute("aria-pressed", "false");
@@ -448,9 +503,11 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
     let mx = 0,
       my = 0,
       need = false;
-    const CLSN = ["building", "vegetation", "square / open space", "land use", "water", "bridge"];
+    const CLSN = ["Building", "Vegetation object", "Pedestrian area", "Land-use area", "Water body", "Bridge"];
     const CRIT = (label: string, code: number) =>
-      `${label}: ${code === 1 ? '<b style="color:#c0392b">met</b>' : code === 0 ? "not met" : "n/a"}`;
+      `${label}: ${code === 1 ? '<b style="color:#C0693F">met</b>' : code === 0 ? "not met" : "not applicable"}`;
+    const LSTL = (v: unknown) =>
+      typeof v === "number" ? `<br>LST day, 15 Aug 2025: <b>${v.toFixed(1)} °C</b>` : "";
     const onMove = (e: PointerEvent) => {
       const rect = stage.getBoundingClientRect();
       mx = e.clientX - rect.left;
@@ -476,14 +533,19 @@ export function mountTurinViewer(root: HTMLElement, base: string): () => void {
       const h = hits[0];
       if (h.object === roads) {
         const r = roadRecords[roads.geometry.attributes.oid.getX(h.face!.a)];
-        const c = RC(r) || [-1, -1, -1, -1],
-          flag = RN(r) > 0 ? "stressed" : "not stressed";
-        chip.innerHTML = `<b>road · ${flag} · 2025</b><small>${CRIT("Flood", c[0])} &nbsp; ${CRIT("Surface heat", c[1])}<br>${CRIT("Drought", c[2])} &nbsp; ${CRIT("Low greenness", c[3])}</small>`;
+        const c = RC(r) || [-1, -1, -1, -1];
+        const nm = nMet(c);
+        const flag = nm > 0 ? `flagged · ${nm} ${nm > 1 ? "criteria" : "criterion"} met` : "not flagged";
+        chip.innerHTML = `<b>Road segment${r.nm ? " · " + r.nm : ""}</b><small>${flag}, summer 2025${LSTL(r.ld)}<br>${CRIT("Flood exposure", c[0])} &nbsp; ${CRIT("Surface heat", c[1])}<br>${CRIT("Drought impact", c[2])} &nbsp; ${CRIT("Low greenness", c[3])}</small>`;
       } else {
         const oid = h.object.geometry.attributes.oid.getX(h.face!.a);
         const o = records[oid];
-        const flag = ["not stressed", "stressed", "not assessed"][SCRN(o)];
-        chip.innerHTML = `<b>${CLSN[o[0]]} · ${flag} · 2025</b><small>${CRIT("Flood", o[3])} &nbsp; ${CRIT("Surface heat", HEAT(o))}<br>${CRIT("Drought", DRGT(o))} &nbsp; ${CRIT("Low greenness", GRN(o))}</small>`;
+        const nm = nMet([o[3], o[4], o[5], o[6]]);
+        const flag =
+          o[2] === 1
+            ? `flagged · ${nm} ${nm > 1 ? "criteria" : "criterion"} met`
+            : ["not flagged", "flagged", "not assessed"][o[2]];
+        chip.innerHTML = `<b>${CLSN[o[0]]}</b><small>${flag}, summer 2025${LSTL(o[8])}<br>${CRIT("Flood exposure", o[3])} &nbsp; ${CRIT("Surface heat", o[4])}<br>${CRIT("Drought impact", o[5])} &nbsp; ${CRIT("Low greenness", o[6])}</small>`;
       }
       chip.style.left = mx + "px";
       chip.style.top = my + "px";

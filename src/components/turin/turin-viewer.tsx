@@ -18,14 +18,14 @@ export function TurinViewer() {
             <h1>Turin Digital Twin</h1>
             <p>
               Environmental digital twin of the Po&ndash;Stura confluence study area. Press{" "}
-              <b>Stress</b> to highlight the objects under environmental stress; click any object for
-              its values.
+              <b>Screening</b> to see where the criteria accumulate, then switch to{" "}
+              <b>Criterion met</b> to see which ones; point at any object to read its stored values.
             </p>
           </div>
 
           <div className="tv-controls" role="group" aria-label="View controls">
             <button type="button" className="tv-ctl tv-stress" aria-pressed="false">
-              &#9724; Stress
+              &#9724; Screening
             </button>
             <button type="button" className="tv-ctl tv-rotate" aria-pressed="true">
               &#8635; Rotate
@@ -36,15 +36,16 @@ export function TurinViewer() {
           </div>
 
           <div className="tv-dock tv-panel" hidden>
-            <div className="tv-legend">
-              <span>low</span>
-              <span className="tv-ramp" aria-hidden="true" />
-              <span>high &middot; stress</span>
-              <span className="tv-it">
-                <span className="tv-dot" style={{ background: "#b7bfc2" }} />
-                not assessed
-              </span>
+            <div className="tv-seg" role="group" aria-label="Colour objects by">
+              <button type="button" className="tv-m-count" aria-pressed="true">
+                Number of criteria met
+              </button>
+              <button type="button" className="tv-m-crit" aria-pressed="false">
+                Criterion met
+              </button>
             </div>
+            <div className="tv-legend" />
+            <div className="tv-legnote" />
           </div>
 
           <div className="tv-chip tv-panel" />
