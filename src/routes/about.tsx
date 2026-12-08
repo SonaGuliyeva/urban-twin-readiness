@@ -113,7 +113,6 @@ function AboutPage() {
           in commercial data, the profile also lists commercial imagery for the chosen objectives,
           with what each product improves on the open data: detail, revisit or all-weather coverage.
           The readiness check counts open data first, so a city without a budget is not marked down.
-          Budget levels with relative costs are planned for a later version.
         </p>
 
         <h2 className="!mt-12 font-serif text-2xl text-foreground">

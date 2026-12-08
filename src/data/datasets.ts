@@ -814,7 +814,7 @@ function priorityRank(p: Priority): number {
 // Commercial (paid) satellite data, shown when the city has a budget. They complement the open
 // Copernicus / Landsat baseline where it falls short in detail, revisit or all-weather coverage;
 // they do not change what a satellite can observe, so the satellite EO contribution of an
-// objective stays the same. Budget levels with relative costs are planned for a later version.
+// objective stays the same.
 const VHR_OPTICAL = D(
   "Very-high-resolution optical imagery (tasked)",
   "Sub-metre optical imagery that can be tasked on demand, for object-level mapping, change detection and damage assessment beyond what open Sentinel-2 / Landsat resolve.",
