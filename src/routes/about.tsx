@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { FUTURE_ROADMAP } from "@/data";
+import { VERSIONS } from "@/data";
 import { EVIDENCE_BASE } from "@/data/dataset-links";
 
 export const Route = createFileRoute("/about")({
@@ -9,7 +9,7 @@ export const Route = createFileRoute("/about")({
       {
         name: "description",
         content:
-          "UrbanTwinReadiness is a web-based decision-support tool that shows a city which free satellite data to add to its digital twin for floods and droughts.",
+          "UrbanTwinReadiness is a web-based decision-support tool that shows a city what satellite data can add to its digital twin for environmental management, starting with floods and droughts.",
       },
     ],
   }),
@@ -25,8 +25,9 @@ function AboutPage() {
       <div className="mt-8 space-y-6 text-base leading-relaxed text-foreground/85">
         <p className="text-lg text-foreground">
           UrbanTwinReadiness is a web-based decision-support tool for cities and the public bodies
-          that work with them. It shows which data a digital twin needs to assess floods and
-          droughts early, and which free satellite data can fill the gaps.
+          that work with them. It shows what satellite data can add to a city&rsquo;s digital twin,
+          including where this potential may not yet be recognised, which data to add first, and how
+          to integrate them. The current version focuses on floods and droughts.
         </p>
 
         <h2 className="!mt-12 font-serif text-2xl text-foreground">How it works</h2>
@@ -34,15 +35,15 @@ function AboutPage() {
           {[
             [
               "Choose what matters",
-              "Pick the water challenge and the city objectives you care about, for example flood response or drought monitoring.",
+              "Pick the environmental objectives your city cares about, for example flood risk or drought preparedness.",
             ],
             [
               "Say where your city starts",
-              "From “nothing yet” to an advanced twin. Optionally mark the data you already have.",
+              "From “nothing yet” to an advanced twin, and how much the city can invest in commercial data. Optionally mark the data you already have.",
             ],
             [
-              "Get the minimum",
-              "A short list of free satellite data to add first, with links to where to download it, and what to improve later.",
+              "Get your profile",
+              "The satellite data to add first, with links to where to get them, commercial imagery that fits your budget, and a step-by-step path.",
             ],
           ].map(([t, d], n) => (
             <li key={t} className="rounded-lg border border-border bg-card p-5 shadow-card">
@@ -66,15 +67,54 @@ function AboutPage() {
 
         <h2 className="!mt-12 font-serif text-2xl text-foreground">What it covers now</h2>
         <p>
-          The current version covers <strong>floods</strong> and <strong>droughts</strong>, with
-          urban heat as a related stress. Other objectives, such as air quality, land and
-          biodiversity, are planned extensions. The objectives are grouped under the environmental
-          themes of the European Green Capital Award, mapped to the targets of SDG 11, and validated
-          against the climate strategies of eight European cities (see References below).
+          The tool has thirteen environmental objectives. They are grouped under the environmental
+          themes of the European Green Capital Award, mapped to the targets of SDG 11, and checked
+          against the climate and environmental plans of eight European cities (see References
+          below). Six of them can be selected now: flood risk, stormwater, drought, urban heat,
+          water resources, and green and blue infrastructure. Together they cover{" "}
+          <strong>floods</strong>, <strong>droughts</strong> and the urban water cycle, with urban
+          heat treated as a drought-related stress. The other seven, such as air quality, soil
+          sealing and biodiversity, are planned.
         </p>
         <p>
-          Satellite data are a fallback, not a replacement. If your city already has better local
-          data, for example a LiDAR terrain model, keep using it.
+          The tool focuses on satellite data, because its goal is to show what they can add to
+          municipal environmental management. Where a city also has local data, for example a LiDAR
+          terrain model or an airborne survey, the result is even better: keep using them together.
+        </p>
+
+        <h2 className="!mt-12 font-serif text-2xl text-foreground">
+          What satellite data can contribute
+        </h2>
+        <p>Each objective shows how far satellite data can support it:</p>
+        <ul className="list-disc space-y-2 pl-6">
+          <li>
+            <strong>Direct</strong>: satellite data observe what the objective targets, for example
+            green cover, soil sealing or ground movement.
+          </li>
+          <li>
+            <strong>Indirect</strong>: satellite data observe a related variable that serves as a
+            proxy, for example surface temperature for heat stress.
+          </li>
+          <li>
+            <strong>Partial</strong>: satellite data cover part of the objective, and other data are
+            needed for the rest, for example surface water but not groundwater.
+          </li>
+        </ul>
+        <p>
+          Direct and indirect follow the way Earth observation is classified for the SDG indicators
+          (O&rsquo;Connor et al., 2020); partial is added for objectives that satellites cover only
+          in part. Commercial imagery improves detail and revisit, but it does not change the class,
+          because the class depends on what a satellite measures.
+        </p>
+
+        <h2 className="!mt-12 font-serif text-2xl text-foreground">Commercial data and budget</h2>
+        <p>
+          Open data from Copernicus and Landsat are always included. The city can also say how much
+          it can invest: a one-off purchase for a pilot, an annual subscription, or a city-wide
+          programme with tasking on demand. The profile then lists commercial imagery where it
+          improves on the open data, and how it is bought at that level. Costs are shown as € to
+          €€€, not as prices, because prices depend on the provider, the area and the licence. The
+          readiness check counts open data first, so a city without a budget is not marked down.
         </p>
 
         <h2 className="!mt-12 font-serif text-2xl text-foreground">
@@ -82,8 +122,8 @@ function AboutPage() {
         </h2>
         <p>
           The lists are based on two literature reviews and on a worked example, the digital twin of
-          Turin. The priorities are expert judgement and are meant for screening, not forecasting.
-          You can read the{" "}
+          Turin. The priorities, the satellite contribution classes and the cost classes are expert
+          judgement and are meant for screening, not forecasting. You can read the{" "}
           <Link to="/turin" className="text-primary underline underline-offset-2">
             Turin example
           </Link>{" "}
@@ -371,15 +411,14 @@ function AboutPage() {
           </div>
         </details>
 
-        <h2 className="!mt-12 font-serif text-2xl text-foreground">Product roadmap</h2>
+        <h2 className="!mt-12 font-serif text-2xl text-foreground">Versions</h2>
         <p>
-          UrbanTwinReadiness is developed iteratively as a doctoral research prototype. Each version
-          extends the tool&rsquo;s own scope, from minimum dataset readiness toward a discoverable,
-          visual and integrated decision-support environment.
+          UrbanTwinReadiness is developed as a doctoral research prototype and released in versions.
+          The full list of changes is in the CHANGELOG of the source code.
         </p>
 
         <ol className="!mt-6 space-y-4">
-          {FUTURE_ROADMAP.map((step) => (
+          {VERSIONS.map((step) => (
             <li
               key={step.version}
               className="grid gap-3 rounded-lg border border-border bg-card p-5 shadow-card sm:grid-cols-[120px_1fr] sm:gap-6"
@@ -393,8 +432,13 @@ function AboutPage() {
                       : "border-border bg-muted text-muted-foreground"
                   }`}
                 >
-                  {step.status === "current" ? "Current" : "Planned"}
+                  {step.status === "current"
+                    ? "Current"
+                    : step.status === "released"
+                      ? "Released"
+                      : "Planned"}
                 </span>
+                {step.date && <p className="mt-2 text-xs text-muted-foreground">{step.date}</p>}
               </div>
               <div>
                 <h3 className="font-serif text-lg text-foreground">{step.title}</h3>
@@ -405,18 +449,6 @@ function AboutPage() {
             </li>
           ))}
         </ol>
-
-        <div className="!mt-6 rounded-xl border border-dashed border-border bg-surface-elevated p-6">
-          <p className="text-xs font-semibold text-accent">Future data visualization</p>
-          <h3 className="mt-2 font-serif text-lg text-foreground">
-            An interactive visualizer is planned
-          </h3>
-          <p className="mt-3 text-sm leading-relaxed text-foreground/80">
-            Future versions will include an interactive map for exploring recommended datasets and
-            Open Spatial Layers, inspecting their metadata, and previewing how they combine within
-            an Urban Digital Twin. Not part of the current research prototype.
-          </p>
-        </div>
 
         <h2 className="!mt-12 font-serif text-2xl text-foreground">Status</h2>
         <p>
@@ -432,13 +464,14 @@ function AboutPage() {
         <h3 className="!mt-8 font-serif text-lg text-foreground">Objective framework and policy</h3>
         <ul className="list-none space-y-2 text-sm text-muted-foreground">
           <li>
-            Srinivas, H.,{" "}
-            <em>Urban Environmental Management: Concepts, Frameworks, and Practice</em>. GDRC
-            Research Output, Concept Note Series E-259. Kobe: Global Development Research Center.
+            European Commission, <em>European Green Capital Award: Applying for the awards</em>.
+            Directorate-General for Environment.
           </li>
           <li>
-            European Commission, <em>European Green Capital Award — Rules of Contest</em>. Brussels:
-            DG Environment.
+            Srinivas, H.,{" "}
+            <em>Urban Environmental Management: Concepts, Frameworks, and Practice</em>. Concept
+            Note Series E-259. Global Development Research Center. Source of the three planned
+            hazard objectives (landslides, subsidence, wildfire).
           </li>
           <li>
             United Nations (2015),{" "}
@@ -454,14 +487,21 @@ function AboutPage() {
           City climate and environmental strategies
         </h3>
         <ul className="list-none space-y-2 text-sm text-muted-foreground">
-          <li>Città di Torino / CMCC, climate risk analysis and Piano di Resilienza Climatica.</li>
-          <li>Ajuntament de Barcelona (2018), Climate Plan 2018–2030.</li>
-          <li>Comune di Bologna, BlueAP — Local Adaptation Strategy.</li>
-          <li>Comune di Milano / CMCC, Piano Aria e Clima and climate risk analysis.</li>
-          <li>City of Copenhagen (2011), Climate Adaptation Plan.</li>
-          <li>Ville de Paris (2024), Plan Climat 2024–2030.</li>
-          <li>City of Vienna, Smart Climate City Strategy and climate adaptation.</li>
-          <li>City of Rotterdam, Climate Change Adaptation Strategy.</li>
+          <li>
+            Città di Torino (2020), Piano di resilienza climatica: Torino 2030 sostenibile,
+            resiliente.
+          </li>
+          <li>Ajuntament de Barcelona (2018), Climate plan 2018–2030.</li>
+          <li>Comune di Bologna (2015), Piano di adattamento ai cambiamenti climatici (BLUEAP).</li>
+          <li>Comune di Milano (2022), Piano Aria e Clima.</li>
+          <li>City of Copenhagen (2011), Copenhagen climate adaptation plan.</li>
+          <li>Ville de Paris (2024), Plan Climat Air Énergie de Paris 2024–2030.</li>
+          <li>Stadt Wien (2022), Smart Klima City Strategie Wien.</li>
+          <li>City of Rotterdam (2013), Rotterdam climate change adaptation strategy.</li>
+          <li>
+            Spano, D. et al. (2021), Analisi del rischio: I cambiamenti climatici in sei città
+            italiane. Fondazione CMCC (second source for Turin, Bologna and Milan).
+          </li>
         </ul>
 
         <h3 className="!mt-8 font-serif text-lg text-foreground">Earth observation</h3>
@@ -473,6 +513,14 @@ function AboutPage() {
           </li>
           <li>
             Novaspace (2024), <em>Earth Observation Satellite Systems</em>.
+          </li>
+          <li>
+            O&rsquo;Connor, B., Moul, K., Pollini, B., de Lamo, X., & Simonson, W. (2020),{" "}
+            <em>
+              Earth Observation for SDG: Compendium of Earth Observation contributions to the SDG
+              targets and indicators
+            </em>
+            . European Space Agency.
           </li>
           <li>
             Guliyeva, S., & Boccardo, P. (2026), &ldquo;Geospatial Technologies for Flood and

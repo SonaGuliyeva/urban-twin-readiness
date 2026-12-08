@@ -11,7 +11,11 @@ import {
   OPEN_SPATIAL_LAYERS,
   POLICY_THEMES,
   CASE_STUDIES,
+  BUDGET_LABEL,
+  COST_CLASS_LABEL,
   getDatasetsForObjectives,
+  parseBudget,
+  type BudgetLevel,
   type Hazard,
   type ImplementationLevel,
 } from "@/data";
@@ -33,7 +37,7 @@ type Search = {
   start?: string;
   have?: string;
   city?: string;
-  budget?: boolean;
+  budget?: BudgetLevel;
 };
 
 export const Route = createFileRoute("/results")({
@@ -53,7 +57,7 @@ export const Route = createFileRoute("/results")({
       start: typeof search.start === "string" ? search.start : undefined,
       have: typeof search.have === "string" ? search.have : undefined,
       city: typeof search.city === "string" ? search.city : undefined,
-      budget: search.budget === true || search.budget === "true" || undefined,
+      budget: parseBudget(search.budget) === "none" ? undefined : parseBudget(search.budget),
     };
   },
   head: () => ({
@@ -70,7 +74,8 @@ export const Route = createFileRoute("/results")({
 });
 
 function ResultsPage() {
-  const { objectives, level, city, start, have, budget } = Route.useSearch();
+  const { objectives, level, city, start, have, budget: budgetParam } = Route.useSearch();
+  const budget: BudgetLevel = budgetParam ?? "none";
   const ids = objectives ? objectives.split(",").filter(Boolean) : [];
 
   // City's own answers: which datasets are already in its digital twin.
@@ -151,10 +156,17 @@ function ResultsPage() {
   const toAdd = minimumEO
     .filter((d) => !isInTwin(d))
     .sort((a, b) => a.rank - b.rank || Number(isPartial(a)) - Number(isPartial(b)));
-  // What the city already has, and the commercial options unlocked by a budget.
-  const haveCount = datasets.filter((d) => status[d.name] === "have").length;
+  // What the city already has: open data (the core assessment) and, separately, the commercial
+  // upgrades available at its budget level, so a city with no budget is not marked down.
+  const openDatasets = datasets.filter((d) => d.cost !== "commercial");
+  const haveCount = openDatasets.filter((d) => status[d.name] === "have").length;
+  const openEssential = openDatasets.filter((d) => d.priority === "essential");
+  const essentialHave = openEssential.filter((d) => status[d.name] === "have").length;
   const commercialDatasets = datasets.filter((d) => d.cost === "commercial");
-  const showCommercial = budget && commercialDatasets.length > 0;
+  const commercialHeld = commercialDatasets.filter(
+    (d) => status[d.name] === "have" || status[d.name] === "partial",
+  ).length;
+  const showCommercial = budget !== "none" && commercialDatasets.length > 0;
   const LEVEL_ORDER: ImplementationLevel[] = [
     "status",
     "informative",
@@ -272,7 +284,7 @@ function ResultsPage() {
             <p className="mt-1.5 text-sm leading-relaxed text-foreground">
               {Object.keys(status).length === 0
                 ? "Not specified"
-                : `${haveCount} of ${datasets.length} datasets`}
+                : `${haveCount} of ${openDatasets.length} open datasets in the twin · must have: ${essentialHave} of ${openEssential.length}`}
             </p>
           </div>
           <div>
@@ -280,7 +292,14 @@ function ResultsPage() {
               Budget
             </p>
             <p className="mt-1.5 text-sm leading-relaxed text-foreground">
-              {budget ? "Open and commercial data" : "Open data only"}
+              {BUDGET_LABEL[budget]}
+              {showCommercial && (
+                <span className="block text-muted-foreground">
+                  {commercialDatasets.length} commercial upgrade
+                  {commercialDatasets.length === 1 ? "" : "s"} possible
+                  {commercialHeld > 0 ? `, ${commercialHeld} already held` : ""}
+                </span>
+              )}
             </p>
           </div>
         </div>
@@ -338,7 +357,9 @@ function ResultsPage() {
                 )}
                 <DataLinks
                   links={d.links}
-                  label={local ? "Free fallback" : have ? "Optional source" : "Open the data"}
+                  label={
+                    local ? "Free satellite source" : have ? "Optional source" : "Open the data"
+                  }
                 />
               </li>
             );
@@ -362,38 +383,60 @@ function ResultsPage() {
       {showCommercial && (
         <CollapsibleSection
           id="commercial"
-          eyebrow="If you have a budget"
-          title="Commercial imagery"
+          eyebrow="With your budget"
+          title="Commercial imagery that improves on the open data"
         >
           <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
-            You indicated the city can invest in data. These paid products add resolution, speed or
-            all-weather coverage beyond the open baseline. Use them where free data is not enough.
+            Budget: {BUDGET_LABEL[budget].toLowerCase()}. These paid products add detail, revisit or
+            all-weather coverage where the free data fall short. They do not replace the open data
+            above, and they do not change what a satellite can observe. Costs are relative (€ to
+            €€€); prices depend on the provider, the area and the licence.
           </p>
           <ul className="mt-5 grid gap-3 md:grid-cols-2">
-            {commercialDatasets.map((d) => (
-              <li key={d.name} className="rounded-lg border border-border bg-card p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <p className="font-medium text-foreground">{d.name}</p>
-                  <span className="shrink-0 rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-amber-700">
-                    Commercial
-                  </span>
-                </div>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                  {d.description}
-                </p>
-                {d.examples.length > 0 && (
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    <span className="font-semibold text-foreground/80">Examples: </span>
-                    {d.examples.join(", ")}
-                  </p>
-                )}
-                {(d.resolution || d.access) && (
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {[d.resolution, d.access].filter(Boolean).join(" · ")}
-                  </p>
-                )}
-              </li>
-            ))}
+            {commercialDatasets.map((d) => {
+              const held = status[d.name];
+              const howToBuy = d.purchase?.[budget as Exclude<BudgetLevel, "none">];
+              return (
+                <li key={d.name} className="rounded-lg border border-border bg-card p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="font-medium text-foreground">{d.name}</p>
+                    <span className="shrink-0 rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-amber-700">
+                      Commercial{d.costClass ? ` · ${COST_CLASS_LABEL[d.costClass]}` : ""}
+                    </span>
+                  </div>
+                  {d.improves && (
+                    <p className="mt-1.5 text-sm leading-relaxed text-foreground/85">
+                      <span className="font-semibold">What it improves: </span>
+                      {d.improves}
+                    </p>
+                  )}
+                  {howToBuy && (
+                    <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                      <span className="font-semibold text-foreground/80">At your budget: </span>
+                      {howToBuy}
+                    </p>
+                  )}
+                  {d.examples.length > 0 && (
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      <span className="font-semibold text-foreground/80">Examples: </span>
+                      {d.examples.join(", ")}
+                    </p>
+                  )}
+                  {(d.resolution || d.access) && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {[d.resolution, d.access].filter(Boolean).join(" · ")}
+                    </p>
+                  )}
+                  {(held === "have" || held === "partial") && (
+                    <p className="mt-2 text-xs font-semibold text-accent">
+                      {held === "have"
+                        ? "Already in your twin"
+                        : "You have it, but it is not yet in the twin"}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </CollapsibleSection>
       )}

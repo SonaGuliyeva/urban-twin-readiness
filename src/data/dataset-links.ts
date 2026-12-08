@@ -51,7 +51,7 @@ export const DATASET_LINKS: Record<string, DataLink[]> = {
   "High-Resolution DEM & Drainage Network": [L.dem],
   "SAR Inundation Mapping (All-Weather)": [L.gfm, L.cdse],
   "Optical Surface Water & Damage Imagery": [L.cdse, L.usgs],
-  "Satellite Precipitation & Hydrological Records": [L.imerg, L.dfo],
+  "Precipitation & Hydrological Records": [L.imerg, L.dfo],
   "Flood Hazard & Risk Maps": [L.cems],
   "Imperviousness & Land Cover": [L.clms],
   "Land Cover & Imperviousness": [L.clms],
@@ -95,15 +95,15 @@ export const EVIDENCE_BASE = [
 
 /**
  * Datasets for which many cities already hold something more detailed than the free satellite
- * product (for example a LiDAR terrain model). The tool then says: keep yours, use the satellite
- * source only as a fallback.
+ * product (for example a LiDAR terrain model). The tool then says: keep yours and use both; the
+ * satellite product adds city-wide coverage and regular updates.
  */
 const LOCAL_BETTER: Record<string, string> = {
-  dem: "If your city already has a more detailed terrain model, for example from LiDAR or a municipal survey, keep using it. The free 30 m model is only a fallback.",
+  dem: "If your city already has a more detailed terrain model, for example from LiDAR or a municipal survey, keep using it. Where there is none, the free 30 m model gives a city-wide start.",
   landcover:
-    "If your city already has a detailed land cover or sealed-surface map, use it. The satellite layer is a fallback with coarser detail.",
+    "If your city already has a detailed land cover or sealed-surface map, keep using it. The satellite layer adds regular, city-wide updates.",
   green:
-    "If your city already keeps a green space or tree inventory, use it. The satellite map adds city-wide coverage.",
+    "If your city already keeps a green space or tree inventory, use it. The satellite map adds city-wide coverage and shows change over time.",
 };
 
 export const LOCAL_ALTERNATIVE: Record<string, string> = {

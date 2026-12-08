@@ -19,7 +19,7 @@ export const PLAIN_DATASETS: Record<string, PlainDataset> = {
     title: "Satellite photos of water and flood damage",
     what: "Shows where water stood and which buildings or land were damaged.",
   },
-  "Satellite Precipitation & Hydrological Records": {
+  "Precipitation & Hydrological Records": {
     title: "Rainfall and river records",
     what: "How much rain fell and how rivers behaved in the past. Helps to see how often floods happen.",
   },

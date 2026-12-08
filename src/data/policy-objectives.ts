@@ -9,10 +9,16 @@ import type { PolicyObjective, EoFit } from "@/data/types";
  * Rotterdam). The wording is the author's own, kept short while remaining traceable to each
  * source. Srinivas (GDRC Concept Note E-259) provides the conceptual background.
  *
- * `eoFit` records how well satellite data can support the objective:
- *   strong    = observable directly from Earth observation
- *   screening = EO provides a useful proxy indicator, not the full picture
- *   partial   = EO covers only part; local data are needed for the rest
+ * `eoFit` records the satellite EO contribution to the objective. Direct and indirect follow the
+ * distinction between a direct contribution and an indirect but significant support of EO that
+ * the IAEG-SDGs Working Group on Geospatial Information applied to the SDG indicators (reported in
+ * O'Connor et al., 2020, EO Compendium for the SDGs, ESA); partial is added for objectives that
+ * satellites cover only in part. Decision rule: (1) do satellite data observe the variable the
+ * objective targets? If only a related variable, the contribution is indirect. (2) Do they cover
+ * all main components of the objective? If yes, direct; if not, partial.
+ *   direct   = satellite data observe the variable the objective targets
+ *   indirect = satellite data observe a related variable that serves as a proxy
+ *   partial  = satellite data observe the target variable for some components only
  *
  * `source` names the EGCA theme; `sdg` the SDG 11 target.
  */
@@ -27,7 +33,7 @@ export const POLICY_THEMES: { theme: string; blurb?: string; objectives: PolicyO
         theme: "Climate & hazards",
         source: "EGCA: Climate change adaptation",
         sdg: "SDG 11.5",
-        eoFit: "screening",
+        eoFit: "partial",
       },
       {
         id: "stormwater",
@@ -35,7 +41,7 @@ export const POLICY_THEMES: { theme: string; blurb?: string; objectives: PolicyO
         theme: "Climate & hazards",
         source: "EGCA: Water / Adaptation",
         sdg: "SDG 11.5",
-        eoFit: "screening",
+        eoFit: "indirect",
       },
       {
         id: "drought",
@@ -43,7 +49,7 @@ export const POLICY_THEMES: { theme: string; blurb?: string; objectives: PolicyO
         theme: "Climate & hazards",
         source: "EGCA: Water / Adaptation",
         sdg: "SDG 11.5",
-        eoFit: "screening",
+        eoFit: "partial",
       },
       {
         id: "uhi",
@@ -51,7 +57,7 @@ export const POLICY_THEMES: { theme: string; blurb?: string; objectives: PolicyO
         theme: "Climate & hazards",
         source: "EGCA: Climate change adaptation",
         sdg: "SDG 11.b",
-        eoFit: "screening",
+        eoFit: "indirect",
         alsoUses: ["thermal-comfort"],
       },
       {
@@ -60,7 +66,7 @@ export const POLICY_THEMES: { theme: string; blurb?: string; objectives: PolicyO
         theme: "Climate & hazards",
         source: "Srinivas: Natural hazards; city plans",
         sdg: "SDG 11.5",
-        eoFit: "strong",
+        eoFit: "direct",
       },
       {
         id: "subsidence",
@@ -68,7 +74,7 @@ export const POLICY_THEMES: { theme: string; blurb?: string; objectives: PolicyO
         theme: "Climate & hazards",
         source: "Srinivas: Natural hazards; city plans",
         sdg: "SDG 11.5",
-        eoFit: "strong",
+        eoFit: "direct",
       },
       {
         id: "wildfire",
@@ -76,7 +82,7 @@ export const POLICY_THEMES: { theme: string; blurb?: string; objectives: PolicyO
         theme: "Climate & hazards",
         source: "Srinivas: Natural hazards; city plans",
         sdg: "SDG 11.5",
-        eoFit: "strong",
+        eoFit: "direct",
       },
     ],
   },
@@ -110,7 +116,7 @@ export const POLICY_THEMES: { theme: string; blurb?: string; objectives: PolicyO
         theme: "Land",
         source: "EGCA: Biodiversity, green areas & land use",
         sdg: "SDG 11.3",
-        eoFit: "strong",
+        eoFit: "direct",
         alsoUses: ["spatial-planning", "regeneration"],
       },
     ],
@@ -124,7 +130,7 @@ export const POLICY_THEMES: { theme: string; blurb?: string; objectives: PolicyO
         theme: "Green & biodiversity",
         source: "EGCA: Biodiversity, green areas & land use",
         sdg: "SDG 11.7",
-        eoFit: "strong",
+        eoFit: "direct",
       },
       {
         id: "biodiversity",
@@ -132,7 +138,7 @@ export const POLICY_THEMES: { theme: string; blurb?: string; objectives: PolicyO
         theme: "Green & biodiversity",
         source: "EGCA: Biodiversity, green areas & land use",
         sdg: "SDG 11.4",
-        eoFit: "screening",
+        eoFit: "indirect",
         alsoUses: ["nbs"],
       },
     ],
@@ -146,7 +152,7 @@ export const POLICY_THEMES: { theme: string; blurb?: string; objectives: PolicyO
         theme: "Air",
         source: "EGCA: Air quality",
         sdg: "SDG 11.6",
-        eoFit: "screening",
+        eoFit: "indirect",
         alsoUses: ["urban-emissions", "pollution"],
       },
     ],
@@ -166,10 +172,17 @@ export const CORE_OBJECTIVE_IDS: readonly string[] = [
 export const SOURCE_NOTE =
   "Objectives are grouped under the European Green Capital Award themes, mapped to SDG 11, and validated against the climate strategies of eight European cities.";
 
+export const EO_FIT_SHORT: Record<EoFit, string> = {
+  direct: "Direct",
+  indirect: "Indirect",
+  partial: "Partial",
+};
+
 export const EO_FIT_LABEL: Record<EoFit, string> = {
-  strong: "Observable directly from satellite data",
-  screening: "Satellite data give a screening indicator",
-  partial: "Satellite data cover part; local data needed for the rest",
+  direct: "Direct: satellite data observe what the objective targets",
+  indirect: "Indirect: satellite data observe a related variable that serves as a proxy",
+  partial:
+    "Partial: satellite data cover part of the objective; other data are needed for the rest",
 };
 
 /** Objective ids whose dataset lists are merged into a selected objective. */

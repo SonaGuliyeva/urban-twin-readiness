@@ -9,7 +9,11 @@ export type Priority = "essential" | "recommended" | "optional";
 
 export type SourceType = "satellite" | "ground" | "open-data" | "administrative";
 
-export type EoFit = "strong" | "screening" | "partial";
+/**
+ * Satellite EO contribution to an objective (direct / indirect follows the IAEG-SDGs WGGI
+ * distinction reported in the ESA EO Compendium for the SDGs, 2020; partial is added here).
+ */
+export type EoFit = "direct" | "indirect" | "partial";
 
 export interface PolicyObjective {
   id: string;
@@ -29,6 +33,18 @@ export interface PolicyObjective {
 /** Whether a dataset is openly available or needs a commercial budget. */
 export type DataCost = "free" | "commercial";
 
+/**
+ * How much the city can spend on commercial satellite data.
+ *   none         = open data only
+ *   pilot        = a one-off purchase (archive imagery or a single acquisition over a pilot area)
+ *   subscription = an annual subscription for regular monitoring
+ *   programme    = a city-wide programme, including tasking on demand during events
+ */
+export type BudgetLevel = "none" | "pilot" | "subscription" | "programme";
+
+/** Relative cost of a commercial product: 1 = €, 2 = €€, 3 = €€€ (no prices). */
+export type CostClass = 1 | 2 | 3;
+
 export interface Dataset {
   name: string;
   description: string;
@@ -40,6 +56,14 @@ export interface Dataset {
   access?: string;
   /** "free" (open data) by default; "commercial" when it needs a budget. */
   cost?: DataCost;
+  /** Commercial only: lowest budget level at which the product becomes realistic. */
+  minBudget?: BudgetLevel;
+  /** Commercial only: relative cost class. */
+  costClass?: CostClass;
+  /** Commercial only: what it improves compared with the open data. */
+  improves?: string;
+  /** Commercial only: how it is bought at each budget level. */
+  purchase?: Partial<Record<Exclude<BudgetLevel, "none">, string>>;
 }
 
 export interface OpenSpatialLayer {

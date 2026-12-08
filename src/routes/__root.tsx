@@ -222,7 +222,7 @@ function AboutThisTool() {
       <div className="mx-auto max-w-6xl px-6 py-12">
         <h2 className="font-serif text-lg text-foreground">Credits</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          UrbanTwinReadiness, a web-based decision-support tool. Research prototype, version 1.0.
+          UrbanTwinReadiness, a web-based decision-support tool. Research prototype, version 2.0.
         </p>
 
         <div className="mt-8 grid gap-8 md:grid-cols-3">

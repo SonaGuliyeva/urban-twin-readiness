@@ -1,4 +1,5 @@
-import type { DataCost, Dataset, ImplementationLevel, Priority, SourceType } from "@/data/types";
+import type { BudgetLevel, Dataset, ImplementationLevel, Priority, SourceType } from "@/data/types";
+import { budgetRank, parseBudget } from "@/data/budget";
 import { OBJECTIVE_ALIASES } from "@/data/policy-objectives";
 
 const D = (
@@ -7,7 +8,19 @@ const D = (
   source: SourceType,
   priority: Priority,
   examples: string[],
-  meta?: { provider?: string; resolution?: string; access?: string; cost?: DataCost },
+  meta?: Partial<
+    Pick<
+      Dataset,
+      | "provider"
+      | "resolution"
+      | "access"
+      | "cost"
+      | "minBudget"
+      | "costClass"
+      | "improves"
+      | "purchase"
+    >
+  >,
 ): Dataset => ({ name, description, source, priority, examples, ...meta });
 
 // Default metadata applied per source type when a dataset does not specify its own.
@@ -155,8 +168,8 @@ const DATASETS_BY_OBJECTIVE: Record<string, Dataset[]> = {
       ["Sentinel-2", "Landsat 8/9", "PlanetScope", "Pléiades", "Gaofen-1", "UAV optical"],
     ),
     D(
-      "Satellite Precipitation & Hydrological Records",
-      "Near-real-time rainfall, river discharge and soil moisture for forcing flood early warning systems and hydrological models.",
+      "Precipitation & Hydrological Records",
+      "Near-real-time rainfall, river discharge and soil moisture for forcing flood early warning systems and hydrological models. Combines ground gauges with satellite precipitation products.",
       "ground",
       "essential",
       [
@@ -811,10 +824,12 @@ function priorityRank(p: Priority): number {
   return p === "essential" ? 0 : p === "recommended" ? 1 : 2;
 }
 
-// Commercial (paid) data that becomes available when the city has a budget.
-// These are tasked, very-high-resolution or all-weather products that complement
-// the open Copernicus / Landsat baseline. They are optional and deduplicated by name,
-// so the same product attached to several objectives appears once.
+// Commercial (paid) satellite data. They complement the open Copernicus / Landsat baseline where
+// it falls short in detail, revisit or all-weather coverage; they do not change what a satellite
+// can observe, so the satellite EO contribution of an objective stays the same. Each product has
+// the lowest budget level at which it is realistic, a relative cost class (no prices: they depend
+// on provider, area, licence and negotiation) and a note on how it is bought at each level.
+// Cost classes and budget levels are the author's judgement.
 const VHR_OPTICAL = D(
   "Very-high-resolution optical imagery (tasked)",
   "Sub-metre optical imagery that can be tasked on demand, for object-level mapping, change detection and damage assessment beyond what open Sentinel-2 / Landsat resolve.",
@@ -823,8 +838,17 @@ const VHR_OPTICAL = D(
   ["Pléiades Neo", "Maxar WorldView", "Planet SkySat"],
   {
     resolution: "0.3–0.5 m, tasked",
-    access: "Commercial (tasking / subscription)",
+    access: "Commercial (archive, tasking or subscription)",
     cost: "commercial",
+    minBudget: "pilot",
+    costClass: 2,
+    improves:
+      "Sub-metre detail on single buildings, trees and streets, where a 10 m Sentinel-2 pixel mixes several objects.",
+    purchase: {
+      pilot: "Buy archive imagery or one tasked acquisition over the pilot district.",
+      subscription: "Regular acquisitions, for example once or twice a year, to track change.",
+      programme: "City-wide coverage, with tasking on demand after an event.",
+    },
   },
 );
 const DAILY_OPTICAL = D(
@@ -833,7 +857,20 @@ const DAILY_OPTICAL = D(
   "satellite",
   "optional",
   ["Planet PlanetScope"],
-  { resolution: "3 m, daily", access: "Commercial (subscription)", cost: "commercial" },
+  {
+    resolution: "3 m, daily",
+    access: "Commercial (single scenes or subscription)",
+    cost: "commercial",
+    minBudget: "pilot",
+    costClass: 1,
+    improves:
+      "About 3 m detail and near-daily revisit, finer and more frequent than Sentinel-2 (10 m, every 5 days).",
+    purchase: {
+      pilot: "Buy single archive scenes for key dates, as Turin did for 15 August 2025.",
+      subscription: "A subscription gives near-daily images for regular monitoring.",
+      programme: "A city-wide subscription shared by all departments and objectives.",
+    },
+  },
 );
 const COMMERCIAL_SAR = D(
   "Commercial SAR tasking",
@@ -841,7 +878,19 @@ const COMMERCIAL_SAR = D(
   "satellite",
   "optional",
   ["ICEYE", "Capella Space"],
-  { resolution: "0.25–1 m, sub-daily tasking", access: "Commercial (tasking)", cost: "commercial" },
+  {
+    resolution: "0.25–1 m, sub-daily tasking",
+    access: "Commercial (tasking)",
+    cost: "commercial",
+    minBudget: "programme",
+    costClass: 3,
+    improves:
+      "Images within hours of a flood, by day or night and through clouds, where Sentinel-1 may not pass over the city in time.",
+    purchase: {
+      programme:
+        "Arrange on-demand tasking in advance, so that images can be ordered as soon as a flood starts.",
+    },
+  },
 );
 const HR_THERMAL = D(
   "High-resolution thermal imagery",
@@ -849,7 +898,20 @@ const HR_THERMAL = D(
   "satellite",
   "optional",
   ["SatVu HotSat"],
-  { resolution: "3.5 m thermal, tasked", access: "Commercial (tasking)", cost: "commercial" },
+  {
+    resolution: "3.5 m thermal, tasked",
+    access: "Commercial (tasking)",
+    cost: "commercial",
+    minBudget: "pilot",
+    costClass: 3,
+    improves:
+      "Surface temperature of single buildings and streets, where open thermal data (30–100 m) resolve neighbourhoods.",
+    purchase: {
+      pilot: "Order one acquisition on a hot summer day over the pilot district.",
+      subscription: "Repeat acquisitions over the summer to follow heat episodes.",
+      programme: "City-wide summer coverage, ordered when a heat wave is forecast.",
+    },
+  },
 );
 
 const COMMERCIAL_BY_OBJECTIVE: Record<string, Dataset[]> = {
@@ -870,14 +932,21 @@ for (const [id, list] of Object.entries(COMMERCIAL_BY_OBJECTIVE)) {
 
 /**
  * Datasets needed for the selected objectives.
- * @param budget when false (default), commercial datasets are excluded and only
- *   open data is returned; when true, commercial options are included as well.
+ *
+ * Open datasets are filtered by the maturity level. Commercial datasets are not: they depend on
+ * the budget level (a product is included from its `minBudget` upwards), because a city with a
+ * static model can still buy imagery for a pilot, as Turin did.
+ *
+ * @param budget budget level for commercial data ("none" = open data only). `true` / `false`
+ *   are still accepted for older links and read as "programme" / "none".
  */
 export function getDatasetsForObjectives(
   ids: string[],
   level: ImplementationLevel,
-  budget = false,
+  budget: BudgetLevel | boolean = "none",
 ): Dataset[] {
+  const b: BudgetLevel =
+    typeof budget === "boolean" ? (budget ? "programme" : "none") : parseBudget(budget);
   const map = new Map<string, Dataset>();
   const expanded = ids.flatMap((id) => [id, ...(OBJECTIVE_ALIASES[id] ?? [])]);
   expanded.forEach((id) => {
@@ -888,26 +957,29 @@ export function getDatasetsForObjectives(
       }
     });
   });
-  let datasets = Array.from(map.values());
+  const all = Array.from(map.values());
 
-  if (!budget) {
-    datasets = datasets.filter((d) => (d.cost ?? "free") === "free");
-  }
-
+  let open = all.filter((d) => (d.cost ?? "free") === "free");
   if (level === "status") {
-    datasets = datasets.filter((d) => d.priority === "essential" || d.source === "open-data");
+    open = open.filter((d) => d.priority === "essential" || d.source === "open-data");
   } else if (level === "informative") {
-    datasets = datasets.filter((d) => d.priority !== "optional");
+    open = open.filter((d) => d.priority !== "optional");
   }
-  // predictive, optimisation and autonomous levels draw on the full dataset pool;
+  // predictive, optimisation and autonomous levels draw on the full open pool;
   // what distinguishes them is analytical/governance capacity, not data breadth
   // (see LEVEL_DESCRIPTIONS — consistent with Masoumi et al., 2023, who note that
   // higher-maturity twins are differentiated less by which data they hold than by
   // what they do with it).
 
-  return datasets
-    .sort((a, b) => priorityRank(a.priority) - priorityRank(b.priority))
-    .map(enrichDataset);
+  const commercial = all
+    .filter((d) => d.cost === "commercial")
+    .filter((d) => budgetRank(b) >= budgetRank(d.minBudget ?? "pilot"))
+    .sort((x, y) => (x.costClass ?? 2) - (y.costClass ?? 2));
+
+  return [
+    ...open.sort((x, y) => priorityRank(x.priority) - priorityRank(y.priority)),
+    ...commercial,
+  ].map(enrichDataset);
 }
 
 // Technical Maturity Levels, as used in the author's related Urban Digital Twin

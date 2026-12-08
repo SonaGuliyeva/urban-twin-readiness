@@ -109,19 +109,17 @@ export const TURIN_SUMMARY = {
 };
 
 /**
- * The same four checks applied to every object of the city model. A criterion is evaluated only
- * where the sensor actually resolves the object: 3,676 of the 5,918 objects are smaller than one
- * 30 m thermal pixel, so for those the temperature describes the surroundings and the heat check
- * is not run. That is why the share here is lower than the 74 % of the road network, whose 30 m
- * analysis strips always cover a whole pixel.
+ * The same four checks applied to every object of the city model (thesis Chapter 3, Table 3-2).
+ * 2025: airborne thermal at 1 m resolves every object, so none is left unassessed.
+ * 2022: open 30 m thermal data; objects smaller than one pixel could not be assessed for heat.
  */
 export const OBJECT_SUMMARY = {
-  objectCount: 5918,
-  flaggedCount: 1662,
-  flaggedPct: 28,
-  classes: 6,
-  contextTemperatureCount: 3676,
-  heatEvaluatedCount: 2242,
+  objectCount: 6000,
+  classes: 7,
+  flaggedCount: 1592,
+  flaggedPct: 26.5,
+  notAssessed: 0,
+  reference2022: { flaggedCount: 1869, flaggedPct: 31.2, notAssessed: 567 },
   years: "2018-2025",
   anomalousSummers: [2022, 2025],
 };

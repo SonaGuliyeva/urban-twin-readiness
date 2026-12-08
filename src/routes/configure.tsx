@@ -1,10 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
+  BUDGET_OPTIONS,
   CORE_OBJECTIVE_IDS,
   EO_FIT_LABEL,
+  EO_FIT_SHORT,
   POLICY_THEMES,
   getDatasetsForObjectives,
+  type BudgetLevel,
   type ImplementationLevel,
 } from "@/data";
 import { PLAIN_DATASETS } from "@/data/plain-language";
@@ -41,7 +44,7 @@ function ConfigurePage() {
   const [start, setStart] = useState<StartKey>("status");
   const [status, setStatus] = useState<StatusMap>({});
   const [city, setCity] = useState("");
-  const [budget, setBudget] = useState(false);
+  const [budget, setBudget] = useState<BudgetLevel>("none");
 
   const toggle = (id: string) =>
     setSelected((prev) => {
@@ -117,7 +120,7 @@ function ConfigurePage() {
         start,
         have: encodeStatus(poolNames, status),
         city: city.trim() || undefined,
-        budget: budget || undefined,
+        budget: budget === "none" ? undefined : budget,
       },
     });
   };
@@ -215,9 +218,10 @@ function ConfigurePage() {
                       </span>
                       <span className="leading-snug">
                         {obj.label}
-                        {!available && (
-                          <span className="mt-0.5 block text-xs opacity-70">Planned</span>
-                        )}
+                        <span className="mt-0.5 block text-xs opacity-70">
+                          {obj.eoFit ? `Satellite contribution: ${EO_FIT_SHORT[obj.eoFit]}` : ""}
+                          {!available && (obj.eoFit ? " · Planned" : "Planned")}
+                        </span>
                       </span>
                     </button>
                   );
@@ -267,32 +271,23 @@ function ConfigurePage() {
       {/* Budget */}
       <section className="mt-8 rounded-xl border border-border bg-card p-6 shadow-card sm:p-8">
         <h2 className="font-serif text-2xl text-foreground">
-          Can the city invest in commercial data?
+          How much can the city invest in commercial data?
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Open satellite data, such as Copernicus and Landsat, is always included. If the city has a
-          budget, the profile also suggests commercial imagery — very-high-resolution, tasked or
-          all-weather — where it adds value.
+          Open satellite data, such as Copernicus and Landsat, is always included. With a budget,
+          the profile also suggests commercial imagery where it improves on the open data, in
+          detail, revisit or all-weather coverage, and says how it is bought at your level. Costs
+          are shown as € to €€€, not prices, because prices depend on the provider, the area and the
+          licence.
         </p>
-        <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          {[
-            {
-              on: false,
-              title: "Open data only",
-              desc: "Use freely available satellite data. No spending required.",
-            },
-            {
-              on: true,
-              title: "Budget for commercial data",
-              desc: "Also include paid higher-resolution or tasked imagery where it helps.",
-            },
-          ].map((o) => {
-            const active = budget === o.on;
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {BUDGET_OPTIONS.map((o) => {
+            const active = budget === o.id;
             return (
               <button
-                key={o.title}
+                key={o.id}
                 type="button"
-                onClick={() => setBudget(o.on)}
+                onClick={() => setBudget(o.id)}
                 aria-pressed={active}
                 className={[
                   "rounded-lg border p-4 text-left transition-all",
@@ -350,9 +345,14 @@ function ConfigurePage() {
                               Must have
                             </span>
                           )}
-                          {d.source === "satellite" && (
+                          {d.source === "satellite" && d.cost !== "commercial" && (
                             <span className="ml-2 text-xs font-semibold text-eo">
                               Free satellite data
+                            </span>
+                          )}
+                          {d.cost === "commercial" && (
+                            <span className="ml-2 text-xs font-semibold text-amber-700">
+                              Commercial
                             </span>
                           )}
                         </p>

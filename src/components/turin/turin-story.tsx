@@ -9,8 +9,9 @@ const BASE: Row[] = [
     data: "CityGML city model",
     source: "LOD1 solids, EPSG:25832",
     detail:
-      "5,918 objects in six classes: buildings 1,988, land use 1,800, vegetation 1,258, squares 828, water 39, bridges 5",
-    gives: "The single 3D model every value is attached to, with identifiers and class but no environmental data.",
+      "6,000 objects in seven classes: buildings 1,988, land-use areas 1,800, vegetation 1,258, pedestrian areas 828, road segments 82, water bodies 39, bridges 5",
+    gives:
+      "The single 3D model every value is attached to, with identifiers and class but no environmental data.",
   },
   {
     data: "Street-tree census (Alberate)",
@@ -25,8 +26,7 @@ const ADDED: Row[] = [
     data: "Airborne thermal survey",
     source: "Day and night, 15–16 Aug 2025",
     detail: "Thermal, 1 m",
-    gives:
-      "Object-level day and night surface temperature; the 2025 surface-heat criterion.",
+    gives: "Object-level day and night surface temperature; the 2025 surface-heat criterion.",
   },
   {
     data: "Thermal satellite image",
@@ -65,10 +65,11 @@ const ADDED: Row[] = [
     gives: "Validation of the flood criterion.",
   },
   {
-    data: "LiDAR DTM / DSM",
-    source: "Regional",
+    data: "Terrain products from LiDAR",
+    source: "Airborne LiDAR, January 2022 (the survey the city model was built from)",
     detail: "HAND (height above nearest drainage), slope, elevation; nDSM",
-    gives: "A terrain flood proxy and canopy height.",
+    gives:
+      "A terrain flood proxy and canopy height, derived from the terrain model Turin already had.",
   },
 ];
 
@@ -173,12 +174,13 @@ export function TurinStory() {
         </Fold>
         <Fold title="What it showed">
           <p className="max-w-3xl text-sm leading-relaxed text-foreground/85">
-            Each of the 5,918 city objects was checked against four criteria: flood exposure, surface
-            heat, drought and low summer greenness. 1,542 of them, 26%, meet at least one. The 2025
-            airborne thermal survey resolves objects at 1 m, so the surface-heat check runs on
-            individual objects and almost none are left unassessed. An eight-year record (2018 to
-            2025) picked out 2022 and 2025 as the unusual summers, without being told which years to
-            look for.
+            Each of the 6,000 city objects was checked against four criteria: flood exposure,
+            surface heat, drought impact and low summer greenness. In 2025, 1,592 of them (26.5%)
+            meet at least one. The airborne thermal survey resolves objects at 1 m, so the
+            surface-heat check runs on individual objects and none is left unassessed. With the 30 m
+            open thermal data of 2022, 1,869 objects (31.2%) met at least one criterion and 567
+            could not be assessed for heat. An eight-year record (2018 to 2025) picked out 2022 and
+            2025 as the unusual summers, without being told which years to look for.
           </p>
         </Fold>
       </div>

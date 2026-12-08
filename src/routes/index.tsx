@@ -65,18 +65,18 @@ function HomePage() {
           {[
             {
               n: "1",
-              t: "Choose your objective",
-              d: "Pick the objectives that matter most to your city. Each one shows which data it needs.",
+              t: "Choose what matters",
+              d: "Pick the environmental objectives that matter to your city. Each one shows how far satellite data can support it.",
             },
             {
               n: "2",
               t: "Say where your city starts",
-              d: "From nothing at all to a real-time twin.",
+              d: "From nothing at all to a real-time twin, and how much the city can invest in commercial data. You can also mark the data you already have.",
             },
             {
               n: "3",
-              t: "Get your minimum",
-              d: "You get the satellite data to add to your twin and where to download it. You can also mark what you already have.",
+              t: "Get your profile",
+              d: "The satellite data to add first and where to get them, commercial imagery that fits your budget, and a step-by-step path.",
             },
           ].map((s) => (
             <li key={s.n} className="border-t-2 border-primary pt-5">

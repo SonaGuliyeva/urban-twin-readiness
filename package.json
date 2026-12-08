@@ -1,5 +1,6 @@
 {
   "name": "urban-twin-readiness",
+  "version": "2.0.0",
   "description": "Decision-support tool for assessing minimum data requirements for Urban Digital Twins in environmental management.",
   "private": true,
   "sideEffects": false,

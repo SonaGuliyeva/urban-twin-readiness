@@ -19,16 +19,25 @@ const TURIN_ANSWERS: Record<string, HaveStatus> = {
   "Urban Tree Canopy & Green Space Maps": "partial",
 };
 
+// Turin's study bought imagery once (a PlanetScope scene for 15 August 2025), so the profile is
+// opened with a pilot budget. The answers are encoded in the order of the full dataset pool, the
+// same order the results page uses to read them.
+const TURIN_BUDGET = "pilot" as const;
+
 function turinSearch() {
-  const pool = getDatasetsForObjectives(TURIN_OBJECTIVES, "status", false);
+  const pool = getDatasetsForObjectives(TURIN_OBJECTIVES, "predictive", TURIN_BUDGET);
   const status: StatusMap = {};
   for (const d of pool) status[d.name] = TURIN_ANSWERS[d.name] ?? "missing";
   return {
     objectives: TURIN_OBJECTIVES.join(","),
     level: "status" as const,
     start: "status",
-    have: encodeStatus(pool.map((d) => d.name), status),
+    have: encodeStatus(
+      pool.map((d) => d.name),
+      status,
+    ),
     city: "Turin",
+    budget: TURIN_BUDGET,
   };
 }
 
@@ -76,10 +85,16 @@ function TurinPage() {
         <p className="mt-3 max-w-3xl leading-relaxed text-foreground/85">
           The profile lists thirteen essential datasets. Turin ended up holding eight of them, and
           the five it did not are the ones the study then missed: with no soil moisture, no
-          precipitation record and no standardised precipitation index, the dry summer of 2025
-          could not be attributed to a water deficit from the city's own data, and with no radar
-          imagery the flood result had to be checked against an external emergency mapping
-          product. The gaps the assessment names are the limitations the work ran into.
+          precipitation record, no standardised precipitation index and no evaporative stress index,
+          the dry signal of summer 2025 could not be attributed to a water deficit from the city's
+          own data, and with no radar imagery the flood result had to be checked against an external
+          emergency mapping product. The gaps the assessment names are the limitations the work ran
+          into.
+        </p>
+        <p className="mt-3 max-w-3xl leading-relaxed text-foreground/85">
+          The study also bought one commercial image, a 3 m PlanetScope scene of 15 August 2025, for
+          finer summer greenness than Sentinel-2 gives. With a pilot budget, the profile lists this
+          kind of imagery as an upgrade.
         </p>
         <Link
           to="/results"
