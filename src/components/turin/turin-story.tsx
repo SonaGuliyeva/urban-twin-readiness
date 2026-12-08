@@ -6,15 +6,38 @@ type Row = { data: string; source: string; detail: string; gives: string };
 
 const BASE: Row[] = [
   {
-    data: "CityGML city model",
-    source: "LOD1 solids, EPSG:25832",
+    data: "City model and municipal data",
+    source: "City of Turin: CityGML 3D model and topographic database",
     detail:
       "6,000 objects in seven classes: buildings 1,988, land-use areas 1,800, vegetation 1,258, pedestrian areas 828, road segments 82, water bodies 39, bridges 5",
-    gives:
-      "The single 3D model every value is attached to, with identifiers and class but no environmental data.",
+    gives: "The model every value is attached to.",
   },
   {
-    data: "Street-tree census (Alberate)",
+    data: "Airborne survey",
+    source: "January 2022",
+    detail: "5 cm orthophoto, LiDAR, terrain and surface models (DTM, DSM)",
+    gives: "Geometry of the model, terrain and tree height.",
+  },
+  {
+    data: "Mobile mapping",
+    source: "January–February 2025",
+    detail: "Road surface survey",
+    gives: "Condition of road surfaces.",
+  },
+  {
+    data: "Airborne thermal survey",
+    source: "Day and night, 15–16 August 2025",
+    detail: "About 1 m",
+    gives: "Surface temperature of each object.",
+  },
+  {
+    data: "PlanetScope imagery",
+    source: "15 August 2025",
+    detail: "About 3 m",
+    gives: "Summer greenness, also of small objects.",
+  },
+  {
+    data: "Street-tree census",
     source: "City of Turin",
     detail: "Street trees",
     gives: "The trees shown in the 3D view.",
@@ -23,68 +46,68 @@ const BASE: Row[] = [
 
 const ADDED: Row[] = [
   {
-    data: "Airborne thermal survey",
-    source: "Day and night, 15–16 Aug 2025",
-    detail: "Thermal, 1 m",
-    gives: "Object-level day and night surface temperature; the 2025 surface-heat criterion.",
+    data: "Sentinel-2",
+    source: "Copernicus, April and August 2018–2025",
+    detail: "10–20 m, free",
+    gives: "Vegetation condition and an eight-year record for drought impact.",
   },
   {
-    data: "Thermal satellite image",
-    source: "SDGSAT-1 TIS, 22 July 2022",
-    detail: "30 m; land surface temperature",
-    gives: "The 2022 surface-heat criterion and the change-of-support comparison.",
-  },
-  {
-    data: "Sentinel-2 images",
-    source: "Copernicus. 22 Jan, 19 Apr, 02 Aug, 18 Sep 2022",
-    detail: "10–20 m; NDVI, NDWI, NDMI",
-    gives: "Plant health, plant water and open water.",
-  },
-  {
-    data: "Sentinel-2 multi-year series",
-    source: "April and August, 2018–2025",
-    detail: "10–20 m; needs SWIR",
-    gives: "Interannual drought z-scores (NDVI and NDMI z ≥ 1): the drought-impact criterion.",
-  },
-  {
-    data: "PlanetScope imagery",
-    source: "15 Aug 2025 (same day as the airborne)",
-    detail: "8-band SR + udm2, 3 m",
-    gives: "The 2025 low-greenness criterion (NDVI < 0.15), finer than Sentinel-2.",
+    data: "SDGSAT-1 thermal imagery",
+    source: "22 July 2022",
+    detail: "30 m, free",
+    gives: "An open-data comparison for surface heat.",
   },
   {
     data: "Flood hazard maps",
-    source: "Po River District (PGRA)",
-    detail: "Scenarios H and M, plan in force",
-    gives: "The flood-exposure criterion.",
+    source: "Po River District Authority (PGRA)",
+    detail: "Official flood scenarios",
+    gives: "Flood exposure.",
   },
   {
-    data: "Observed flood of 2016",
-    source: "Copernicus Emergency Management Service, EMSR192",
-    detail: "Mapped flood extent, November 2016",
-    gives: "Validation of the flood criterion.",
+    data: "Copernicus EMS, EMSR192",
+    source: "Flood of November 2016",
+    detail: "Mapped flood extent",
+    gives: "A check of flood exposure against a real event.",
   },
   {
-    data: "Terrain products from LiDAR",
-    source: "Airborne LiDAR, January 2022 (the survey the city model was built from)",
-    detail: "HAND (height above nearest drainage), slope, elevation; nDSM",
-    gives:
-      "A terrain flood proxy and canopy height, derived from the terrain model Turin already had.",
+    data: "European Drought Observatory",
+    source: "Copernicus",
+    detail: "European drought monitoring",
+    gives: "A check of the drought signal.",
   },
 ];
 
 const STEPS = [
   {
-    t: "Give every object an ID",
-    d: "Turin's own IDs stayed in the 3D model, for every city object such as buildings and green areas, so every new value knows which object it belongs to.",
+    t: "One ID per object",
+    d: "Every value is joined to the object it describes through the city's own identifiers.",
   },
   {
-    t: "Measure around each object",
-    d: "An object smaller than a satellite pixel is measured over a 30 m ring around it, so several pixels count and one odd pixel does not mislead.",
+    t: "Each source for what it does best",
+    d: "Airborne data give detail on each object, Sentinel-2 a long and regular record, the official maps the flood scenarios.",
   },
   {
-    t: "Store the value with its date",
-    d: "Each value keeps its acquisition date and a label: measured, if the ring covers a whole satellite pixel, or context, if it does not.",
+    t: "Every value with its date and scale",
+    d: "Each value records when it was measured and whether it describes the object itself (measured) or its surroundings (context), so that it is read at the right scale.",
+  },
+];
+
+const OBJECTIVES = [
+  {
+    t: "Reduce river flood risk",
+    d: "Flood exposure from the official hazard maps: 308 objects exposed.",
+  },
+  {
+    t: "Reduce urban heat",
+    d: "Surface heat from the airborne thermal survey: 692 objects among the hottest by day.",
+  },
+  {
+    t: "Prepare for drought",
+    d: "Stress of vegetation over eight summers from Sentinel-2: 639 objects affected in 2025.",
+  },
+  {
+    t: "Expand green and blue infrastructure",
+    d: "Low summer greenness from PlanetScope: 109 objects.",
   },
 ];
 
@@ -147,17 +170,21 @@ export function TurinStory() {
         How Turin did it
       </h2>
       <p className="mt-3 max-w-3xl leading-relaxed text-foreground/85">
-        Turin started from a CityGML city model: the 3D geometry and class of its objects, with
-        identifiers but no environmental information. The study added environmental information from
-        satellite, airborne and official hazard data, and attached it to each object as new
-        attributes.
+        Turin already had a CityGML city model and a catalogue of airborne, mobile-mapping and
+        commercial data, but none of it was linked to the objects of the model. The work processed
+        these data, added open satellite data and official hazard maps, and attached everything to
+        each object as new attributes, each with its date and source.
       </p>
 
       <div className="mt-6 space-y-3">
         <Fold title="What Turin already had">
           <DataTable rows={BASE} />
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+            These data were held in the research group's geodata catalogue but were not yet linked to
+            the objects of the model.
+          </p>
         </Fold>
-        <Fold title="What was added">
+        <Fold title="What was added from open sources">
           <DataTable rows={ADDED} />
         </Fold>
         <Fold title="How it was put together">
@@ -172,15 +199,25 @@ export function TurinStory() {
             ))}
           </ol>
         </Fold>
+        <Fold title="Which objectives it addresses">
+          <ul className="grid gap-x-8 gap-y-4 md:grid-cols-2">
+            {OBJECTIVES.map((o) => (
+              <li key={o.t} className="border-t-2 border-primary pt-3">
+                <p className="font-serif text-lg text-foreground">{o.t}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{o.d}</p>
+              </li>
+            ))}
+          </ul>
+        </Fold>
         <Fold title="What it showed">
           <p className="max-w-3xl text-sm leading-relaxed text-foreground/85">
-            Each of the 6,000 city objects was checked against four criteria: flood exposure,
-            surface heat, drought impact and low summer greenness. In 2025, 1,592 of them (26.5%)
-            meet at least one. The airborne thermal survey resolves objects at 1 m, so the
-            surface-heat check runs on individual objects and none is left unassessed. With the 30 m
-            open thermal data of 2022, 1,869 objects (31.2%) met at least one criterion and 567
-            could not be assessed for heat. An eight-year record (2018 to 2025) picked out 2022 and
-            2025 as the unusual summers, without being told which years to look for.
+            In summer 2025, 1,592 of the 6,000 objects (26.5%) meet at least one criterion, and every
+            object could be assessed. Only 155 objects (2.6%) combine two stresses, most of them
+            land-use areas: these are natural candidates for measures that solve more than one
+            problem at once. The eight-year record picked out 2022 and 2025 as unusual summers without
+            being told which years to look for: 2022 was the Po drought, whereas 2025 was a wet year in
+            which a very green spring was followed by July heat. The results support screening and
+            prioritisation, not forecasting.
           </p>
         </Fold>
       </div>

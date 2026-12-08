@@ -5,8 +5,10 @@ import { getDatasetsForObjectives } from "@/data";
 import { encodeStatus, type HaveStatus, type StatusMap } from "@/components/results/readiness";
 
 /**
- * The objectives, starting point and data Turin held before the study, written as an answer to
- * this tool's own assessment. The link below opens the resulting profile, so that what the tool
+ * The objectives, starting point and data Turin held before the integration, written as an answer
+ * to this tool's own assessment. Data that sat in the research group's geodata catalogue but were
+ * not yet linked to the objects of the model (the airborne thermal survey, PlanetScope imagery,
+ * the flood hazard maps, the street-tree census) are marked "partial": available, not in the twin. The link below opens the resulting profile, so that what the tool
  * recommends can be read against what Turin in fact added and what came out of it.
  */
 const TURIN_OBJECTIVES = ["flood-risk", "uhi", "drought", "green-infra"];
@@ -17,10 +19,13 @@ const TURIN_ANSWERS: Record<string, HaveStatus> = {
   "Park & Green Asset Inventory": "have",
   "Flood Hazard & Risk Maps": "partial",
   "Urban Tree Canopy & Green Space Maps": "partial",
+  "Land Surface Temperature (LST)": "partial",
+  "Vegetation Condition Indices (NDVI / VCI / VHI)": "partial",
+  "Daily high-cadence optical imagery": "partial",
 };
 
-// Turin's study bought imagery once (a PlanetScope scene for 15 August 2025), so the profile is
-// opened with a budget for commercial data. The answers are encoded in the order of the full
+// Turin's catalogue already held commercial PlanetScope imagery, so the profile is opened with a
+// budget for commercial data. The answers are encoded in the order of the full
 // dataset pool, the same order the results page uses to read them.
 const TURIN_BUDGET = true;
 
@@ -48,7 +53,7 @@ export const Route = createFileRoute("/turin")({
       {
         name: "description",
         content:
-          "Interactive 3D view of the Turin city model, with satellite-derived heat, drought and flood indicators attached to individual city objects.",
+          "Interactive 3D view of the Turin city model, with heat, drought, greenness and flood indicators from airborne, satellite and official hazard data attached to each of its 6,000 objects.",
       },
     ],
   }),
@@ -60,12 +65,11 @@ function TurinPage() {
     <div className="mx-auto max-w-6xl px-6 py-12">
       <p className="text-xs font-semibold text-accent">Worked example &middot; Turin</p>
       <h1 className="mt-2 text-3xl text-foreground sm:text-4xl">
-        What satellite data look like on the objects of a city model
+        Turin: environmental information on every object of the city model
       </h1>
       <p className="mt-3 max-w-3xl text-base leading-relaxed text-muted-foreground">
-        Each indicator is stored as an attribute of a city object, with the geometry and date it was
-        measured over. This is how satellite data are integrated into an Urban Digital Twin: each
-        value joined to the object it describes.
+        Every building, street, green area and public space in Turin's city model now carries its
+        own environmental information.
       </p>
 
       <div className="mt-8">
@@ -77,24 +81,16 @@ function TurinPage() {
       <section className="mt-12 rounded-lg border border-border bg-card p-6">
         <h2 className="font-serif text-2xl text-foreground">Turin's own assessment</h2>
         <p className="mt-3 max-w-3xl leading-relaxed text-foreground/85">
-          Before the study, Turin had a static 3D model with terrain, building heights and road
-          condition, and no environmental data in it. Those are the answers to this tool's
-          assessment, for the four objectives above. The profile it produces lists what the city
-          would need to add.
+          Before this work, Turin's twin was a static 3D model: the data listed above existed, but
+          none of them was linked to its objects. Entered into this tool for its four objectives,
+          Turin's situation gives a profile of thirteen essential datasets.
         </p>
         <p className="mt-3 max-w-3xl leading-relaxed text-foreground/85">
-          The profile lists thirteen essential datasets. Turin ended up holding eight of them, and
-          the five it did not are the ones the study then missed: with no soil moisture, no
-          precipitation record, no standardised precipitation index and no evaporative stress index,
-          the dry signal of summer 2025 could not be attributed to a water deficit from the city's
-          own data, and with no radar imagery the flood result had to be checked against an external
-          emergency mapping product. The gaps the assessment names are the limitations the work ran
-          into.
-        </p>
-        <p className="mt-3 max-w-3xl leading-relaxed text-foreground/85">
-          The study also bought one commercial image, a 3 m PlanetScope scene of 15 August 2025, for
-          finer summer greenness than Sentinel-2 gives. With a budget for commercial data, the
-          profile lists this kind of imagery as an upgrade.
+          After the integration, Turin holds eight of them. The five still missing are exactly what
+          limited the work: without soil moisture, precipitation records, a standardised
+          precipitation index and an evaporative stress index, the dry signal of 2025 could not be
+          attributed to water shortage, and without radar imagery the flood result had to be checked
+          against an external emergency map.
         </p>
         <Link
           to="/results"

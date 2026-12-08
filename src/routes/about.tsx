@@ -125,7 +125,7 @@ function AboutPage() {
           <Link to="/turin" className="text-primary underline underline-offset-2">
             Turin example
           </Link>{" "}
-          to see which data the city already had and what was added from satellites.
+          to see which data the city already had and what was added from open sources.
         </p>
         <ul className="list-none space-y-2 text-sm text-muted-foreground">
           {EVIDENCE_BASE.map((e) => (
