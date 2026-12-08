@@ -20,9 +20,9 @@ const TURIN_ANSWERS: Record<string, HaveStatus> = {
 };
 
 // Turin's study bought imagery once (a PlanetScope scene for 15 August 2025), so the profile is
-// opened with a pilot budget. The answers are encoded in the order of the full dataset pool, the
-// same order the results page uses to read them.
-const TURIN_BUDGET = "pilot" as const;
+// opened with a budget for commercial data. The answers are encoded in the order of the full
+// dataset pool, the same order the results page uses to read them.
+const TURIN_BUDGET = true;
 
 function turinSearch() {
   const pool = getDatasetsForObjectives(TURIN_OBJECTIVES, "predictive", TURIN_BUDGET);
@@ -93,8 +93,8 @@ function TurinPage() {
         </p>
         <p className="mt-3 max-w-3xl leading-relaxed text-foreground/85">
           The study also bought one commercial image, a 3 m PlanetScope scene of 15 August 2025, for
-          finer summer greenness than Sentinel-2 gives. With a pilot budget, the profile lists this
-          kind of imagery as an upgrade.
+          finer summer greenness than Sentinel-2 gives. With a budget for commercial data, the
+          profile lists this kind of imagery as an upgrade.
         </p>
         <Link
           to="/results"

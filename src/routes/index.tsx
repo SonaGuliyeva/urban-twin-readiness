@@ -71,12 +71,12 @@ function HomePage() {
             {
               n: "2",
               t: "Say where your city starts",
-              d: "From nothing at all to a real-time twin, and how much the city can invest in commercial data. You can also mark the data you already have.",
+              d: "From nothing at all to a real-time twin, and whether the city can invest in commercial data. You can also mark the data you already have.",
             },
             {
               n: "3",
               t: "Get your profile",
-              d: "The satellite data to add first and where to get them, commercial imagery that fits your budget, and a step-by-step path.",
+              d: "The satellite data to add first and where to get them, commercial imagery if the city has a budget, and a step-by-step path.",
             },
           ].map((s) => (
             <li key={s.n} className="border-t-2 border-primary pt-5">

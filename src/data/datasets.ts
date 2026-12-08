@@ -1,5 +1,4 @@
-import type { BudgetLevel, Dataset, ImplementationLevel, Priority, SourceType } from "@/data/types";
-import { budgetRank, parseBudget } from "@/data/budget";
+import type { Dataset, ImplementationLevel, Priority, SourceType } from "@/data/types";
 import { OBJECTIVE_ALIASES } from "@/data/policy-objectives";
 
 const D = (
@@ -8,19 +7,7 @@ const D = (
   source: SourceType,
   priority: Priority,
   examples: string[],
-  meta?: Partial<
-    Pick<
-      Dataset,
-      | "provider"
-      | "resolution"
-      | "access"
-      | "cost"
-      | "minBudget"
-      | "costClass"
-      | "improves"
-      | "purchase"
-    >
-  >,
+  meta?: Partial<Pick<Dataset, "provider" | "resolution" | "access" | "cost" | "improves">>,
 ): Dataset => ({ name, description, source, priority, examples, ...meta });
 
 // Default metadata applied per source type when a dataset does not specify its own.
@@ -824,12 +811,10 @@ function priorityRank(p: Priority): number {
   return p === "essential" ? 0 : p === "recommended" ? 1 : 2;
 }
 
-// Commercial (paid) satellite data. They complement the open Copernicus / Landsat baseline where
-// it falls short in detail, revisit or all-weather coverage; they do not change what a satellite
-// can observe, so the satellite EO contribution of an objective stays the same. Each product has
-// the lowest budget level at which it is realistic, a relative cost class (no prices: they depend
-// on provider, area, licence and negotiation) and a note on how it is bought at each level.
-// Cost classes and budget levels are the author's judgement.
+// Commercial (paid) satellite data, shown when the city has a budget. They complement the open
+// Copernicus / Landsat baseline where it falls short in detail, revisit or all-weather coverage;
+// they do not change what a satellite can observe, so the satellite EO contribution of an
+// objective stays the same. Budget levels with relative costs are planned for a later version.
 const VHR_OPTICAL = D(
   "Very-high-resolution optical imagery (tasked)",
   "Sub-metre optical imagery that can be tasked on demand, for object-level mapping, change detection and damage assessment beyond what open Sentinel-2 / Landsat resolve.",
@@ -840,15 +825,8 @@ const VHR_OPTICAL = D(
     resolution: "0.3–0.5 m, tasked",
     access: "Commercial (archive, tasking or subscription)",
     cost: "commercial",
-    minBudget: "pilot",
-    costClass: 2,
     improves:
       "Sub-metre detail on single buildings, trees and streets, where a 10 m Sentinel-2 pixel mixes several objects.",
-    purchase: {
-      pilot: "Buy archive imagery or one tasked acquisition over the pilot district.",
-      subscription: "Regular acquisitions, for example once or twice a year, to track change.",
-      programme: "City-wide coverage, with tasking on demand after an event.",
-    },
   },
 );
 const DAILY_OPTICAL = D(
@@ -861,15 +839,8 @@ const DAILY_OPTICAL = D(
     resolution: "3 m, daily",
     access: "Commercial (single scenes or subscription)",
     cost: "commercial",
-    minBudget: "pilot",
-    costClass: 1,
     improves:
       "About 3 m detail and near-daily revisit, finer and more frequent than Sentinel-2 (10 m, every 5 days).",
-    purchase: {
-      pilot: "Buy single archive scenes for key dates, as Turin did for 15 August 2025.",
-      subscription: "A subscription gives near-daily images for regular monitoring.",
-      programme: "A city-wide subscription shared by all departments and objectives.",
-    },
   },
 );
 const COMMERCIAL_SAR = D(
@@ -882,14 +853,8 @@ const COMMERCIAL_SAR = D(
     resolution: "0.25–1 m, sub-daily tasking",
     access: "Commercial (tasking)",
     cost: "commercial",
-    minBudget: "programme",
-    costClass: 3,
     improves:
       "Images within hours of a flood, by day or night and through clouds, where Sentinel-1 may not pass over the city in time.",
-    purchase: {
-      programme:
-        "Arrange on-demand tasking in advance, so that images can be ordered as soon as a flood starts.",
-    },
   },
 );
 const HR_THERMAL = D(
@@ -902,15 +867,8 @@ const HR_THERMAL = D(
     resolution: "3.5 m thermal, tasked",
     access: "Commercial (tasking)",
     cost: "commercial",
-    minBudget: "pilot",
-    costClass: 3,
     improves:
       "Surface temperature of single buildings and streets, where open thermal data (30–100 m) resolve neighbourhoods.",
-    purchase: {
-      pilot: "Order one acquisition on a hot summer day over the pilot district.",
-      subscription: "Repeat acquisitions over the summer to follow heat episodes.",
-      programme: "City-wide summer coverage, ordered when a heat wave is forecast.",
-    },
   },
 );
 
@@ -933,20 +891,18 @@ for (const [id, list] of Object.entries(COMMERCIAL_BY_OBJECTIVE)) {
 /**
  * Datasets needed for the selected objectives.
  *
- * Open datasets are filtered by the maturity level. Commercial datasets are not: they depend on
- * the budget level (a product is included from its `minBudget` upwards), because a city with a
- * static model can still buy imagery for a pilot, as Turin did.
+ * Open datasets are filtered by the maturity level. Commercial datasets are not: when the city has
+ * a budget they are all included, because a city with a static model can still buy imagery for a
+ * pilot, as Turin did.
  *
- * @param budget budget level for commercial data ("none" = open data only). `true` / `false`
- *   are still accepted for older links and read as "programme" / "none".
+ * @param budget when false (default), only open data are returned; when true, the commercial
+ *   products for the selected objectives are added.
  */
 export function getDatasetsForObjectives(
   ids: string[],
   level: ImplementationLevel,
-  budget: BudgetLevel | boolean = "none",
+  budget = false,
 ): Dataset[] {
-  const b: BudgetLevel =
-    typeof budget === "boolean" ? (budget ? "programme" : "none") : parseBudget(budget);
   const map = new Map<string, Dataset>();
   const expanded = ids.flatMap((id) => [id, ...(OBJECTIVE_ALIASES[id] ?? [])]);
   expanded.forEach((id) => {
@@ -971,10 +927,7 @@ export function getDatasetsForObjectives(
   // higher-maturity twins are differentiated less by which data they hold than by
   // what they do with it).
 
-  const commercial = all
-    .filter((d) => d.cost === "commercial")
-    .filter((d) => budgetRank(b) >= budgetRank(d.minBudget ?? "pilot"))
-    .sort((x, y) => (x.costClass ?? 2) - (y.costClass ?? 2));
+  const commercial = budget ? all.filter((d) => d.cost === "commercial") : [];
 
   return [
     ...open.sort((x, y) => priorityRank(x.priority) - priorityRank(y.priority)),

@@ -39,11 +39,11 @@ function AboutPage() {
             ],
             [
               "Say where your city starts",
-              "From “nothing yet” to an advanced twin, and how much the city can invest in commercial data. Optionally mark the data you already have.",
+              "From “nothing yet” to an advanced twin, and whether the city can invest in commercial data. Optionally mark the data you already have.",
             ],
             [
               "Get your profile",
-              "The satellite data to add first, with links to where to get them, commercial imagery that fits your budget, and a step-by-step path.",
+              "The satellite data to add first, with links to where to get them, commercial imagery if the city has a budget, and a step-by-step path.",
             ],
           ].map(([t, d], n) => (
             <li key={t} className="rounded-lg border border-border bg-card p-5 shadow-card">
@@ -107,14 +107,13 @@ function AboutPage() {
           because the class depends on what a satellite measures.
         </p>
 
-        <h2 className="!mt-12 font-serif text-2xl text-foreground">Commercial data and budget</h2>
+        <h2 className="!mt-12 font-serif text-2xl text-foreground">Commercial data</h2>
         <p>
-          Open data from Copernicus and Landsat are always included. The city can also say how much
-          it can invest: a one-off purchase for a pilot, an annual subscription, or a city-wide
-          programme with tasking on demand. The profile then lists commercial imagery where it
-          improves on the open data, and how it is bought at that level. Costs are shown as € to
-          €€€, not as prices, because prices depend on the provider, the area and the licence. The
-          readiness check counts open data first, so a city without a budget is not marked down.
+          Open data from Copernicus and Landsat are always included. If the city says it can invest
+          in commercial data, the profile also lists commercial imagery for the chosen objectives,
+          with what each product improves on the open data: detail, revisit or all-weather coverage.
+          The readiness check counts open data first, so a city without a budget is not marked down.
+          Budget levels with relative costs are planned for a later version.
         </p>
 
         <h2 className="!mt-12 font-serif text-2xl text-foreground">
@@ -122,8 +121,8 @@ function AboutPage() {
         </h2>
         <p>
           The lists are based on two literature reviews and on a worked example, the digital twin of
-          Turin. The priorities, the satellite contribution classes and the cost classes are expert
-          judgement and are meant for screening, not forecasting. You can read the{" "}
+          Turin. The priorities and the satellite contribution classes are expert judgement and are
+          meant for screening, not forecasting. You can read the{" "}
           <Link to="/turin" className="text-primary underline underline-offset-2">
             Turin example
           </Link>{" "}
@@ -413,8 +412,9 @@ function AboutPage() {
 
         <h2 className="!mt-12 font-serif text-2xl text-foreground">Versions</h2>
         <p>
-          UrbanTwinReadiness is developed as a doctoral research prototype and released in versions.
-          The full list of changes is in the CHANGELOG of the source code.
+          UrbanTwinReadiness is developed as a doctoral research prototype. Version 1.0 is the first
+          release; the versions before it were development stages. The full list of changes is in
+          the CHANGELOG of the source code.
         </p>
 
         <ol className="!mt-6 space-y-4">
@@ -434,8 +434,8 @@ function AboutPage() {
                 >
                   {step.status === "current"
                     ? "Current"
-                    : step.status === "released"
-                      ? "Released"
+                    : step.status === "development"
+                      ? "Development"
                       : "Planned"}
                 </span>
                 {step.date && <p className="mt-2 text-xs text-muted-foreground">{step.date}</p>}

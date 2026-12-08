@@ -3,14 +3,14 @@
 **A decision-support tool for integrating satellite data into Urban Digital Twins for environmental management**
 
 **Live application:** https://urban-twin-readiness.sona-guliyeva.workers.dev/
-**Current version:** v2.0 (December 2026), see [CHANGELOG.md](CHANGELOG.md)
+**Current version:** v1.0, first release (December 2026), see [CHANGELOG.md](CHANGELOG.md)
 **License:** PolyForm Noncommercial 1.0.0 (source-available; free for noncommercial, research and educational use, including use by public authorities)
 
 ---
 
 ## Overview
 
-UrbanTwinReadiness shows a municipality what satellite data can add to its Urban Digital Twin (UDT), including where this potential may not yet be recognised, which data to add first, and how to integrate them. The user states the city's environmental objectives, the current state of its digital twin and how much it can invest in commercial data. The tool returns a prioritised profile: the satellite data to add, commercial imagery that fits the budget, a step-by-step adoption path and the full list of datasets by priority.
+UrbanTwinReadiness shows a municipality what satellite data can add to its Urban Digital Twin (UDT), including where this potential may not yet be recognised, which data to add first, and how to integrate them. The user states the city's environmental objectives, the current state of its digital twin and whether it can invest in commercial data. The tool returns a prioritised profile: the satellite data to add, commercial imagery if there is a budget, a step-by-step adoption path and the full list of datasets by priority.
 
 > **Note on "minimum":** the _minimum_ data are the **essential-priority datasets** defined by the tool's expert-curated rules, not a statistically or empirically validated minimum set. See [Limitations](#limitations).
 
@@ -47,19 +47,14 @@ Open datasets are filtered by level: Level 1 keeps the essential datasets and op
 
 ### 4. Budget for commercial data
 
-- **Open data only**
-- **A one-off purchase for a pilot** (archive imagery or a single acquisition over one district)
-- **An annual subscription** (regular monitoring)
-- **A city-wide programme** (including tasking on demand during events)
-
-Commercial products are included from the lowest budget level at which they are realistic, **independently of the maturity level**, because a city with a static model can still buy imagery for a pilot. Each product shows what it improves over the open data, how it is bought at the chosen level and a relative cost class (€ / €€ / €€€). No prices are given, because they depend on the provider, the area, the licence and negotiation.
+The user says whether the city can invest in commercial data (**open data only** / **budget for commercial data**). With a budget, the profile lists the commercial products for the chosen objectives, **independently of the maturity level**, because a city with a static model can still buy imagery for a pilot. Each product shows what it improves over the open data (detail, revisit or all-weather coverage). Budget levels with relative costs are planned for v2.0.
 
 ### 5. Data checklist and results
 
 The user marks which datasets the city already has (in the twin / available but not integrated / not available). Answers are pre-filled from the starting point and can be changed. The results page shows:
 
 - **Satellite data to add**, ordered by priority, with plain-language explanations and links to the data portals;
-- **Commercial imagery** that fits the budget, with what it improves and how it is bought;
+- **Commercial imagery**, if the city has a budget, with what each product improves;
 - **Where to start**: a five-step adoption path and the datasets by priority.
 
 The readiness check counts open data first (for example "must have: 8 of 13"); commercial upgrades are shown on a separate line, so a city without a budget is not marked down. No data are stored: the answers are kept in the address of the results page.
@@ -86,7 +81,7 @@ UrbanTwinReadiness was developed iteratively on three platforms:
 - Tailwind CSS
 - [Cloudflare Workers](https://developers.cloudflare.com/workers/) (Workers Free plan; usage-limited, not a dedicated server)
 
-The knowledge base is held in plain data modules in `src/data/` (objectives, datasets, budget levels, platforms, open layers, EO sensor families and indicators, Turin example), separate from the interface.
+The knowledge base is held in plain data modules in `src/data/` (objectives, datasets, platforms, open layers, EO sensor families and indicators, Turin example), separate from the interface.
 
 ### Running locally
 
@@ -106,17 +101,17 @@ npx wrangler deploy
 
 ## Versions
 
-Released versions and planned work are listed in [CHANGELOG.md](CHANGELOG.md) and on the About page.
+The first release (v1.0), the development versions before it and planned work are listed in [CHANGELOG.md](CHANGELOG.md) and on the About page.
 
-- **v3.0, planned:** water module, starting from concrete municipal decisions on floods and droughts.
-- **v4.0, planned:** data catalogue with provider, resolution, coverage, licence and access endpoint, and a map viewer.
+- **v2.0, planned:** budget levels for commercial data with relative costs, and a water module starting from concrete municipal decisions on floods and droughts.
+- **v3.0, planned:** data catalogue with provider, resolution, coverage, licence and access endpoint, and a map viewer.
 
 ---
 
 ## Limitations
 
 - Research prototype; outputs are indicative, not prescriptive, and intended for screening and early scoping.
-- Dataset priorities, satellite contribution classes, budget levels and cost classes are **expert judgement**, not empirically calibrated; no sensitivity analysis has yet been performed.
+- Dataset priorities and satellite contribution classes are **expert judgement**, not empirically calibrated; no sensitivity analysis has yet been performed.
 - Not yet tested with municipal users (no usability testing, interviews or task-based evaluation).
 - The Turin check is retrospective and not independent: the knowledge base and the Turin study were prepared by the same author.
 - Not connected to real-time data sources; no live GIS or simulation engine.
@@ -126,7 +121,7 @@ Released versions and planned work are listed in [CHANGELOG.md](CHANGELOG.md) an
 
 ## How to cite
 
-Guliyeva, S. (2026). _UrbanTwinReadiness_ (Version 2.0) [Computer software]. https://github.com/SonaGuliyeva/urban-twin-readiness
+Guliyeva, S. (2026). _UrbanTwinReadiness_ (Version 1.0) [Computer software]. https://github.com/SonaGuliyeva/urban-twin-readiness
 
 ---
 
