@@ -37,7 +37,10 @@ npm run dev
 
 ## How to cite
 
-Guliyeva, S. (2026). _UrbanTwinReadiness_ (Version 1.0) [Computer software]. https://github.com/SonaGuliyeva/urban-twin-readiness
+Please cite the software and the doctoral dissertation in which it was developed:
+
+- Guliyeva, S. (2026). _UrbanTwinReadiness_ (Version 1.0) [Computer software]. https://github.com/SonaGuliyeva/urban-twin-readiness
+- Guliyeva, S. (2027). _Innovative urban environmental management: Integrating multi-source Earth observation data into urban digital twins for data-driven decision-making_ [Doctoral dissertation, Politecnico di Torino and Università degli Studi di Torino].
 
 ## License
 
