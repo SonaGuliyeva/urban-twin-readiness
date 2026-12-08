@@ -2,6 +2,8 @@
  * Turin worked example: which data the city already had, what was added, how it was joined,
  * and what came out. All facts and figures are from thesis Chapter 3.
  */
+import { TurinFindings } from "@/components/turin/turin-findings";
+
 type Row = { data: string; source: string; detail: string; gives: string };
 
 const BASE: Row[] = [
@@ -210,15 +212,7 @@ export function TurinStory() {
           </ul>
         </Fold>
         <Fold title="What it showed">
-          <p className="max-w-3xl text-sm leading-relaxed text-foreground/85">
-            In summer 2025, 1,592 of the 6,000 objects (26.5%) meet at least one criterion, and every
-            object could be assessed. Only 155 objects (2.6%) combine two stresses, most of them
-            land-use areas: these are natural candidates for measures that solve more than one
-            problem at once. The eight-year record picked out 2022 and 2025 as unusual summers without
-            being told which years to look for: 2022 was the Po drought, whereas 2025 was a wet year in
-            which a very green spring was followed by July heat. The results support screening and
-            prioritisation, not forecasting.
-          </p>
+          <TurinFindings />
         </Fold>
       </div>
     </section>
