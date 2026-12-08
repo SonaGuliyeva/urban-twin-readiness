@@ -25,7 +25,7 @@ import type { PolicyObjective, EoFit } from "@/data/types";
 export const POLICY_THEMES: { theme: string; blurb?: string; objectives: PolicyObjective[] }[] = [
   {
     theme: "Climate & hazards",
-    blurb: "Floods and droughts — the focus of the current version.",
+    blurb: "Floods and droughts: the focus of the current version.",
     objectives: [
       {
         id: "flood-risk",
@@ -170,7 +170,7 @@ export const CORE_OBJECTIVE_IDS: readonly string[] = [
 ];
 
 export const SOURCE_NOTE =
-  "Objectives are grouped under the European Green Capital Award themes, mapped to SDG 11, and validated against the climate strategies of eight European cities.";
+  "Objectives are grouped under the European Green Capital Award themes, mapped to SDG 11, and checked against the climate strategies of eight European cities.";
 
 export const EO_FIT_SHORT: Record<EoFit, string> = {
   direct: "Direct",

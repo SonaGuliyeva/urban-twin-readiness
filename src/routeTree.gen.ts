@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as TurinRouteImport } from './routes/turin'
 import { Route as ResultsRouteImport } from './routes/results'
 import { Route as ConfigureRouteImport } from './routes/configure'
+import { Route as CatalogueRouteImport } from './routes/catalogue'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 
@@ -30,6 +31,11 @@ const ConfigureRoute = ConfigureRouteImport.update({
   path: '/configure',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CatalogueRoute = CatalogueRouteImport.update({
+  id: '/catalogue',
+  path: '/catalogue',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
@@ -44,6 +50,7 @@ const IndexRoute = IndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/catalogue': typeof CatalogueRoute
   '/configure': typeof ConfigureRoute
   '/results': typeof ResultsRoute
   '/turin': typeof TurinRoute
@@ -51,6 +58,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/catalogue': typeof CatalogueRoute
   '/configure': typeof ConfigureRoute
   '/results': typeof ResultsRoute
   '/turin': typeof TurinRoute
@@ -59,21 +67,36 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/catalogue': typeof CatalogueRoute
   '/configure': typeof ConfigureRoute
   '/results': typeof ResultsRoute
   '/turin': typeof TurinRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/configure' | '/results' | '/turin'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/catalogue'
+    | '/configure'
+    | '/results'
+    | '/turin'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/configure' | '/results' | '/turin'
-  id: '__root__' | '/' | '/about' | '/configure' | '/results' | '/turin'
+  to: '/' | '/about' | '/catalogue' | '/configure' | '/results' | '/turin'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/catalogue'
+    | '/configure'
+    | '/results'
+    | '/turin'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  CatalogueRoute: typeof CatalogueRoute
   ConfigureRoute: typeof ConfigureRoute
   ResultsRoute: typeof ResultsRoute
   TurinRoute: typeof TurinRoute
@@ -102,6 +125,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConfigureRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/catalogue': {
+      id: '/catalogue'
+      path: '/catalogue'
+      fullPath: '/catalogue'
+      preLoaderRoute: typeof CatalogueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/about': {
       id: '/about'
       path: '/about'
@@ -122,6 +152,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  CatalogueRoute: CatalogueRoute,
   ConfigureRoute: ConfigureRoute,
   ResultsRoute: ResultsRoute,
   TurinRoute: TurinRoute,

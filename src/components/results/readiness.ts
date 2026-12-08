@@ -78,7 +78,7 @@ export const START_OPTIONS: { id: StartKey; title: string; desc: string }[] = [
 /**
  * Suggested starting answers for the data checklist. This is a simplifying assumption, not a
  * measured rule: static reference layers (city records, open data) are assumed from level 1,
- * local sensors from level 2. Satellite data is never pre-ticked, because showing what free
+ * local sensors from level 2. Satellite data are never pre-ticked, because showing what free
  * satellite data can add is the purpose of the tool. The city can change every answer.
  */
 export function prefillFor(start: StartKey, datasets: Dataset[]): StatusMap {

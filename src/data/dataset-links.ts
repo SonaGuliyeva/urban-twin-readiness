@@ -7,7 +7,7 @@ export interface DataLink {
   url: string;
 }
 
-const L = {
+export const PORTALS = {
   cdse: {
     label: "Copernicus Data Space (Sentinel-1/2/3)",
     url: "https://dataspace.copernicus.eu/browser/",
@@ -45,6 +45,7 @@ const L = {
   imerg: { label: "NASA GPM IMERG rainfall", url: "https://gpm.nasa.gov/data/imerg" },
   dfo: { label: "Dartmouth Flood Observatory", url: "https://floodobservatory.colorado.edu/" },
 } satisfies Record<string, DataLink>;
+const L = PORTALS;
 
 export const DATASET_LINKS: Record<string, DataLink[]> = {
   "High-Resolution Digital Elevation Model (DEM/DTM)": [L.dem],
@@ -68,6 +69,69 @@ export const DATASET_LINKS: Record<string, DataLink[]> = {
   "Total Water Storage Anomalies": [L.earthdata],
   "Urban Tree Canopy & Green Space Maps": [L.clms],
   "Solar-Induced Chlorophyll Fluorescence (SIF)": [L.earthdata],
+};
+
+/**
+ * How to get data from each portal: whether a free account is needed to download, where to
+ * create it, and what the portal holds. Checked on the portals' own help pages (8 December 2026):
+ * Copernicus Data Space documentation (registration), USGS EROS Registration System, NASA
+ * Earthdata Login, CLMS FAQ (EU Login needed to download), ECMWF/CDS (free ECMWF account) and
+ * the JRC data catalogue (Drought Observatory data open without registration).
+ */
+export interface PortalInfo {
+  offers: string;
+  account: "free" | "none" | "unknown";
+  register?: { label: string; url: string };
+}
+
+export const PORTAL_INFO: Record<string, PortalInfo> = {
+  [L.cdse.url]: {
+    offers: "Sentinel-1, -2, -3 and -5P images, SMOS and the Copernicus 30 m terrain model",
+    account: "free",
+    register: { label: "Copernicus Data Space", url: "https://dataspace.copernicus.eu/" },
+  },
+  [L.dem.url]: {
+    offers: "Copernicus 30 m terrain model",
+    account: "free",
+    register: { label: "Copernicus Data Space", url: "https://dataspace.copernicus.eu/" },
+  },
+  [L.usgs.url]: {
+    offers: "Landsat images since 1972, including surface temperature",
+    account: "free",
+    register: { label: "USGS (EROS account)", url: "https://ers.cr.usgs.gov/register/" },
+  },
+  [L.earthdata.url]: {
+    offers: "MODIS, VIIRS, ECOSTRESS, SMAP, GRACE-FO, SWOT and other NASA data",
+    account: "free",
+    register: { label: "NASA Earthdata Login", url: "https://urs.earthdata.nasa.gov/" },
+  },
+  [L.imerg.url]: {
+    offers: "Satellite rainfall estimates (GPM IMERG), downloaded through NASA Earthdata",
+    account: "free",
+    register: { label: "NASA Earthdata Login", url: "https://urs.earthdata.nasa.gov/" },
+  },
+  [L.clms.url]: {
+    offers: "Land cover, sealed surfaces, tree cover, Urban Atlas",
+    account: "free",
+    register: { label: "EU Login", url: "https://land.copernicus.eu/login" },
+  },
+  [L.clmsVeg.url]: {
+    offers: "Vegetation condition and plant health products",
+    account: "free",
+    register: { label: "EU Login", url: "https://land.copernicus.eu/login" },
+  },
+  [L.cds.url]: {
+    offers: "Climate and weather records, such as ERA5",
+    account: "free",
+    register: { label: "ECMWF account", url: "https://cds.climate.copernicus.eu/" },
+  },
+  [L.gdo.url]: {
+    offers: "Drought indicators: soil moisture, rainfall indices, vegetation stress",
+    account: "none",
+  },
+  [L.gfm.url]: { offers: "Flood extent maps from Sentinel-1 radar", account: "unknown" },
+  [L.cems.url]: { offers: "Maps of past disasters, including floods", account: "unknown" },
+  [L.dfo.url]: { offers: "Records of large past floods", account: "unknown" },
 };
 
 /** Portals for a dataset; satellite datasets without a specific entry fall back to the two main archives. */

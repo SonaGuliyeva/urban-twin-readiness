@@ -20,12 +20,16 @@ import { CollapsibleSection } from "@/components/common/collapsible-section";
 import { StatCard } from "@/components/common/stat-card";
 import { DatasetCard } from "@/components/results/dataset-card";
 import { PLAIN_DATASETS } from "@/data/plain-language";
-import { DataLinks } from "@/components/results/data-links";
 import { EVIDENCE_BASE, LOCAL_ALTERNATIVE, linksFor, type DataLink } from "@/data/dataset-links";
 import { ReadinessPanel } from "@/components/results/readiness-panel";
 import { decodeStatus, type StatusMap } from "@/components/results/readiness";
 import { OSLayerCard } from "@/components/results/os-layer-card";
 import { PathwayCard } from "@/components/results/pathway-card";
+import { ReadinessSummary } from "@/components/results/readiness-summary";
+import { Tier } from "@/components/results/tier";
+import { START_OPTIONS } from "@/components/results/readiness";
+import { missionsFor } from "@/data/eo-catalogue";
+import { DataRow, MissionList } from "@/components/results/data-row";
 
 type Search = {
   objectives: string;
@@ -108,6 +112,15 @@ function ResultsPage() {
   const datasets = getDatasetsForObjectives(ids, level, budget);
   const levelInfo = LEVEL_DESCRIPTIONS[level];
 
+  // Which of the chosen objectives needs each dataset (aliases such as thermal comfort included)
+  const objectivesByName = new Map<string, string[]>();
+  for (const o of selected)
+    for (const d of getDatasetsForObjectives([o.id], "predictive", budget)) {
+      const list = objectivesByName.get(d.name) ?? [];
+      if (!list.includes(o.label)) list.push(o.label);
+      objectivesByName.set(d.name, list);
+    }
+
   // Minimum step: open satellite datasets for the chosen objectives (one entry per plain title)
   const minimumEO = (() => {
     const byTitle = new Map<
@@ -117,6 +130,7 @@ function ResultsPage() {
         name: string;
         names: string[];
         examples: string[];
+        objectives: string[];
         links: DataLink[];
         rank: number;
       }
@@ -129,6 +143,12 @@ function ResultsPage() {
         const cur = byTitle.get(title);
         if (cur) {
           cur.names.push(d.name);
+          (objectivesByName.get(d.name) ?? []).forEach((o) => {
+            if (!cur.objectives.includes(o)) cur.objectives.push(o);
+          });
+          d.examples.forEach((e) => {
+            if (!cur.examples.includes(e)) cur.examples.push(e);
+          });
           linksFor(d.name, d.source).forEach((l) => {
             if (!cur.links.some((x) => x.url === l.url)) cur.links.push(l);
           });
@@ -137,7 +157,8 @@ function ResultsPage() {
             title,
             name: d.name,
             names: [d.name],
-            examples: d.examples,
+            examples: [...d.examples],
+            objectives: [...(objectivesByName.get(d.name) ?? [])],
             links: [...linksFor(d.name, d.source)],
             rank: rank[d.priority],
           });
@@ -152,12 +173,23 @@ function ResultsPage() {
   const toAdd = minimumEO
     .filter((d) => !isInTwin(d))
     .sort((a, b) => a.rank - b.rank || Number(isPartial(a)) - Number(isPartial(b)));
-  // What the city already has: open data (the core assessment) and, separately, the commercial
-  // upgrades available at its budget level, so a city with no budget is not marked down.
-  const openDatasets = datasets.filter((d) => d.cost !== "commercial");
-  const haveCount = openDatasets.filter((d) => status[d.name] === "have").length;
-  const openEssential = openDatasets.filter((d) => d.priority === "essential");
-  const essentialHave = openEssential.filter((d) => status[d.name] === "have").length;
+  const answered = Object.keys(status).length > 0;
+  const essentialEO = minimumEO.filter((d) => d.rank === 0);
+  const essentialNotIn = essentialEO.filter((d) => !isInTwin(d));
+  const tiers = [
+    { rank: 0, title: "Start with", word: "essential", hint: "essential for your objectives" },
+    {
+      rank: 1,
+      title: "Next",
+      word: "recommended",
+      hint: "recommended once the essentials are in place",
+    },
+    { rank: 2, title: "Later", word: "optional", hint: "optional extras" },
+  ];
+  const startInfo = START_OPTIONS.find((o) => o.id === start);
+
+  // Commercial upgrades available at the city's budget level, counted separately so that a city
+  // with no budget is not marked down.
   const commercialDatasets = datasets.filter((d) => d.cost === "commercial");
   const commercialHeld = commercialDatasets.filter(
     (d) => status[d.name] === "have" || status[d.name] === "partial",
@@ -227,12 +259,14 @@ function ResultsPage() {
           {city ? `${city} — ` : ""}Urban Digital Twin readiness
         </h1>
         <p className="mt-3 max-w-3xl text-base text-muted-foreground">
-          Generated from {selected.length} environmental objective{selected.length === 1 ? "" : "s"}{" "}
-          at the{" "}
+          {selected.length} environmental objective{selected.length === 1 ? "" : "s"} · Starting
+          point:{" "}
           <span className="font-medium text-foreground">
-            {levelInfo.title.split(" — ")[0].toLowerCase()}
+            {startInfo
+              ? startInfo.title.charAt(0).toLowerCase() + startInfo.title.slice(1)
+              : levelInfo.title.split(" — ")[1]}
           </span>{" "}
-          technical maturity level.
+          · {budget ? "open and commercial data" : "open data only"}
         </p>
         <div className="mt-6 flex flex-wrap gap-2">
           {selected.map((o) => (
@@ -261,117 +295,90 @@ function ResultsPage() {
         </div>
       </header>
 
-      {/* Your answers */}
-      <section className="mt-8 rounded-xl border border-border bg-card p-6 shadow-card sm:p-8">
-        <h2 className="font-serif text-2xl text-foreground">Your answers</h2>
-        <div className="mt-5 grid gap-5 sm:grid-cols-3">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Objectives
-            </p>
-            <p className="mt-1.5 text-sm leading-relaxed text-foreground">
-              {selected.map((o) => o.label).join(", ")}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Data you already have
-            </p>
-            <p className="mt-1.5 text-sm leading-relaxed text-foreground">
-              {Object.keys(status).length === 0
-                ? "Not specified"
-                : `${haveCount} of ${openDatasets.length} open datasets in the twin · must have: ${essentialHave} of ${openEssential.length}`}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Budget
-            </p>
-            <p className="mt-1.5 text-sm leading-relaxed text-foreground">
-              {budget ? "Open and commercial data" : "Open data only"}
-              {showCommercial && (
-                <span className="block text-muted-foreground">
-                  {commercialDatasets.length} commercial upgrade
-                  {commercialDatasets.length === 1 ? "" : "s"} possible
-                  {commercialHeld > 0 ? `, ${commercialHeld} already held` : ""}
-                </span>
-              )}
-            </p>
-          </div>
-        </div>
-      </section>
+      {/* Readiness at a glance */}
+      <ReadinessSummary
+        total={minimumEO.length}
+        have={inTwin.length}
+        partial={toAdd.filter(isPartial).length}
+        essentialTotal={essentialEO.length}
+        essentialNotIn={essentialNotIn.length}
+        essentialPartial={essentialNotIn.filter(isPartial).length}
+        answered={answered}
+      />
 
       {/* 1. Data to add */}
       <CollapsibleSection
         id="data-to-add"
         eyebrow="What to add"
         title="Satellite data to add"
-        defaultOpen
+        hint={
+          toAdd.length === 0
+            ? "Everything on the list is already in your twin"
+            : tiers
+                .map((t) => [t, toAdd.filter((d) => d.rank === t.rank).length] as const)
+                .filter(([, n]) => n > 0)
+                .map(([t, n]) => `${n} ${t.word}`)
+                .join(", ")
+                .replace(/^/, "To add: ")
+        }
       >
         <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
-          These datasets bring environmental information into your digital twin. Where your city
-          already has something more detailed, keep it.
+          These datasets bring environmental information into your digital twin. Each one shows the
+          objectives it serves and the satellites that provide it. Select a satellite to see how
+          detailed its images are and how often it passes over the city. The{" "}
+          <Link to="/catalogue" className="text-primary underline underline-offset-2">
+            satellite catalogue
+          </Link>{" "}
+          compares them all. Where your city already has something more detailed, keep it.
         </p>
         {toAdd.length === 0 && (
           <p className="mt-5 rounded-lg border border-accent/40 bg-accent/10 p-4 text-sm text-foreground/85">
             Everything on this list is already in your twin. Keep it up to date.
           </p>
         )}
-        <ul className="mt-5 grid gap-3 md:grid-cols-2">
-          {toAdd.map((d) => {
-            const plain = PLAIN_DATASETS[d.name];
-            const have = d.names.some((n) => status[n] === "have");
-            const local = d.names.map((n) => LOCAL_ALTERNATIVE[n]).find(Boolean);
-            return (
-              <li
-                key={d.title}
-                className={`rounded-lg border border-border bg-card p-4 ${have ? "opacity-70" : ""}`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <p className="font-medium text-foreground">{d.title}</p>
-                  {have && (
-                    <span className="shrink-0 rounded border border-accent/40 bg-accent/10 px-1.5 py-0.5 text-[11px] font-semibold text-accent">
-                      Already in your twin
-                    </span>
-                  )}
-                </div>
-                {plain && (
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{plain.what}</p>
-                )}
-                {d.examples.length > 0 && (
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    <span className="font-semibold text-foreground/80">Example sources: </span>
-                    {d.examples.slice(0, 3).join(", ")}
-                  </p>
-                )}
-                {local && (
-                  <p className="mt-2 rounded-md border border-recommended/30 bg-recommended/10 px-2.5 py-1.5 text-xs leading-relaxed text-foreground/85">
-                    {have
-                      ? "You already have this in your twin. Keep yours unless the satellite version covers more of the city."
-                      : local}
-                  </p>
-                )}
-                <DataLinks
-                  links={d.links}
-                  label={
-                    local ? "Free satellite source" : have ? "Optional source" : "Open the data"
-                  }
-                />
-              </li>
-            );
-          })}
-        </ul>
+        {tiers.map((t, k) => {
+          const items = toAdd.filter((d) => d.rank === t.rank);
+          return (
+            <Tier key={t.rank} step={k + 1} title={t.title} hint={t.hint} count={items.length}>
+              <ul className="divide-y divide-border">
+                {items.map((d) => {
+                  // Other sources named for the dataset, without the commercial satellites that
+                  // the catalogue does not list (they belong to the commercial section)
+                  const other = d.examples.filter(
+                    (e) => missionsFor([e]).length === 0 && !/RADARSAT|Gaofen/.test(e),
+                  );
+                  return (
+                    <DataRow
+                      key={d.title}
+                      title={d.title}
+                      what={PLAIN_DATASETS[d.name]?.what}
+                      objectives={d.objectives}
+                      partial={isPartial(d)}
+                      note={d.names.map((n) => LOCAL_ALTERNATIVE[n]).find(Boolean)}
+                      missions={missionsFor(d.examples).filter((m) => m.access === "Free")}
+                      other={other.slice(0, 2)}
+                      links={d.links}
+                    />
+                  );
+                })}
+              </ul>
+            </Tier>
+          );
+        })}
         {inTwin.length > 0 && (
-          <details className="mt-4 rounded-lg border border-border bg-card p-4">
-            <summary className="cursor-pointer text-sm font-semibold text-foreground">
-              Already in your twin ({inTwin.length})
-            </summary>
-            <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
-              {inTwin.map((d) => (
-                <li key={d.title}>{d.title}</li>
-              ))}
-            </ul>
-          </details>
+          <div className="mt-6 rounded-lg border border-border bg-muted/30 px-4 py-3 text-sm">
+            <p className="font-semibold text-foreground">
+              <span
+                aria-hidden
+                className="mr-2 inline-block h-2.5 w-2.5 rounded-sm bg-primary align-middle"
+              />
+              Already in your twin
+            </p>
+            <p className="mt-1 text-muted-foreground">
+              {inTwin.map((d) => d.title).join(" · ")}. Keep {inTwin.length === 1 ? "it" : "them"}{" "}
+              up to date.
+            </p>
+          </div>
         )}
       </CollapsibleSection>
 
@@ -381,47 +388,55 @@ function ResultsPage() {
           id="commercial"
           eyebrow="If you have a budget"
           title="Commercial imagery that improves on the open data"
+          hint={`${commercialDatasets.length} paid products: finer detail, daily images, radar or thermal on request`}
         >
           <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
             You indicated the city can invest in data. These paid products add detail, revisit or
             all-weather coverage where the free data fall short. They do not replace the open data
             above, and they do not change what a satellite can observe.
+            {commercialHeld > 0
+              ? ` Your city already holds ${commercialHeld} of the ${commercialDatasets.length}.`
+              : ""}
           </p>
-          <ul className="mt-5 grid gap-3 md:grid-cols-2">
+          <ul className="mt-5 grid gap-3 md:grid-cols-2 print:mt-3 print:grid-cols-2 print:gap-2">
             {commercialDatasets.map((d) => {
               const held = status[d.name];
               return (
-                <li key={d.name} className="rounded-lg border border-border bg-card p-4">
+                <li
+                  key={d.name}
+                  className="flex flex-col rounded-lg border border-border bg-card p-5 break-inside-avoid print:p-2 print:text-xs"
+                >
                   <div className="flex items-start justify-between gap-3">
-                    <p className="font-medium text-foreground">{d.name}</p>
-                    <span className="shrink-0 rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-amber-700">
+                    <h3 className="font-semibold text-foreground">
+                      {PLAIN_DATASETS[d.name]?.title ?? d.name}
+                    </h3>
+                    <span className="shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
                       Commercial
                     </span>
                   </div>
                   {d.improves && (
-                    <p className="mt-1.5 text-sm leading-relaxed text-foreground/85">
-                      <span className="font-semibold">What it improves: </span>
+                    <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                       {d.improves}
                     </p>
                   )}
-                  {d.examples.length > 0 && (
-                    <p className="mt-2 text-xs text-muted-foreground">
-                      <span className="font-semibold text-foreground/80">Examples: </span>
-                      {d.examples.join(", ")}
-                    </p>
-                  )}
-                  {(d.resolution || d.access) && (
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {[d.resolution, d.access].filter(Boolean).join(" · ")}
-                    </p>
-                  )}
-                  {(held === "have" || held === "partial") && (
-                    <p className="mt-2 text-xs font-semibold text-accent">
-                      {held === "have"
-                        ? "Already in your twin"
-                        : "You have it, but it is not yet in the twin"}
-                    </p>
-                  )}
+                  <div className="mt-auto pt-4">
+                    {missionsFor(d.examples).length > 0 && (
+                      <div className="border-t border-border pt-3">
+                        <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                          Satellites
+                        </p>
+                        <MissionList missions={missionsFor(d.examples)} tone="commercial" />
+                      </div>
+                    )}
+                    {d.access && <p className="mt-2 text-xs text-muted-foreground">{d.access}</p>}
+                    {(held === "have" || held === "partial") && (
+                      <p className="mt-2 text-xs font-semibold text-primary">
+                        {held === "have"
+                          ? "Already in your twin"
+                          : "You have it, but it is not yet in the twin"}
+                      </p>
+                    )}
+                  </div>
                 </li>
               );
             })}
@@ -430,12 +445,17 @@ function ResultsPage() {
       )}
 
       {/* 3. Where to start */}
-      <CollapsibleSection id="roadmap" eyebrow="Roadmap" title="Where to start">
+      <CollapsibleSection
+        id="roadmap"
+        eyebrow="Roadmap"
+        title="Where to start"
+        hint="Five steps, from one objective to a city-wide twin"
+      >
         <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
           How cities actually adopt satellite data: the main blockers are skills and budget, not the
           data itself. Start small and build up.
         </p>
-        <ol className="mt-6 space-y-3">
+        <ol className="mt-6 print:mt-3">
           {[
             {
               label: "Start here",
@@ -450,12 +470,12 @@ function ResultsPage() {
             {
               label: "Prove it",
               title: "Pilot on a small area",
-              body: "Test it on one district or a set of objects before going city-wide, to show the value — as Turin did.",
+              body: "Test it on one district or a set of objects before going city-wide, to show the value, as Turin did.",
             },
             {
               label: "Where free is not enough",
               title: "Fill the gaps",
-              body: "Add commercial imagery where the open data falls short (if you have a budget), and partner with a university or provider for the skills.",
+              body: "Add commercial imagery where the open data fall short (if you have a budget), and partner with a university or provider for the skills.",
             },
             {
               label: "Keep it going",
@@ -465,59 +485,35 @@ function ResultsPage() {
           ].map((step, i) => (
             <li
               key={step.title}
-              className="grid gap-3 rounded-lg border border-border bg-card p-5 shadow-card sm:grid-cols-[150px_1fr] sm:gap-6"
+              className="relative grid grid-cols-[2rem_1fr] gap-4 pb-6 last:pb-0 print:pb-2 print:text-xs"
             >
-              <div>
-                <p className="text-xs font-semibold text-accent">Step {i + 1}</p>
-                <span className="mt-2 inline-block rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
-                  {step.label}
-                </span>
-              </div>
-              <div>
-                <h3 className="font-serif text-lg text-foreground">{step.title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
+              {i < 4 && (
+                <span
+                  aria-hidden
+                  className="absolute top-8 bottom-0 left-4 w-px -translate-x-1/2 bg-border"
+                />
+              )}
+              <span
+                className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold ${
+                  i === 0
+                    ? "bg-primary text-primary-foreground"
+                    : "border border-border bg-card text-foreground/80"
+                }`}
+              >
+                {i + 1}
+              </span>
+              <div className="pt-1">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <h3 className="font-serif text-lg text-foreground print:text-sm">{step.title}</h3>
+                  <span className="text-xs font-semibold text-accent">{step.label}</span>
+                </div>
+                <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                  {step.body}
+                </p>
               </div>
             </li>
           ))}
         </ol>
-
-        <details className="mt-5 rounded-lg border border-border bg-card p-5">
-          <summary className="cursor-pointer font-serif text-base text-foreground">
-            The datasets, by priority
-          </summary>
-          <div className="mt-4">
-            <p className="text-xs font-semibold text-accent">Essential</p>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {datasets
-                .filter((d) => d.priority === "essential")
-                .map((d) => (
-                  <span
-                    key={d.name}
-                    className="rounded-full border border-border bg-muted px-2.5 py-1 text-xs text-foreground/80"
-                  >
-                    {d.name}
-                  </span>
-                ))}
-            </div>
-          </div>
-          {datasets.some((d) => d.priority === "recommended") && (
-            <div className="mt-4">
-              <p className="text-xs font-semibold text-accent">Recommended</p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {datasets
-                  .filter((d) => d.priority === "recommended")
-                  .map((d) => (
-                    <span
-                      key={d.name}
-                      className="rounded-full border border-border bg-muted px-2.5 py-1 text-xs text-foreground/80"
-                    >
-                      {d.name}
-                    </span>
-                  ))}
-              </div>
-            </div>
-          )}
-        </details>
       </CollapsibleSection>
 
       <p className="mt-10 text-sm text-muted-foreground print:hidden">

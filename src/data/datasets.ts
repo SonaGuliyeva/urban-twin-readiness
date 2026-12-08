@@ -822,8 +822,8 @@ const VHR_OPTICAL = D(
   "optional",
   ["Pléiades Neo", "Maxar WorldView", "Planet SkySat"],
   {
-    resolution: "0.3–0.5 m, tasked",
-    access: "Commercial (archive, tasking or subscription)",
+    resolution: "0.3–1 m, tasked",
+    access: "Bought from the archive, ordered on request or by subscription",
     cost: "commercial",
     improves:
       "Sub-metre detail on single buildings, trees and streets, where a 10 m Sentinel-2 pixel mixes several objects.",
@@ -831,16 +831,16 @@ const VHR_OPTICAL = D(
 );
 const DAILY_OPTICAL = D(
   "Daily high-cadence optical imagery",
-  "Daily 3 m optical coverage for frequent monitoring of land-cover and vegetation change between the less frequent open acquisitions.",
+  "Daily 3.7 m optical coverage for frequent monitoring of land-cover and vegetation change between the less frequent open acquisitions.",
   "satellite",
   "optional",
   ["Planet PlanetScope"],
   {
-    resolution: "3 m, daily",
-    access: "Commercial (single scenes or subscription)",
+    resolution: "3.7 m, daily",
+    access: "Bought as single images or by subscription",
     cost: "commercial",
     improves:
-      "About 3 m detail and near-daily revisit, finer and more frequent than Sentinel-2 (10 m, every 5 days).",
+      "3.7 m detail and daily revisit, finer and more frequent than Sentinel-2 (10 m, every 5 days with two satellites).",
   },
 );
 const COMMERCIAL_SAR = D(
@@ -850,8 +850,8 @@ const COMMERCIAL_SAR = D(
   "optional",
   ["ICEYE", "Capella Space"],
   {
-    resolution: "0.25–1 m, sub-daily tasking",
-    access: "Commercial (tasking)",
+    resolution: "0.16–1 m, sub-daily tasking",
+    access: "Ordered on request",
     cost: "commercial",
     improves:
       "Images within hours of a flood, by day or night and through clouds, where Sentinel-1 may not pass over the city in time.",
@@ -865,10 +865,10 @@ const HR_THERMAL = D(
   ["SatVu HotSat"],
   {
     resolution: "3.5 m thermal, tasked",
-    access: "Commercial (tasking)",
+    access: "Ordered on request",
     cost: "commercial",
     improves:
-      "Surface temperature of single buildings and streets, where open thermal data (30–100 m) resolve neighbourhoods.",
+      "Surface temperature of single buildings and streets, where open thermal data (38–100 m) resolve neighbourhoods.",
   },
 );
 

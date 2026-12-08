@@ -130,7 +130,7 @@ function ConfigurePage() {
         <h1 className="mt-2 text-4xl text-foreground sm:text-5xl">Define your assessment</h1>
         <p className="mt-3 max-w-2xl text-base text-muted-foreground">
           Choose your objectives, say where your city starts, and tell us which data you already
-          have. You get a readiness score and a list of what to add first.
+          have. You get a readiness summary and a list of what to add first.
         </p>
       </header>
 
@@ -146,7 +146,7 @@ function ConfigurePage() {
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
           Objectives aligned with EU and UN environmental policy (European Green Capital Award, SDG
-          11) and validated against city climate strategies.
+          11) and checked against city climate strategies.
         </p>
 
         <div className="mt-6 space-y-6">
@@ -286,7 +286,7 @@ function ConfigurePage() {
             {
               on: true,
               title: "Budget for commercial data",
-              desc: "Also include paid higher-resolution or tasked imagery where it helps.",
+              desc: "Also include paid imagery with finer detail or taken on request, where it helps.",
             },
           ].map((o) => {
             const active = budget === o.on;
@@ -410,7 +410,7 @@ function ConfigurePage() {
               City name <span className="text-sm font-sans text-muted-foreground">(optional)</span>
             </label>
             <p className="mt-2 text-sm text-muted-foreground">
-              Used only to label the generated profile. No data is stored.
+              Used only to label the generated profile. No data are stored.
             </p>
             <input
               id="city"

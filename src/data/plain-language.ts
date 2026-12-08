@@ -16,7 +16,7 @@ export const PLAIN_DATASETS: Record<string, PlainDataset> = {
     what: "Shows which areas are under water during a flood, even at night or under clouds.",
   },
   "Optical Surface Water & Damage Imagery": {
-    title: "Satellite photos of water and flood damage",
+    title: "Satellite images of flood water and damage",
     what: "Shows where water stood and which buildings or land were damaged.",
   },
   "Precipitation & Hydrological Records": {
@@ -45,7 +45,7 @@ export const PLAIN_DATASETS: Record<string, PlainDataset> = {
   },
   "UAV Rapid Mapping (Local)": {
     title: "Drone images taken quickly after an event",
-    what: "Very detailed local pictures of an affected area, taken within hours or days.",
+    what: "Very detailed images of an affected area, taken within hours or days.",
   },
   "High-Resolution DEM & Drainage Network": {
     title: "Ground height map and a map of drains and pipes",
@@ -114,6 +114,30 @@ export const PLAIN_DATASETS: Record<string, PlainDataset> = {
   "Ground Soil Moisture & Agro-Meteorological Network": {
     title: "Soil moisture and weather sensors on the ground",
     what: "Local sensors that check what the satellites see.",
+  },
+  "Land Surface Temperature & Humidity": {
+    title: "Surface heat and humidity for outdoor comfort",
+    what: "Satellite surface heat, together with air humidity, shows how comfortable streets and squares are for people on hot days.",
+  },
+  "Urban Tree Canopy & Shade Maps": {
+    title: "Map of tree shade",
+    what: "Shows which streets and squares have shade from trees and which have none, so new trees go where they cool most.",
+  },
+  "Very-high-resolution optical imagery (tasked)": {
+    title: "Very detailed satellite images on request",
+    what: "Images sharp enough to see single trees, cars and roofs, taken when the city asks for them.",
+  },
+  "Daily high-cadence optical imagery": {
+    title: "Satellite images every day",
+    what: "A new image of the city almost every day, to follow changes in vegetation and land use.",
+  },
+  "Commercial SAR tasking": {
+    title: "Radar images on request, in any weather",
+    what: "Radar images taken within hours of a flood, by day or night and through clouds.",
+  },
+  "High-resolution thermal imagery": {
+    title: "Detailed thermal images of streets and buildings",
+    what: "Surface heat at the scale of single buildings, much finer than the free thermal data.",
   },
   "Urban Tree Canopy & Green Space Maps": {
     title: "Map of trees and green spaces",

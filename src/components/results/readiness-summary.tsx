@@ -1,0 +1,108 @@
+/**
+ * Readiness at a glance: one verdict, three counts and one bar that splits the open satellite
+ * data for the chosen objectives into "in your twin", "held, not yet in the twin" and "to add".
+ */
+export function ReadinessSummary({
+  total,
+  have,
+  partial,
+  essentialTotal,
+  essentialNotIn,
+  essentialPartial,
+  answered,
+}: {
+  total: number;
+  have: number;
+  partial: number;
+  essentialTotal: number;
+  essentialNotIn: number;
+  essentialPartial: number;
+  answered: boolean;
+}) {
+  const missing = Math.max(total - have - partial, 0);
+
+  let verdict: string;
+  let next: string;
+  if (!answered) {
+    verdict = `${total} satellite dataset${total === 1 ? "" : "s"} serve your objectives, ${essentialTotal} of them essential.`;
+    next =
+      "You did not say which data you already have, so all of them are listed below, essentials first.";
+  } else if (essentialNotIn === 0) {
+    verdict = "All essential satellite data are already in your twin.";
+    next = "The next step is the recommended data below.";
+  } else {
+    verdict = `${essentialNotIn} of ${essentialTotal} essential satellite dataset${essentialTotal === 1 ? " is" : "s are"} not yet in your twin.`;
+    next =
+      essentialPartial > 0
+        ? `You already hold ${essentialPartial} of them. Linking these to the twin is the quickest step.`
+        : "Start with these. They are listed first below.";
+  }
+
+  const segments = [
+    { key: "have", label: "In your twin", n: have, className: "bg-primary" },
+    { key: "partial", label: "Held, not yet in the twin", n: partial, className: "bg-primary/45" },
+    { key: "missing", label: "To add", n: missing, className: "bg-muted-foreground/25" },
+  ];
+  const stats = answered
+    ? segments
+    : [
+        { key: "total", label: "Satellite datasets", n: total, className: "" },
+        { key: "ess", label: "Essential", n: essentialTotal, className: "" },
+      ];
+
+  return (
+    <section className="mt-8 rounded-xl border border-border bg-card p-6 shadow-card break-inside-avoid sm:p-8 print:p-4">
+      <div className="grid gap-6 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:items-center">
+        <div>
+          <p className="text-xs font-semibold text-accent">Readiness at a glance</p>
+          <p className="mt-2 font-serif text-2xl leading-snug text-foreground sm:text-[1.7rem] print:text-xl">
+            {verdict}
+          </p>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{next}</p>
+        </div>
+        <dl className={`grid gap-3 ${stats.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+          {stats.map((s) => (
+            <div
+              key={s.key}
+              className="rounded-lg bg-muted/50 px-3 py-3 print:border print:border-black/20"
+            >
+              <dt className="flex items-center gap-1.5 text-xs leading-tight text-muted-foreground">
+                {s.className && (
+                  <span className={`h-2.5 w-2.5 shrink-0 rounded-sm ${s.className}`} aria-hidden />
+                )}
+                {s.label}
+              </dt>
+              <dd className="mt-1 font-serif text-3xl leading-none text-foreground tabular-nums">
+                {s.n}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      {answered && total > 0 && (
+        <div className="mt-6">
+          <div
+            className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full"
+            role="img"
+            aria-label={`Open satellite data for your objectives: ${have} in your twin, ${partial} held but not in the twin, ${missing} to add, out of ${total}.`}
+          >
+            {segments
+              .filter((s) => s.n > 0)
+              .map((s) => (
+                <div
+                  key={s.key}
+                  className={`${s.className} h-full print:border print:border-black/40`}
+                  style={{ width: `${(s.n / total) * 100}%` }}
+                />
+              ))}
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">
+            {total} open satellite datasets serve your objectives, {essentialTotal} of them
+            essential.
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}

@@ -142,7 +142,12 @@ function AboutPage() {
             <Link to="/turin" className="text-primary underline underline-offset-2">
               Turin example
             </Link>
-            . Priorities and contribution classes are expert judgement, meant for screening.
+            . Priorities and contribution classes are expert judgement, meant for screening. The
+            specifications in the{" "}
+            <Link to="/catalogue" className="text-primary underline underline-offset-2">
+              satellite catalogue
+            </Link>{" "}
+            come from the USGS/JACIE Earth Observing Satellites Online Compendium.
           </p>
           <ul className="mt-4 list-none space-y-2 text-sm text-muted-foreground">
             {EVIDENCE_BASE.map((e) => (
@@ -504,6 +509,16 @@ function AboutPage() {
           </li>
           <li>
             Novaspace (2024), <em>Earth Observation Satellite Systems</em>.
+          </li>
+          <li>
+            Kropuenske, T., Clauson, J., Shaw, J., Vrabel, J., Ali, M., Ranjitkar, B., Rusten, T.,
+            & Anderson, C. (2024), <em>Earth Observing Satellites Online Compendium</em>. U.S.
+            Geological Survey digital data. https://calval.cr.usgs.gov/apps/compendium (accessed 8
+            December 2026). Source of the specifications in the{" "}
+            <Link to="/catalogue" className="text-primary underline underline-offset-2">
+              satellite catalogue
+            </Link>
+            .
           </li>
           <li>
             O&rsquo;Connor, B., Moul, K., Pollini, B., de Lamo, X., & Simonson, W. (2020),{" "}

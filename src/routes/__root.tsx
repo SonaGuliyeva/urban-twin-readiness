@@ -105,6 +105,7 @@ function SiteHeader() {
     { to: "/", label: "Overview", exact: true },
     { to: "/configure", label: "Configurator", exact: false },
     { to: "/turin", label: "Turin example", exact: false },
+    { to: "/catalogue", label: "Satellites", exact: false },
     { to: "/about", label: "About", exact: false },
   ] as const;
 
@@ -218,7 +219,7 @@ function SiteHeader() {
 function AboutThisTool() {
   const link = "text-primary underline-offset-4 hover:underline";
   return (
-    <section className="mt-24 border-t border-border/70 bg-surface">
+    <section className="mt-24 border-t border-border/70 bg-surface print:hidden">
       <div className="mx-auto max-w-6xl px-6 py-12">
         <h2 className="font-serif text-lg text-foreground">Credits</h2>
         <p className="mt-1 text-sm text-muted-foreground">
