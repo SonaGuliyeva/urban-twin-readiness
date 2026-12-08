@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { VERSIONS } from "@/data";
 import { EVIDENCE_BASE } from "@/data/dataset-links";
+import { CollapsibleSection } from "@/components/common/collapsible-section";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -16,160 +17,167 @@ export const Route = createFileRoute("/about")({
   component: AboutPage,
 });
 
+const AT_A_GLANCE: [string, string][] = [
+  [
+    "Who it is for",
+    "City administrations, public authorities and environmental agencies, planners and consultants, researchers and students. No technical background is needed.",
+  ],
+  [
+    "What it covers",
+    "Six environmental objectives: river flood risk, stormwater, drought, urban heat, water resources, and green and blue infrastructure. Seven more are planned.",
+  ],
+  [
+    "What you get",
+    "The satellite data to add first, links to where to get them, commercial options if the city has a budget, and a step-by-step path.",
+  ],
+  [
+    "What it is not",
+    "Not a technical feasibility study and not a forecast. It supports early scoping and discussion with stakeholders.",
+  ],
+  [
+    "Cost and privacy",
+    "Free, with no account. Your answers stay in your browser and in the page address; the tool does not store them.",
+  ],
+  [
+    "Status",
+    "Research prototype, version 1.0, developed in doctoral research at Politecnico di Torino.",
+  ],
+];
+
 function AboutPage() {
   return (
     <div className="mx-auto max-w-3xl px-6 py-16">
       <p className="text-xs font-semibold text-muted-foreground">About</p>
       <h1 className="mt-2 text-4xl text-foreground sm:text-5xl">What this tool does</h1>
+      <p className="mt-6 text-lg leading-relaxed text-foreground">
+        UrbanTwinReadiness tells a city which satellite data to add to its digital twin first, where
+        to get them and in what order. The current version covers floods, droughts and the urban
+        water cycle.
+      </p>
 
-      <div className="mt-8 space-y-6 text-base leading-relaxed text-foreground/85">
-        <p className="text-lg text-foreground">
-          UrbanTwinReadiness is a web-based decision-support tool for cities and the public bodies
-          that work with them. It shows what satellite data can add to a city&rsquo;s digital twin,
-          including where this potential may not yet be recognised, which data to add first, and how
-          to integrate them. The current version focuses on floods and droughts.
-        </p>
+      <dl className="mt-8 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+        {AT_A_GLANCE.map(([t, d]) => (
+          <div key={t} className="border-t-2 border-primary pt-3">
+            <dt className="font-serif text-lg text-foreground">{t}</dt>
+            <dd className="mt-1 text-sm leading-relaxed text-muted-foreground">{d}</dd>
+          </div>
+        ))}
+      </dl>
 
-        <h2 className="!mt-12 font-serif text-2xl text-foreground">How it works</h2>
-        <ol className="grid gap-4 sm:grid-cols-3">
-          {[
-            [
-              "Choose what matters",
-              "Pick the environmental objectives your city cares about, for example flood risk or drought preparedness.",
-            ],
-            [
-              "Say where your city starts",
-              "From “nothing yet” to an advanced twin, and whether the city can invest in commercial data. Optionally mark the data you already have.",
-            ],
-            [
-              "Get your profile",
-              "The satellite data to add first, with links to where to get them, commercial imagery if the city has a budget, and a step-by-step path.",
-            ],
-          ].map(([t, d], n) => (
-            <li key={t} className="rounded-lg border border-border bg-card p-5 shadow-card">
-              <p className="font-serif text-lg text-foreground">
-                {n + 1}. {t}
-              </p>
-              <p className="mt-2 text-sm text-muted-foreground">{d}</p>
-            </li>
-          ))}
-        </ol>
-
-        <h2 className="!mt-12 font-serif text-2xl text-foreground">Who it is for</h2>
-        <p>
-          Anyone who plans or studies how a city prepares for floods and droughts: city
-          administrations, public authorities and environmental agencies, urban planners and
-          consultants, researchers and students. No technical background is needed. Researchers and
-          students can also use it to see how a digital twin is built up step by step. The tool
-          supports early scoping and discussion with stakeholders. It is <em>not</em> a substitute
-          for a formal technical feasibility study.
-        </p>
-
-        <h2 className="!mt-12 font-serif text-2xl text-foreground">What it covers now</h2>
-        <p>
-          The tool has thirteen environmental objectives. They are grouped under the environmental
-          themes of the European Green Capital Award, mapped to the targets of SDG 11, and checked
-          against the climate and environmental plans of eight European cities (see References
-          below). Six of them can be selected now: flood risk, stormwater, drought, urban heat,
-          water resources, and green and blue infrastructure. Together they cover{" "}
-          <strong>floods</strong>, <strong>droughts</strong> and the urban water cycle, with urban
-          heat treated as a drought-related stress. The other seven, such as air quality, soil
-          sealing and biodiversity, are planned.
-        </p>
-        <p>
-          The tool focuses on satellite data, because its goal is to show what they can add to
-          municipal environmental management. Where a city also has local data, for example a LiDAR
-          terrain model or an airborne survey, the result is even better: keep using them together.
-        </p>
-
-        <h2 className="!mt-12 font-serif text-2xl text-foreground">
-          What satellite data can contribute
-        </h2>
-        <p>Each objective shows how far satellite data can support it:</p>
-        <ul className="list-disc space-y-2 pl-6">
-          <li>
-            <strong>Direct</strong>: satellite data observe what the objective targets, for example
-            green cover, soil sealing or ground movement.
-          </li>
-          <li>
-            <strong>Indirect</strong>: satellite data observe a related variable that serves as a
-            proxy, for example surface temperature for heat stress.
-          </li>
-          <li>
-            <strong>Partial</strong>: satellite data cover part of the objective, and other data are
-            needed for the rest, for example surface water but not groundwater.
-          </li>
-        </ul>
-        <p>
-          Direct and indirect follow the way Earth observation is classified for the SDG indicators
-          (O&rsquo;Connor et al., 2020); partial is added for objectives that satellites cover only
-          in part. Commercial imagery improves detail and revisit, but it does not change the class,
-          because the class depends on what a satellite measures.
-        </p>
-
-        <h2 className="!mt-12 font-serif text-2xl text-foreground">Commercial data</h2>
-        <p>
-          Open data from Copernicus and Landsat are always included. If the city says it can invest
-          in commercial data, the profile also lists commercial imagery for the chosen objectives,
-          with what each product improves on the open data: detail, revisit or all-weather coverage.
-          The readiness check counts open data first, so a city without a budget is not marked down.
-        </p>
-
-        <h2 className="!mt-12 font-serif text-2xl text-foreground">
-          Where the recommendations come from
-        </h2>
-        <p>
-          The lists are based on two literature reviews and on a worked example, the digital twin of
-          Turin. The priorities and the satellite contribution classes are expert judgement and are
-          meant for screening, not forecasting. You can read the{" "}
-          <Link to="/turin" className="text-primary underline underline-offset-2">
-            Turin example
-          </Link>{" "}
-          to see which data the city already had and what was added from open sources.
-        </p>
-        <ul className="list-none space-y-2 text-sm text-muted-foreground">
-          {EVIDENCE_BASE.map((e) => (
-            <li key={e.url}>
-              <a
-                href={e.url}
-                className="text-primary underline underline-offset-2"
-                target="_blank"
-                rel="noreferrer"
-              >
-                {e.short}
-              </a>
-              : {e.citation}
-            </li>
-          ))}
-        </ul>
-
-        <details className="group !mt-12 rounded-xl border border-border bg-card p-5 shadow-card">
-          <summary className="cursor-pointer font-serif text-xl text-foreground">
-            Background: digital twins, maturity levels and data types
-          </summary>
-          <div className="mt-6 space-y-6">
-            <h2 className="font-serif text-xl text-foreground">What is a Digital Twin?</h2>
-            <p>
-              Across the literature, the most widely accepted understanding of a digital twin is a
-              dynamic digital representation of a physical asset, system, or city that integrates
-              data, supports monitoring and simulation, and, in more advanced cases, enables
-              feedback from the digital back to the physical system (Abdelrahman et al., 2025; Jones
-              et al., 2020). An Urban Digital Twin applies this concept at city scale: it combines
-              spatial representations with data from multiple sources, maintains a dynamic
-              connection with real-world conditions through regular or real-time updates, and
-              supports analytical functions such as simulation, forecasting, and scenario testing.
+      <h2 className="mt-14 font-serif text-2xl text-foreground">How it works</h2>
+      <ol className="mt-4 grid gap-4 sm:grid-cols-3">
+        {[
+          ["Choose what matters", "Pick the objectives your city cares about, for example flood risk or drought."],
+          [
+            "Say where your city starts",
+            "From “nothing yet” to an advanced twin, whether there is a budget for commercial data, and, if you like, which data you already have.",
+          ],
+          ["Get your profile", "The data to add first, where to get them, and a step-by-step path."],
+        ].map(([t, d], n) => (
+          <li key={t} className="rounded-lg border border-border bg-card p-5 shadow-card">
+            <p className="font-serif text-lg text-foreground">
+              {n + 1}. {t}
             </p>
-            <p>
-              It is useful to distinguish a digital twin from the predecessor technologies it builds
-              on. 3D city models provide geometry and visualisation only; Building Information
-              Modelling (BIM) adds detailed asset-level information; digital shadows introduce
-              automated, one-directional data flows from the physical world to the digital
-              representation. A digital twin is distinguished by a two-way connection — in its most
-              advanced form, it can send information back to influence the physical city itself
-              (adapted from Peldon et al., 2024).
-            </p>
+            <p className="mt-2 text-sm text-muted-foreground">{d}</p>
+          </li>
+        ))}
+      </ol>
 
-            <div className="!mt-8 overflow-hidden rounded-xl border border-border shadow-card">
+      <div className="mt-14 space-y-4 text-base leading-relaxed text-foreground/85">
+        <CollapsibleSection
+          id="satellite-contribution"
+          eyebrow="Method"
+          title="How far satellite data can support each objective"
+          hint="Direct, indirect or partial"
+          className="mt-0"
+        >
+          <ul className="list-disc space-y-2 pl-6">
+            <li>
+              <strong>Direct</strong>: satellites observe what the objective targets, for example
+              green cover or ground movement.
+            </li>
+            <li>
+              <strong>Indirect</strong>: satellites observe a related variable, for example surface
+              temperature for heat stress.
+            </li>
+            <li>
+              <strong>Partial</strong>: satellites cover part of the objective, for example surface
+              water but not groundwater.
+            </li>
+          </ul>
+          <p className="mt-4 text-sm text-muted-foreground">
+            Direct and indirect follow the classification of Earth observation for the SDG
+            indicators (O&rsquo;Connor et al., 2020). The class depends on what a satellite
+            measures, so commercial imagery improves detail but does not change it.
+          </p>
+        </CollapsibleSection>
+
+        <CollapsibleSection
+          id="open-commercial"
+          eyebrow="Method"
+          title="Open and commercial data"
+          hint="Open data always included; commercial imagery if there is a budget"
+          className="mt-0"
+        >
+          <p>
+            Free, open satellite data are always included. If the city can invest, the profile also
+            lists commercial imagery and what each product adds: finer detail, more frequent images
+            or all-weather coverage. A city without a budget is not marked down. Where a city already
+            has detailed local data, such as a LiDAR terrain model or an airborne survey, the tool
+            advises keeping it and using it together with satellite data.
+          </p>
+        </CollapsibleSection>
+
+        <CollapsibleSection
+          id="sources"
+          eyebrow="Method"
+          title="Where the recommendations come from"
+          hint="City plans, two literature reviews and the Turin example"
+          className="mt-0"
+        >
+          <p>
+            The objectives follow the themes of the European Green Capital Award, are mapped to the
+            targets of SDG 11 and were checked against the climate plans of eight European cities.
+            The data for each objective come from two literature reviews and from the{" "}
+            <Link to="/turin" className="text-primary underline underline-offset-2">
+              Turin example
+            </Link>
+            . Priorities and contribution classes are expert judgement, meant for screening.
+          </p>
+          <ul className="mt-4 list-none space-y-2 text-sm text-muted-foreground">
+            {EVIDENCE_BASE.map((e) => (
+              <li key={e.url}>
+                <a
+                  href={e.url}
+                  className="text-primary underline underline-offset-2"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {e.short}
+                </a>
+                : {e.citation}
+              </li>
+            ))}
+          </ul>
+        </CollapsibleSection>
+
+        <CollapsibleSection
+          id="background"
+          eyebrow="Background"
+          title="Digital twins, maturity levels and data types"
+          hint="What a digital twin is, the five maturity levels, ten data types"
+          className="mt-0"
+        >
+          <div className="space-y-6">
+            <h3 className="font-serif text-xl text-foreground">What is a digital twin?</h3>
+            <p>
+              An Urban Digital Twin is a digital representation of a city that combines data from
+              many sources, is kept up to date, and supports monitoring, simulation and forecasting
+              (Abdelrahman et al., 2025; Jones et al., 2020). Unlike a 3D city model, BIM or a
+              digital shadow, a full digital twin has a two-way connection: it can send information
+              back to the physical city (adapted from Peldon et al., 2024).
+            </p>
+            <div className="mt-2 overflow-hidden rounded-xl border border-border shadow-card">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[560px] border-collapse text-left text-sm">
                   <thead>
@@ -227,41 +235,29 @@ function AboutPage() {
                       <td className="px-4 py-3">No</td>
                       <td className="px-4 py-3">No</td>
                       <td className="px-4 py-3">No</td>
-                      <td className="px-4 py-3">Yes — sends signals back to the real world</td>
+                      <td className="px-4 py-3">Yes, it sends signals back to the real world</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
             </div>
 
-            <h2 className="!mt-8 font-serif text-xl text-foreground">Technical maturity levels</h2>
+            <h3 className="!mt-8 font-serif text-xl text-foreground">Five maturity levels</h3>
             <p>
-              Existing maturity frameworks commonly distinguish between systems that primarily
-              support visualisation and those capable of real-time monitoring, predictive analytics,
-              scenario simulation, and, in some cases, automated decision support (Masoumi et al.,
-              2023; Hartmann and Wimmer, 2025). This tool structures its technical maturity levels
-              around the five-stage classification used in the author&rsquo;s related survey of
-              Urban Digital Twin adoption across national and subnational governments —{" "}
-              <strong>Static Digital Model</strong>, <strong>Analytical Digital Twin</strong>,{" "}
-              <strong>Predictive Digital Twin</strong>, <strong>Prescriptive Digital Twin</strong>,
-              and <strong>Autonomous Digital Twin</strong> — which is broadly consistent with the
-              static → real-time-enriched → two-way interactive → autonomous spectrum described in
-              the wider literature (e.g. Liu et al., 2024; The Institution of Engineering and
-              Technology, 2025). Each level in the configurator reflects not only how much data a
-              twin holds, but what it is capable of doing with it.
+              The tool uses five levels: <strong>static digital model</strong>,{" "}
+              <strong>analytical</strong>, <strong>predictive</strong>,{" "}
+              <strong>prescriptive</strong> and <strong>autonomous digital twin</strong>. They
+              follow the classification the author prepared for a survey of Urban Digital Twin
+              adoption by national and subnational governments, and are consistent with the
+              literature (Masoumi et al., 2023; Liu et al., 2024; Hartmann and Wimmer, 2025). Each
+              level describes what a twin can do with its data, not only how much data it holds.
             </p>
 
-            <h2 className="!mt-8 font-serif text-xl text-foreground">
-              The data foundations of a UDT
-            </h2>
+            <h3 className="!mt-8 font-serif text-xl text-foreground">Ten types of data</h3>
             <p>
-              A UDT mirrors the physical city through heterogeneous data feeds that vary
-              significantly in their update frequency, spatial resolution, and analytical purpose.
-              Rather than a single source, it is the layered integration of ten distinct data
-              categories that together constitute a twin&rsquo;s representation of the city — from
-              the static geospatial backbone to dynamic, real-time and participatory feeds.
+              A digital twin is built from layers of data that differ in how often they change and
+              what they are for, from the geospatial backbone to real-time and citizen data.
             </p>
-
             <div className="!mt-8 overflow-hidden rounded-xl border border-border shadow-card">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[560px] border-collapse text-left text-sm">
@@ -300,10 +296,8 @@ function AboutPage() {
                         (MMS)
                       </td>
                       <td className="border-b border-border px-4 py-3">
-                        Enables high-fidelity reality capture and environmental monitoring at scale
-                        — particularly valuable for constructing and periodically updating 3D city
-                        models, monitoring land cover change, detecting urban heat islands, and
-                        assessing vegetation coverage.
+                        Builds and updates 3D city models and monitors land cover, heat and vegetation
+                        over time.
                       </td>
                     </tr>
                     <tr>
@@ -407,16 +401,16 @@ function AboutPage() {
               </div>
             </div>
           </div>
-        </details>
+        </CollapsibleSection>
 
-        <h2 className="!mt-12 font-serif text-2xl text-foreground">Versions</h2>
-        <p>
-          UrbanTwinReadiness is developed as a doctoral research prototype. Version 1.0 is the first
-          release; the versions before it were development stages. The full list of changes is in
-          the CHANGELOG of the source code.
-        </p>
-
-        <ol className="!mt-6 space-y-4">
+        <CollapsibleSection
+          id="versions"
+          eyebrow="Versions"
+          title="Version 1.0"
+          hint="First release, December 2026"
+          className="mt-0"
+        >
+        <ol className="space-y-4">
           {VERSIONS.map((step) => (
             <li
               key={step.version}
@@ -449,18 +443,16 @@ function AboutPage() {
           ))}
         </ol>
 
-        <h2 className="!mt-12 font-serif text-2xl text-foreground">Status</h2>
-        <p>
-          This application is a research prototype developed in the context of doctoral research at
-          Politecnico di Torino on Urban Digital Twins for environmental management.
-        </p>
+        </CollapsibleSection>
 
-        <h2 className="!mt-12 font-serif text-2xl text-foreground">References</h2>
-        <p className="text-sm text-muted-foreground">
-          The sources the tool&rsquo;s objectives, data and method draw on.
-        </p>
-
-        <h3 className="!mt-8 font-serif text-lg text-foreground">Objective framework and policy</h3>
+        <CollapsibleSection
+          id="references"
+          eyebrow="References"
+          title="Sources"
+          hint="Policy frameworks, city strategies, Earth observation, digital twins"
+          className="mt-0"
+        >
+        <h3 className="mt-6 font-serif text-lg first:mt-0 text-foreground">Objective framework and policy</h3>
         <ul className="list-none space-y-2 text-sm text-muted-foreground">
           <li>
             European Commission, <em>European Green Capital Award: Applying for the awards</em>.
@@ -575,6 +567,7 @@ function AboutPage() {
             Vol. 111, p. 105583.
           </li>
         </ul>
+        </CollapsibleSection>
       </div>
 
       <div className="mt-12 rounded-xl border border-border bg-card p-6 shadow-card">

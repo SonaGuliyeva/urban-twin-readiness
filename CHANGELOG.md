@@ -8,6 +8,6 @@
 - Turin worked example updated, including the link to Turin's own data profile.
 - Updated home page, About page and two-page brief.
 
-## Development versions (April to December 2026)
+## Development versions (March to December 2026)
 
 Prototype and development versions before the first release. They were not published as releases.

@@ -272,9 +272,9 @@ function ConfigurePage() {
           Can the city invest in commercial data?
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Open satellite data, such as Copernicus and Landsat, is always included. If the city has a
-          budget, the profile also suggests commercial imagery, very-high-resolution, tasked or
-          all-weather, where it improves on the open data.
+          Free, open satellite data are always included. If the city has a budget, the profile also
+          suggests commercial imagery where it improves on the open data: finer detail, images on
+          request or all-weather radar.
         </p>
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           {[

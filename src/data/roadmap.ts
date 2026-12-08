@@ -10,7 +10,7 @@ export const VERSIONS: {
 }[] = [
   {
     version: "v0.1–v0.4",
-    date: "April–December 2026",
+    date: "March–December 2026",
     title: "Development versions",
     description: "Prototype and development versions before the first release.",
     status: "development",
