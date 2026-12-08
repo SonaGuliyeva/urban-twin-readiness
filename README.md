@@ -10,18 +10,40 @@ A decision-support tool that shows a municipality what satellite data can add to
 
 ## What it does
 
-A city chooses its environmental objectives, says what kind of digital twin it has today and whether it can invest in commercial data. The tool returns a profile with the satellite data to add first, where to get them, and a step-by-step path to integrate them. No account is needed and no data are stored.
+A city chooses its environmental objectives, says what kind of digital twin it has today and whether it can invest in commercial data. The tool returns a profile with the satellite data to add first, the satellites that provide them, where to download them, and a step-by-step path to integrate them. No account is needed and no data are stored.
 
 1. **Choose what matters.** Each objective shows how far satellite data can support it: _Direct_, _Indirect_ or _Partial_.
 2. **Say where your city starts.** From no digital twin at all to a real-time twin, with an optional checklist of the data the city already has.
-3. **Get your profile.** The satellite data to add, commercial imagery if the city has a budget, and where to start.
+3. **Get your profile.**
+   - _Readiness at a glance_: how many of the satellite datasets for the chosen objectives are already in the twin, held but not yet linked, or still to add.
+   - _Satellite data to add_, in three groups: start with (essential), next (recommended) and later (optional). Each dataset shows the objectives it serves and the satellites that provide it; selecting a satellite shows its detail, strip width and revisit, with a link to download the data and to create the free account the portal requires.
+   - _Commercial imagery_ that improves on the open data, if the city has a budget.
+   - _Where to start_: five steps, from one objective to a city-wide twin.
+
+## Pages
+
+| Page | What it shows |
+| --- | --- |
+| [Overview](https://urban-twin-readiness.sona-guliyeva.workers.dev/) | What the tool does and for whom |
+| [Configurator](https://urban-twin-readiness.sona-guliyeva.workers.dev/configure) | Objectives, starting point, budget and the data the city already has |
+| [Turin example](https://urban-twin-readiness.sona-guliyeva.workers.dev/turin) | How satellite data were added to the digital twin of Turin, and what they showed |
+| [Satellites](https://urban-twin-readiness.sona-guliyeva.workers.dev/catalogue) | The satellites behind the recommended data: detail, strip width, revisit, access and use |
+| [About](https://urban-twin-readiness.sona-guliyeva.workers.dev/about) | Method, sources, background and references |
 
 ## Version 1.0
 
 - Thirteen environmental objectives, grouped under the themes of the European Green Capital Award, mapped to SDG 11 and checked against the climate plans of eight European cities. Six are active and cover floods, droughts and the urban water cycle.
 - Five technical maturity levels, from a static digital model to an autonomous twin.
-- Open data from Copernicus and Landsat are always included; commercial imagery is added when the city has a budget.
+- Free, open satellite data are always included; commercial imagery is added when the city has a budget.
+- A satellite catalogue of 23 operating missions (14 free and open, 9 commercial or with access set by the operator) and 5 in development, with specifications from the USGS/JACIE Earth Observing Satellites Online Compendium.
+- Download links for the open data, with the free account each portal requires.
 - A worked example: the digital twin of Turin, with satellite-derived indicators on 6,000 city objects.
+
+## Data sources
+
+- Objectives: European Green Capital Award themes, SDG 11 targets and the climate plans of eight European cities.
+- Data recommendations: two literature reviews by the author (Destefanis et al., 2025, _Remote Sensing_ 17(17), 2943; Guliyeva & Boccardo, 2026, _Aerotecnica Missili & Spazio_ 105(5), 707–728) and the Turin application.
+- Satellite specifications (launch, detail, strip width, revisit, data cost): Kropuenske, T., Clauson, J., Shaw, J., Vrabel, J., Ali, M., Ranjitkar, B., Rusten, T., & Anderson, C. (2024). _Earth Observing Satellites Online Compendium_. U.S. Geological Survey digital data. https://calval.cr.usgs.gov/apps/compendium (accessed 8 December 2026).
 
 ## Running locally
 
