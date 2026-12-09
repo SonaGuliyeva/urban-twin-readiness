@@ -29,6 +29,8 @@ import { ReadinessSummary } from "@/components/results/readiness-summary";
 import { Tier } from "@/components/results/tier";
 import { START_OPTIONS } from "@/components/results/readiness";
 import { missionsFor } from "@/data/eo-catalogue";
+import { AIRBORNE, SPEND_LEVELS, type SpendId } from "@/data/commercial-prices";
+import { PriceBlock } from "@/components/results/price-block";
 import { DataRow, MissionList } from "@/components/results/data-row";
 
 type Search = {
@@ -38,6 +40,8 @@ type Search = {
   have?: string;
   city?: string;
   budget?: boolean;
+  spend?: SpendId;
+  area?: number;
 };
 
 export const Route = createFileRoute("/results")({
@@ -58,6 +62,8 @@ export const Route = createFileRoute("/results")({
       have: typeof search.have === "string" ? search.have : undefined,
       city: typeof search.city === "string" ? search.city : undefined,
       budget: search.budget === true || search.budget === "true" || undefined,
+      spend: SPEND_LEVELS.some((l) => l.id === search.spend) ? (search.spend as SpendId) : undefined,
+      area: Number(search.area) > 0 ? Number(search.area) : undefined,
     };
   },
   head: () => ({
@@ -74,7 +80,8 @@ export const Route = createFileRoute("/results")({
 });
 
 function ResultsPage() {
-  const { objectives, level, city, start, have, budget: budgetParam } = Route.useSearch();
+  const { objectives, level, city, start, have, budget: budgetParam, spend, area } = Route.useSearch();
+  const spendLabel = SPEND_LEVELS.find((l) => l.id === spend && l.id !== "unsure")?.label;
   const budget = budgetParam === true;
   const ids = objectives ? objectives.split(",").filter(Boolean) : [];
 
@@ -266,7 +273,7 @@ function ResultsPage() {
               ? startInfo.title.charAt(0).toLowerCase() + startInfo.title.slice(1)
               : levelInfo.title.split(" — ")[1]}
           </span>{" "}
-          · {budget ? "open and commercial data" : "open data only"}
+          · {budget ? (spendLabel ? `budget ${spendLabel.toLowerCase()}` : "open and commercial data") : "open data only"}
         </p>
         <div className="mt-6 flex flex-wrap gap-2">
           {selected.map((o) => (
@@ -388,7 +395,7 @@ function ResultsPage() {
           id="commercial"
           eyebrow="If you have a budget"
           title="Commercial imagery that improves on the open data"
-          hint={`${commercialDatasets.length} paid products: finer detail, daily images, radar or thermal on request`}
+          hint={`${commercialDatasets.length} paid satellite products, and airborne surveys as an alternative`}
         >
           <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
             You indicated the city can invest in data. These paid products add detail, revisit or
@@ -397,6 +404,15 @@ function ResultsPage() {
             {commercialHeld > 0
               ? ` Your city already holds ${commercialHeld} of the ${commercialDatasets.length}.`
               : ""}
+          </p>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+            {spendLabel ? `Budget: ${spendLabel.toLowerCase()}. ` : ""}
+            {area
+              ? `Area to cover: ${area.toLocaleString("en-GB")} km². `
+              : "Add the area to cover in the configurator to see what one image of it would cost. "}
+            Prices are indicative list prices per km²; resellers, discounts and public-sector
+            programmes can lower them, and some of these data are available for research projects
+            through the European Space Agency on project proposal.
           </p>
           <ul className="mt-5 grid gap-3 md:grid-cols-2 print:mt-3 print:grid-cols-2 print:gap-2">
             {commercialDatasets.map((d) => {
@@ -419,6 +435,7 @@ function ResultsPage() {
                       {d.improves}
                     </p>
                   )}
+                  <PriceBlock name={d.name} area={area} spend={spend} />
                   <div className="mt-auto pt-4">
                     {missionsFor(d.examples).length > 0 && (
                       <div className="border-t border-border pt-3">
@@ -440,6 +457,18 @@ function ResultsPage() {
                 </li>
               );
             })}
+            <li className="flex flex-col rounded-lg border border-dashed border-border bg-card p-5 break-inside-avoid print:p-2 print:text-xs">
+              <div className="flex items-start justify-between gap-3">
+                <h3 className="font-semibold text-foreground">{AIRBORNE.title}</h3>
+                <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-foreground/80">
+                  Alternative
+                </span>
+              </div>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                {AIRBORNE.improves}
+              </p>
+              <PriceBlock price={AIRBORNE.price} area={area} spend={spend} />
+            </li>
           </ul>
         </CollapsibleSection>
       )}

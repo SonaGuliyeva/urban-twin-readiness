@@ -1,3 +1,4 @@
+import { SPEND_LEVELS, type SpendId } from "@/data/commercial-prices";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
@@ -43,6 +44,8 @@ function ConfigurePage() {
   const [status, setStatus] = useState<StatusMap>({});
   const [city, setCity] = useState("");
   const [budget, setBudget] = useState(false);
+  const [spend, setSpend] = useState<SpendId | undefined>(undefined);
+  const [area, setArea] = useState("");
 
   const toggle = (id: string) =>
     setSelected((prev) => {
@@ -119,6 +122,8 @@ function ConfigurePage() {
         have: encodeStatus(poolNames, status),
         city: city.trim() || undefined,
         budget: budget || undefined,
+        spend: budget ? spend : undefined,
+        area: budget && Number(area) > 0 ? Number(area) : undefined,
       },
     });
   };
@@ -268,9 +273,7 @@ function ConfigurePage() {
 
       {/* Budget */}
       <section className="mt-8 rounded-xl border border-border bg-card p-6 shadow-card sm:p-8">
-        <h2 className="font-serif text-2xl text-foreground">
-          Can the city invest in commercial data?
-        </h2>
+        <h2 className="font-serif text-2xl text-foreground">Can the city invest in data?</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           Free, open satellite data are always included. If the city has a budget, the profile also
           suggests commercial imagery where it improves on the open data: finer detail, images on
@@ -309,6 +312,52 @@ function ConfigurePage() {
             );
           })}
         </div>
+
+        {budget && (
+          <div className="mt-6 border-t border-border pt-6">
+            <h3 className="font-serif text-lg text-foreground">
+              Roughly how much could the city spend on data each year?
+            </h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Used only to compare with indicative prices of commercial imagery. Prices are given
+              per km², so the area to cover matters as much as the budget.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Yearly budget">
+              {SPEND_LEVELS.map((l) => {
+                const active = spend === l.id;
+                return (
+                  <button
+                    key={l.id}
+                    type="button"
+                    onClick={() => setSpend(active ? undefined : l.id)}
+                    aria-pressed={active}
+                    className={`rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
+                      active
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-surface-elevated text-foreground hover:bg-muted"
+                    }`}
+                  >
+                    {l.label}
+                  </button>
+                );
+              })}
+            </div>
+            <label className="mt-5 block max-w-sm">
+              <span className="text-sm font-medium text-foreground">
+                Area to cover, in km² <span className="font-normal text-muted-foreground">(optional)</span>
+              </span>
+              <input
+                type="number"
+                min={1}
+                inputMode="decimal"
+                value={area}
+                onChange={(e) => setArea(e.target.value)}
+                placeholder="for example the whole city or a pilot district"
+                className="mt-1.5 w-full rounded-md border border-border bg-surface-elevated px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+              />
+            </label>
+          </div>
+        )}
       </section>
 
       {/* Data checklist */}
