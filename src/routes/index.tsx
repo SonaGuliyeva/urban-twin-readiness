@@ -51,7 +51,7 @@ function HomePage() {
                 download
                 className="font-medium text-primary underline-offset-4 hover:underline"
               >
-                Download the brief for municipalities (PDF, 4 pages)
+                Download the brief (PDF)
               </a>
             </p>
           </div>
