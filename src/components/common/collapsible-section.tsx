@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 /**
  * A results-page section that is collapsed by default.
  * - Opens automatically when the URL hash points at it (e.g. via the jump-to nav).
+ * - Opens when `forceOpen` becomes true (e.g. a link to a row inside the section).
  * - Always expanded when printing / exporting.
  */
 export function CollapsibleSection({
@@ -11,6 +12,7 @@ export function CollapsibleSection({
   title,
   hint,
   defaultOpen = false,
+  forceOpen = false,
   className = "mt-10",
   children,
 }: {
@@ -19,10 +21,15 @@ export function CollapsibleSection({
   title: string;
   hint?: string;
   defaultOpen?: boolean;
+  forceOpen?: boolean;
   className?: string;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [open, setOpen] = useState(defaultOpen || forceOpen);
+
+  useEffect(() => {
+    if (forceOpen) setOpen(true);
+  }, [forceOpen]);
 
   useEffect(() => {
     const openIfTargeted = () => {
@@ -51,9 +58,7 @@ export function CollapsibleSection({
         className="flex w-full items-center justify-between gap-4 p-5 text-left sm:p-6 print:cursor-default"
       >
         <span>
-          <span className="block text-xs font-semibold text-accent">
-            {eyebrow}
-          </span>
+          <span className="block text-xs font-semibold text-accent">{eyebrow}</span>
           <span className="mt-1 block font-serif text-xl text-foreground sm:text-2xl">{title}</span>
           {hint && !open && (
             <span className="mt-1 block text-sm text-muted-foreground">{hint}</span>

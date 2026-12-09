@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
+import { CollapsibleSection } from "@/components/common/collapsible-section";
 import { COMPENDIUM, EO_MISSIONS, type EOMission, type Topic } from "@/data/eo-catalogue";
 
 export const Route = createFileRoute("/catalogue")({
@@ -17,34 +18,80 @@ export const Route = createFileRoute("/catalogue")({
 });
 
 const TOPICS: Topic[] = ["Floods", "Heat", "Drought", "Green spaces", "Water", "Air"];
-const ACCESS = ["All", "Free", "Commercial"] as const;
+
+/** Groups of the catalogue, each shown as a section that is collapsed by default. */
+const GROUPS: {
+  id: string;
+  eyebrow: string;
+  title: string;
+  intro: string;
+  pick: (m: EOMission) => boolean;
+}[] = [
+  {
+    id: "free",
+    eyebrow: "Open data",
+    title: "Free satellite data",
+    intro:
+      "Free and open data from the European Copernicus programme, NASA and USGS. The tool always includes these.",
+    pick: (m) => m.status === "Operational" && m.access === "Free",
+  },
+  {
+    id: "commercial",
+    eyebrow: "With a budget",
+    title: "Commercial satellites",
+    intro:
+      "Paid images with finer detail, more frequent revisit or images taken on request. They add to the free data; they do not replace them.",
+    pick: (m) => m.status === "Operational" && m.access === "Commercial",
+  },
+  {
+    id: "agreement",
+    eyebrow: "Access by agreement",
+    title: "National missions",
+    intro:
+      "Missions of national space agencies. Whether the data are free or paid depends on the user and the agreement with the operator.",
+    pick: (m) => m.status === "Operational" && m.access === "Varies",
+  },
+  {
+    id: "coming",
+    eyebrow: "In development",
+    title: "Coming in the next years",
+    intro:
+      "Missions in development that will improve the open data, above all for surface heat. Planned launch dates can change.",
+    pick: (m) => m.status === "In development",
+  },
+];
+
+function groupHint(missions: EOMission[]) {
+  const names = missions.slice(0, 3).map((m) => m.name);
+  const more = missions.length > 3 ? " and others" : "";
+  return `${missions.length} ${missions.length === 1 ? "satellite" : "satellites"}: ${names.join(", ")}${more}`;
+}
 
 function CataloguePage() {
   const { hash } = useLocation();
   const [topic, setTopic] = useState<Topic | "All">("All");
-  const [access, setAccess] = useState<(typeof ACCESS)[number]>("All");
 
-  // Arriving from a results page with #mission-id: clear filters, bring the row into view
+  // Arriving from a results page with #mission-id: clear the filter, open its section and
+  // bring the row into view
   useEffect(() => {
     if (!hash) return;
     setTopic("All");
-    setAccess("All");
-    requestAnimationFrame(() =>
-      document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "center" }),
+    const t = window.setTimeout(
+      () => document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "center" }),
+      80,
     );
+    return () => window.clearTimeout(t);
   }, [hash]);
 
-  const keep = (m: EOMission) =>
-    (topic === "All" || m.uses.includes(topic)) &&
-    (access === "All" ||
-      (access === "Free" ? m.access !== "Commercial" : m.access === "Commercial"));
-  const operating = useMemo(
-    () => EO_MISSIONS.filter((m) => m.status === "Operational" && keep(m)),
-    [topic, access],
-  );
-  const coming = useMemo(
-    () => EO_MISSIONS.filter((m) => m.status === "In development" && keep(m)),
-    [topic, access],
+  const groups = useMemo(
+    () =>
+      GROUPS.map((g) => ({
+        ...g,
+        missions: EO_MISSIONS.filter(
+          (m) => g.pick(m) && (topic === "All" || m.uses.includes(topic)),
+        ),
+      })).filter((g) => g.missions.length > 0),
+    [topic],
   );
 
   return (
@@ -90,28 +137,24 @@ function CataloguePage() {
           value={topic}
           onChange={(v) => setTopic(v as Topic | "All")}
         />
-        <FilterRow
-          label="Access"
-          options={[...ACCESS]}
-          value={access}
-          onChange={(v) => setAccess(v as (typeof ACCESS)[number])}
-        />
       </div>
 
-      <MissionTable missions={operating} highlight={hash} />
-      {operating.length === 0 && (
-        <p className="mt-4 text-sm text-muted-foreground">No satellites match these filters.</p>
-      )}
-
-      {coming.length > 0 && (
-        <>
-          <h2 className="mt-12 font-serif text-2xl text-foreground">Coming in the next years</h2>
-          <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
-            Missions in development that will improve the open data, above all for surface heat.
-            Planned launch dates can change.
-          </p>
-          <MissionTable missions={coming} highlight={hash} />
-        </>
+      {groups.map((g, i) => (
+        <CollapsibleSection
+          key={g.id}
+          id={g.id}
+          eyebrow={g.eyebrow}
+          title={g.title}
+          hint={groupHint(g.missions)}
+          forceOpen={!!hash && g.missions.some((m) => m.id === hash)}
+          className={i === 0 ? "mt-6" : "mt-4"}
+        >
+          <p className="max-w-3xl text-sm text-muted-foreground">{g.intro}</p>
+          <MissionTable missions={g.missions} highlight={hash} />
+        </CollapsibleSection>
+      ))}
+      {groups.length === 0 && (
+        <p className="mt-4 text-sm text-muted-foreground">No satellites match this filter.</p>
       )}
 
       <section className="mt-12 rounded-xl border border-border bg-card p-6 text-sm leading-relaxed text-muted-foreground">
