@@ -51,7 +51,7 @@ function HomePage() {
                 download
                 className="font-medium text-primary underline-offset-4 hover:underline"
               >
-                Download the two-page brief (PDF)
+                Download the brief for municipalities (PDF, 4 pages)
               </a>
             </p>
           </div>
@@ -71,7 +71,7 @@ function HomePage() {
             {
               n: "2",
               t: "Say where your city starts",
-              d: "From nothing at all to a real-time twin, and whether the city can invest in commercial data. You can also mark the data you already have.",
+              d: "From nothing at all to a real-time twin, and whether the city can invest in data. You can also mark the data you already have.",
             },
             {
               n: "3",
