@@ -99,8 +99,8 @@ export const COMMERCIAL_PRICES: Record<string, CommercialPrice> = {
  * often the alternative. Per km² they usually cost more than very-high-resolution satellite
  * images, but they are several times more detailed and can add LiDAR and thermal data in the
  * same flight. Sources: SkyWatch data catalogue (aerial archive, crewed aircraft, 2026); for new
- * campaigns, the cost table of Hydrology and Earth System Sciences 22, 4165 (2018), Table 4, and
- * ISPRS Archives XXXVII (2008), "Economic considerations for photogrammetric mapping".
+ * campaigns, Bandini et al. (2018), Hydrology and Earth System Sciences 22, 4165, Table 4, and
+ * Konecny (2008), "Economic considerations for photogrammetric mapping", ISPRS Archives XXXVII.
  */
 export const AIRBORNE = {
   title: "Airborne survey: orthophoto, LiDAR or thermal",
@@ -125,7 +125,7 @@ export const AIRBORNE = {
     ],
     note: "A new crewed survey has a fixed minimum cost, typically around US$15,000 to 20,000, so its price per km² falls as the area grows; for 250 km², orthophotos were estimated at about €23 per km² at small photo scale and €180 per km² at large scale. Many regions also publish their own orthophotos and LiDAR free of charge.",
     source:
-      "SkyWatch catalogue, 2026 (archive); HESS 22, 4165 (2018) and ISPRS Archives XXXVII (2008) (new surveys)",
+      "SkyWatch catalogue, 2026 (archive); Bandini et al. 2018 and Konecny 2008 (new surveys)",
   } as CommercialPrice,
 };
 
