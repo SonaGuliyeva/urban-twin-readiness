@@ -8,6 +8,8 @@ import { PORTALS, type DataLink } from "@/data/dataset-links";
  * Observing Satellites Online Compendium (accessed 8 December 2026), as listed there for the
  * sensor named; launch is the year of the earliest satellite still operating. "Not listed" means
  * the Compendium gives no value. Operator, topics and the short wording are the tool's own.
+ * IRIDE is not in the Compendium; its values are from ESA (IRIDE pages, 2025–2026), the Italian
+ * Space Agency and WMO OSCAR/Space (Eaglet-II imager), accessed 9 December 2026.
  */
 
 export type MissionType = "Optical" | "Thermal" | "Radar" | "Microwave" | "Other";
@@ -381,6 +383,24 @@ export const EO_MISSIONS: EOMission[] = [
       "Listed as free in the Compendium; access depends on the user and is granted by the operator.",
     uses: ["Floods"],
     match: ["COSMO-SkyMed"],
+  },
+  {
+    id: "iride",
+    name: "IRIDE (Italy)",
+    satellites: "HEO and Eaglet II in orbit; Nimbus SAR, NOX SAR, Nimbus VHR and PLATiNO to follow",
+    sensors: "Multispectral imagers; radar and hyperspectral instruments to follow",
+    types: ["Optical"],
+    operator: "Italian Government, ESA and Italian Space Agency",
+    status: "Operational",
+    launch: "2025",
+    resolution: "2 m (Eaglet II)",
+    swath: "18 km (Eaglet II)",
+    revisit: "Not listed",
+    access: "Varies",
+    accessNote:
+      "For Italian public authorities, including regions and municipalities. Four more constellations by 2027.",
+    uses: ["Floods", "Green spaces", "Water"],
+    match: ["IRIDE"],
   },
   {
     id: "terrasar-x",

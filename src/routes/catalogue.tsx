@@ -131,6 +131,36 @@ function CataloguePage() {
           listed&rdquo; means the Compendium gives no value. The operators, topics and wording are
           this tool&rsquo;s own. Check the operator&rsquo;s terms before ordering data.
         </p>
+        <p className="mt-2">
+          IRIDE, the Italian programme, is not yet in the Compendium; its values are taken from{" "}
+          <a
+            href="https://www.esa.int/Applications/Observing_the_Earth/IRIDE/Introducing_IRIDE"
+            target="_blank"
+            rel="noreferrer"
+            className="text-primary underline underline-offset-2"
+          >
+            ESA
+          </a>
+          , the{" "}
+          <a
+            href="https://www.asi.it/en/earth-science/iride/"
+            target="_blank"
+            rel="noreferrer"
+            className="text-primary underline underline-offset-2"
+          >
+            Italian Space Agency
+          </a>{" "}
+          and{" "}
+          <a
+            href="https://space.oscar.wmo.int/instruments/view/eaglet_ii_imager"
+            target="_blank"
+            rel="noreferrer"
+            className="text-primary underline underline-offset-2"
+          >
+            WMO OSCAR
+          </a>{" "}
+          (accessed 9 December 2026).
+        </p>
         <p className="mt-2 text-xs">{COMPENDIUM.citation}</p>
         <p className="mt-4">
           <Link
