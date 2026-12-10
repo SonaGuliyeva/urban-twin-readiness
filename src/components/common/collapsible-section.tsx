@@ -61,7 +61,7 @@ export function CollapsibleSection({
           <span className="block text-xs font-semibold text-accent">{eyebrow}</span>
           <span className="mt-1 block font-serif text-xl text-foreground sm:text-2xl">{title}</span>
           {hint && !open && (
-            <span className="mt-1 block text-sm text-muted-foreground">{hint}</span>
+            <span className="mt-1 block text-sm text-muted-foreground print:hidden">{hint}</span>
           )}
         </span>
         <svg

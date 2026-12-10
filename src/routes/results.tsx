@@ -475,16 +475,6 @@ function ResultsPage() {
         </div>
       </header>
 
-      <DecisionSummary
-        city={city}
-        findings={findings}
-        steps={steps}
-        commercialEur={commercialEur}
-        area={area}
-        hasBudget={budget}
-        profileUrl={profileUrl}
-      />
-
       <div className="print-rest">
         {/* Readiness at a glance */}
         <ReadinessSummary
@@ -830,18 +820,28 @@ function ResultsPage() {
             ))}
           </ul>
         </CollapsibleSection>
-
-        <p className="mt-10 text-sm text-muted-foreground print:hidden">
-          {t("Want to see how a real city did it?", "Volete vedere come ha fatto una città vera?")}{" "}
-          <Link to="/turin" className="font-medium text-primary underline-offset-4 hover:underline">
-            {t(
-              "See how Turin added satellite data to its digital twin",
-              "Guarda come Torino ha aggiunto i dati satellitari al suo gemello digitale",
-            )}
-          </Link>
-          .
-        </p>
       </div>
+
+      <DecisionSummary
+        city={city}
+        findings={findings}
+        steps={steps}
+        commercialEur={commercialEur}
+        area={area}
+        hasBudget={budget}
+        profileUrl={profileUrl}
+      />
+
+      <p className="mt-10 text-sm text-muted-foreground print:hidden">
+        {t("Want to see how a real city did it?", "Volete vedere come ha fatto una città vera?")}{" "}
+        <Link to="/turin" className="font-medium text-primary underline-offset-4 hover:underline">
+          {t(
+            "See how Turin added satellite data to its digital twin",
+            "Guarda come Torino ha aggiunto i dati satellitari al suo gemello digitale",
+          )}
+        </Link>
+        .
+      </p>
 
       <p className="mt-12 border-t border-border pt-6 text-xs text-muted-foreground print:mt-3 print:pt-2">
         {t(

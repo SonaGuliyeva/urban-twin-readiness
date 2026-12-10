@@ -1,9 +1,10 @@
 import { useT } from "@/i18n";
+import { CollapsibleSection } from "@/components/common/collapsible-section";
 import { EVIDENCE, USD_TO_EUR, roundCost } from "@/data/cost-model";
 import { mailto } from "@/data/contact";
 
 /**
- * One-page summary for decision-makers, at the top of the profile: three findings, three first
+ * One-page summary for decision-makers, folded at the end of the profile: three findings, three first
  * steps, the cost of the data, what usually holds cities back, and how to go on.
  * It is the part a mayor or a council reads; the technical lists follow below.
  */
@@ -44,18 +45,18 @@ export function DecisionSummary({
   );
 
   return (
-    <section
+    <CollapsibleSection
       id="summary"
-      className="mt-8 rounded-xl border-2 border-primary/40 bg-card p-6 shadow-card break-inside-avoid sm:p-8 print:border print:p-4"
+      eyebrow={t("Summary for decision-makers", "Sintesi per gli amministratori")}
+      title={t("What this means for the city", "Che cosa significa per la città")}
+      hint={t(
+        "Three findings, three first steps, the cost of the data and who usually does the work",
+        "Tre risultati, tre primi passi, il costo dei dati e chi di solito fa il lavoro",
+        "Trois constats, trois premières étapes, le coût des données et qui fait généralement le travail",
+      )}
+      className="mt-10 print:mt-4"
     >
-      <p className="text-xs font-semibold text-accent">
-        {t("Summary for decision-makers", "Sintesi per gli amministratori")}
-      </p>
-      <h2 className="mt-1 font-serif text-2xl text-foreground sm:text-3xl print:text-xl">
-        {t("What this means for the city", "Che cosa significa per la città")}
-      </h2>
-
-      <div className="mt-6 grid gap-8 md:grid-cols-2 print:mt-3 print:grid-cols-2 print:gap-4">
+      <div className="grid gap-8 md:grid-cols-2 print:mt-3 print:grid-cols-2 print:gap-4">
         <div>
           <h3 className="text-sm font-semibold text-foreground">
             {t("Three key findings", "Tre risultati principali")}
@@ -167,9 +168,13 @@ export function DecisionSummary({
           href="#funding"
           className="text-sm font-medium text-primary underline-offset-4 hover:underline"
         >
-          {t("Where the funding can come from ↓", "Da dove possono arrivare i fondi ↓")}
+          {t(
+            "Where the funding can come from ↑",
+            "Da dove possono arrivare i fondi ↑",
+            "D'où peuvent venir les financements ↑",
+          )}
         </a>
       </div>
-    </section>
+    </CollapsibleSection>
   );
 }
