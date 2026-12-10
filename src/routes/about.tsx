@@ -146,9 +146,11 @@ function AboutPage() {
         </p>
       </section>
 
-      {lang === "it" && (
+      {lang !== "en" && (
         <p className="mt-10 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
-          Le sezioni sul metodo qui sotto sono per ora disponibili solo in inglese.
+          {lang === "it"
+            ? "Le sezioni sul metodo qui sotto sono per ora disponibili solo in inglese."
+            : "Les sections sur la méthode ci-dessous ne sont pour l'instant disponibles qu'en anglais."}
         </p>
       )}
 

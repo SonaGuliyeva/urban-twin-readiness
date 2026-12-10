@@ -135,8 +135,7 @@ function HBars({
 }
 
 export function TurinFindings() {
-  const { t, tr, lang, num } = useT();
-  const loc = lang === "it" ? "it-IT" : "en-GB";
+  const { t, tr, lang, num, locale: loc } = useT();
   const maxCrit = Math.max(...BY_CRITERION.map((c) => c.n));
   const maxYear = 35;
   return (
@@ -149,7 +148,11 @@ export function TurinFindings() {
             className="rounded-lg border border-border bg-surface-elevated p-4"
           >
             <p className="font-serif text-4xl text-foreground">
-              {lang === "it" ? s.value.replace(",", ".") : s.value}
+              {lang === "it"
+                ? s.value.replace(",", ".")
+                : lang === "fr"
+                  ? s.value.replace(",", "\u202f")
+                  : s.value}
             </p>
             <p className="mt-1 text-sm leading-snug text-muted-foreground">{tr(s.label)}</p>
           </div>
@@ -194,6 +197,7 @@ export function TurinFindings() {
             title: t(
               `${c.name}: ${num(c.flagged)} of ${num(c.n)} flagged, mainly for ${c.main}.`,
               `${tr(c.name)}: ${num(c.flagged)} su ${num(c.n)} segnalati, soprattutto per ${tr(c.main)}.`,
+              `${tr(c.name)} : ${num(c.flagged)} sur ${num(c.n)} signalés, surtout pour ${tr(c.main)}.`,
             ),
           }))}
         />
@@ -249,6 +253,7 @@ export function TurinFindings() {
           {t(
             `155 of the ${num(TOTAL)} objects meet two or more criteria. Here one measure can address more than one problem. The options are indicative and need checking on site.`,
             `155 dei ${num(TOTAL)} oggetti soddisfano due o più criteri. Qui un solo intervento può risolvere più di un problema. Le opzioni sono indicative e vanno verificate sul posto.`,
+            `155 des ${num(TOTAL)} objets remplissent deux critères ou plus. Ici, une seule mesure peut traiter plusieurs problèmes. Les options sont indicatives et doivent être vérifiées sur le terrain.`,
           )}
         </p>
       </div>
@@ -311,6 +316,7 @@ export function TurinFindings() {
           {t(
             `Share of the ${num(TOTAL)} objects whose vegetation was under stress in each summer (Sentinel-2, 2018–2025). The record picked out 2022 and 2025 without being told which years to look for. 2022 was a drought; 2025 was a wet year in northern Italy, so its signal reflects heat after a very green spring, not a lack of water.`,
             `Quota dei ${num(TOTAL)} oggetti con vegetazione in sofferenza in ogni estate (Sentinel-2, 2018–2025). La serie ha individuato il 2022 e il 2025 senza che le fossero indicati gli anni da cercare. Il 2022 è stato un anno di siccità; il 2025 un anno piovoso nel Nord Italia, quindi il segnale riflette il caldo dopo una primavera molto verde, non la mancanza d'acqua.`,
+            `Part des ${num(TOTAL)} objets dont la végétation était en stress chaque été (Sentinel-2, 2018–2025). La série a repéré 2022 et 2025 sans qu'on lui indique quelles années chercher. 2022 a été une année de sécheresse ; 2025 une année humide dans le nord de l'Italie, son signal reflète donc la chaleur après un printemps très vert, pas un manque d'eau.`,
           )}
         </p>
       </div>

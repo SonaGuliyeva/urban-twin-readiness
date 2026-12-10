@@ -30,6 +30,7 @@ export function ReadinessSummary({
     verdict = t(
       `${total} open satellite dataset${total === 1 ? "" : "s"} serve your objectives, ${essentialTotal} of them essential.`,
       `${total} dati satellitari aperti servono ai vostri obiettivi, di cui ${essentialTotal} essenziali.`,
+      `${total} ${total === 1 ? "donnée satellitaire ouverte sert" : "données satellitaires ouvertes servent"} vos objectifs, dont ${essentialTotal} essentielle${essentialTotal === 1 ? "" : "s"}.`,
     );
     next = t(
       "You did not say which data you already have, so all of them are listed below, essentials first.",
@@ -48,12 +49,14 @@ export function ReadinessSummary({
     verdict = t(
       `${essentialNotIn} of ${essentialTotal} essential open satellite dataset${essentialTotal === 1 ? " is" : "s are"} not yet in your twin.`,
       `${essentialNotIn} dei ${essentialTotal} dati satellitari aperti essenziali non sono ancora nel gemello.`,
+      `${essentialNotIn} des ${essentialTotal} données satellitaires ouvertes essentielles ${essentialNotIn === 1 ? "n'est" : "ne sont"} pas encore dans votre jumeau.`,
     );
     next =
       essentialPartial > 0
         ? t(
             `You already hold ${essentialPartial} of them. Linking these to the twin is the quickest step.`,
             `Ne avete già ${essentialPartial}. Collegarli al gemello è il passo più rapido.`,
+            `Vous en avez déjà ${essentialPartial}. Les relier au jumeau est l'étape la plus rapide.`,
           )
         : t(
             "Start with these. They are listed first below.",
@@ -128,6 +131,7 @@ export function ReadinessSummary({
             aria-label={t(
               `Open satellite data for your objectives: ${have} in your twin, ${partial} held but not in the twin, ${missing} to add, out of ${total}.`,
               `Dati satellitari aperti per i vostri obiettivi: ${have} nel gemello, ${partial} disponibili ma non nel gemello, ${missing} da aggiungere, su ${total}.`,
+              `Données satellitaires ouvertes pour vos objectifs : ${have} dans votre jumeau, ${partial} disponibles hors jumeau, ${missing} à ajouter, sur ${total}.`,
             )}
           >
             {segments
@@ -144,6 +148,7 @@ export function ReadinessSummary({
             {t(
               `${total} open satellite datasets serve your objectives, ${essentialTotal} of them essential. Local data (records, sensors, official maps) are not counted.`,
               `${total} dati satellitari aperti servono ai vostri obiettivi, di cui ${essentialTotal} essenziali. I dati locali (archivi, sensori, mappe ufficiali) non sono contati.`,
+              `${total} données satellitaires ouvertes servent vos objectifs, dont ${essentialTotal} essentielles. Les données locales (relevés, capteurs, cartes officielles) ne sont pas comptées.`,
             )}
           </p>
         </div>

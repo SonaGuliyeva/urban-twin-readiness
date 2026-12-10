@@ -47,7 +47,11 @@ export function PriceBlock({
         {p.options.map((o) => {
           const unit =
             o.unit === "scene"
-              ? t(`per scene of about ${o.sceneKm2} km²`, `per scena di circa ${o.sceneKm2} km²`)
+              ? t(
+                  `per scene of about ${o.sceneKm2} km²`,
+                  `per scena di circa ${o.sceneKm2} km²`,
+                  `par scène d'environ ${o.sceneKm2} km²`,
+                )
               : t("per km²", "al km²");
           const kind = o.newImage !== undefined ? "newImage" : "archive";
           const cost = area ? coverageCost(o, area, kind) : undefined;

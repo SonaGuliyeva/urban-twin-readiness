@@ -115,18 +115,21 @@ function TurinPage() {
           {t(
             `Before this work, Turin's twin was a static 3D model: the data listed above existed, but none of them was linked to its objects. Entered into this tool for its four objectives, Turin's situation needs ${c.essential} essential datasets from all sources, satellite and local. Turin held ${c.heldBefore} of them, none yet in the twin.`,
             `Prima di questo lavoro il gemello di Torino era un modello 3D statico: i dati elencati sopra esistevano, ma nessuno era collegato agli oggetti. Inserita in questo strumento con i suoi quattro obiettivi, Torino ha bisogno di ${c.essential} dati essenziali da tutte le fonti, satellitari e locali. Ne aveva ${c.heldBefore}, nessuno ancora nel gemello.`,
+            `Avant ce travail, le jumeau de Turin était un modèle 3D statique : les données listées ci-dessus existaient, mais aucune n'était reliée à ses objets. Saisie dans cet outil avec ses quatre objectifs, Turin a besoin de ${c.essential} données essentielles de toutes sources, satellitaires et locales. Elle en détenait ${c.heldBefore}, aucune encore dans le jumeau.`,
           )}
         </p>
         <p className="mt-3 max-w-3xl leading-relaxed text-foreground/85">
           {t(
             `After the integration, Turin holds ${TURIN_HELD_AFTER} of the ${c.essential}. The ${missingAfter} still missing are exactly what limited the work: without soil moisture, precipitation records, a standardised precipitation index and an evaporative stress index, the dry signal of 2025 could not be attributed to water shortage, and without radar imagery the flood result had to be checked against an external emergency map.`,
             `Dopo l'integrazione Torino ne ha ${TURIN_HELD_AFTER} su ${c.essential}. I ${missingAfter} che mancano ancora sono proprio ciò che ha limitato il lavoro: senza umidità del suolo, dati di precipitazione, un indice standardizzato di precipitazione e un indice di stress evaporativo, il segnale secco del 2025 non poteva essere attribuito alla mancanza d'acqua, e senza immagini radar il risultato sulle alluvioni è stato verificato con una mappa di emergenza esterna.`,
+            `Après l'intégration, Turin en détient ${TURIN_HELD_AFTER} sur ${c.essential}. Les ${missingAfter} manquantes sont précisément ce qui a limité le travail : sans humidité du sol, relevés de précipitations, indice normalisé de précipitations et indice de stress évaporatif, le signal sec de 2025 ne pouvait pas être attribué à un manque d'eau, et sans images radar le résultat inondation a dû être vérifié avec une carte d'urgence externe.`,
           )}
         </p>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
           {t(
             `The profile below shows Turin as it was before the work. Its list counts only the open satellite data (${c.essentialOpenSatellite} of the essential datasets); rain records, official hazard maps and building data are local and are not listed there.`,
             `Il profilo qui sotto mostra Torino com'era prima del lavoro. Il suo elenco conta solo i dati satellitari aperti (${c.essentialOpenSatellite} dei dati essenziali); dati di pioggia, mappe ufficiali di pericolosità e dati sugli edifici sono locali e non sono elencati lì.`,
+            `Le profil ci-dessous montre Turin telle qu'elle était avant le travail. Sa liste ne compte que les données satellitaires ouvertes (${c.essentialOpenSatellite} des données essentielles) ; relevés de pluie, cartes officielles d'aléas et données sur les bâtiments sont locaux et n'y figurent pas.`,
           )}
         </p>
         <Link

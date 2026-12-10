@@ -127,7 +127,7 @@ function ConfigurePage() {
         budget: budget || undefined,
         spend: budget ? spend : undefined,
         area: Number(area) > 0 ? Number(area) : undefined,
-        lang: lang === "it" ? "it" : undefined,
+        lang: lang !== "en" ? lang : undefined,
       },
     });
   };
