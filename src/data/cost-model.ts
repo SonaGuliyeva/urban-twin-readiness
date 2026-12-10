@@ -7,7 +7,7 @@ import { COMMERCIAL_PRICES, coverageCost, type Currency } from "@/data/commercia
  * to license, so the main cost of a pilot is the time of the people who download, process and
  * link the data to the objects of the twin. The assumptions below are shown on the page and
  * should be adapted to local rates; they are the author's working estimates for an Italian city
- * working with a university partner (the Turin pilot needed a comparable effort).
+ * working with an external specialist (the Turin pilot needed a comparable effort).
  */
 export const COST_ASSUMPTIONS = {
   /** Project set-up: object IDs, data catalogue, choice of platform, pilot area. */
@@ -16,7 +16,7 @@ export const COST_ASSUMPTIONS = {
   daysPerNewDataset: 8,
   /** Link to the twin a dataset the city already holds. */
   daysPerHeldDataset: 3,
-  /** Blended daily rate of a GIS analyst or university partner, in euro. */
+  /** Blended daily rate of a GIS analyst or external specialist, in euro. */
   dayRateEur: 400,
   /** Share of one person's working time given to the pilot. */
   staffShare: 0.5,

@@ -115,8 +115,8 @@ export function DecisionSummary({
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {t(
-              `About ${estimate.personDays} person-days of a GIS analyst, ideally with a university partner.`,
-              `Circa ${estimate.personDays} giornate-persona di un analista GIS, meglio con un partner universitario.`,
+              `About ${estimate.personDays} person-days of a GIS analyst or an external specialist.`,
+              `Circa ${estimate.personDays} giornate-persona di un analista GIS o di uno specialista esterno.`,
             )}
           </p>
         </div>
@@ -151,10 +151,7 @@ export function DecisionSummary({
           href={mailto(subject, body)}
           className="inline-flex items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
         >
-          {t(
-            "Discuss a pilot with Politecnico di Torino",
-            "Parla di un pilota con il Politecnico di Torino",
-          )}
+          {t("Request a pilot for your city", "Richiedi un progetto pilota per la tua città")}
         </a>
         <a
           href="#funding"
