@@ -390,7 +390,7 @@ function ConfigurePage() {
         )}
       </section>
 
-      {/* Area: used for the cost estimate, with or without a budget */}
+      {/* Area: used to price commercial imagery in the summary */}
       <section className="mt-8 rounded-xl border border-border bg-card p-6 shadow-card sm:p-8">
         <label className="block max-w-md">
           <span className="font-serif text-2xl text-foreground">
@@ -401,8 +401,8 @@ function ConfigurePage() {
           </span>
           <span className="mt-2 block text-sm text-muted-foreground">
             {t(
-              "The whole city or a pilot district. Used for the indicative cost in the summary.",
-              "L'intera città o un quartiere pilota. Serve per il costo indicativo nella sintesi.",
+              "The whole city or a pilot district. Used to price commercial imagery in the summary.",
+              "L'intera città o un quartiere pilota. Serve a stimare le immagini commerciali nella sintesi.",
             )}
           </span>
           <input

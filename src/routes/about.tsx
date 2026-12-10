@@ -34,9 +34,9 @@ const AT_A_GLANCE: [string, string, string, string][] = [
   ],
   [
     "What you get",
-    "A one-page summary for decision-makers with an indicative cost, the satellite data to add first, links to where to get them, commercial options if the city has a budget, funding programmes and a step-by-step path.",
+    "A one-page summary for decision-makers with the cost of the data, the satellite data to add first, links to where to get them, commercial options if the city has a budget, funding programmes and a step-by-step path.",
     "Che cosa si ottiene",
-    "Una sintesi di una pagina per gli amministratori con un costo indicativo, i dati satellitari da aggiungere per primi, i link per ottenerli, le opzioni commerciali se la città ha un budget, i programmi di finanziamento e un percorso passo per passo.",
+    "Una sintesi di una pagina per gli amministratori con il costo dei dati, i dati satellitari da aggiungere per primi, i link per ottenerli, le opzioni commerciali se la città ha un budget, i programmi di finanziamento e un percorso passo per passo.",
   ],
   [
     "What it is not",
@@ -104,8 +104,8 @@ function AboutPage() {
           [
             t("Get your profile", "Ricevi il profilo"),
             t(
-              "A one-page summary with an indicative cost, the data to add first, where to get them, funding options and a step-by-step path.",
-              "Una sintesi di una pagina con un costo indicativo, i dati da aggiungere per primi, dove trovarli, le fonti di finanziamento e un percorso passo per passo.",
+              "A one-page summary with the cost of the data, the data to add first, where to get them, funding options and a step-by-step path.",
+              "Una sintesi di una pagina con il costo dei dati, i dati da aggiungere per primi, dove trovarli, le fonti di finanziamento e un percorso passo per passo.",
             ),
           ],
         ].map(([title, d], n) => (
