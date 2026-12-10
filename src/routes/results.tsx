@@ -371,8 +371,8 @@ function ResultsPage() {
           "Mantenete aggiornati i dati essenziali e aggiungete quelli consigliati.",
         ),
     t(
-      "Agree the work with a university or provider, and apply for EU or regional funding.",
-      "Concordate il lavoro con un'università o un fornitore e candidatevi a fondi europei o regionali.",
+      "Agree the work with a specialist provider, and apply for EU or regional funding.",
+      "Concordate il lavoro con un fornitore specializzato e candidatevi a fondi europei o regionali.",
     ),
   ];
 
@@ -715,8 +715,8 @@ function ResultsPage() {
                 label: t("Where free is not enough", "Dove il gratuito non basta"),
                 title: t("Fill the gaps", "Colmate le lacune"),
                 body: t(
-                  "Add commercial imagery where the open data fall short (if you have a budget), and partner with a university or provider for the skills.",
-                  "Aggiungete immagini commerciali dove i dati aperti non bastano (se avete un budget) e collaborate con un'università o un fornitore per le competenze.",
+                  "Add commercial imagery where the open data fall short (if you have a budget), and work with a specialist provider for the skills.",
+                  "Aggiungete immagini commerciali dove i dati aperti non bastano (se avete un budget) e affidatevi a un fornitore specializzato per le competenze.",
                 ),
               },
               {

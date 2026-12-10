@@ -48,9 +48,9 @@ export const FUNDING_OPTIONS: FundingOption[] = [
   {
     name: "Copernicus and ESA",
     nameIt: "Copernicus ed ESA",
-    what: "Copernicus data and services are free. Commercial satellite data can be requested at no cost for research projects through ESA project proposals, usually with a university partner.",
+    what: "Copernicus data and services are free. Commercial satellite data can be requested at no cost for research projects through ESA project proposals, usually with a research partner.",
     whatIt:
-      "Dati e servizi Copernicus sono gratuiti. I dati satellitari commerciali si possono richiedere senza costi per progetti di ricerca tramite le proposte di progetto ESA, di solito con un partner universitario.",
+      "Dati e servizi Copernicus sono gratuiti. I dati satellitari commerciali si possono richiedere senza costi per progetti di ricerca tramite le proposte di progetto ESA, di solito con un partner di ricerca.",
     url: "https://earth.esa.int/eogateway/",
   },
 ];

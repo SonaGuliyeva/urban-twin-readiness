@@ -237,27 +237,23 @@ function AboutThisTool() {
   return (
     <section className="mt-24 border-t border-border/70 bg-surface print:hidden">
       <div className="mx-auto max-w-6xl px-6 py-12">
-        <h2 className="font-serif text-lg text-foreground">{t("Credits", "Crediti")}</h2>
+        <h2 className="font-serif text-lg text-foreground">UrbanTwinReadiness</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           {t(
-            "UrbanTwinReadiness, a web-based decision-support tool. Research prototype, version 1.0.",
-            "UrbanTwinReadiness, strumento web di supporto alle decisioni. Prototipo di ricerca, versione 1.0.",
+            "A web-based decision-support tool for satellite data in city digital twins. Version 1.0.",
+            "Strumento web di supporto alle decisioni per i dati satellitari nei gemelli digitali urbani. Versione 1.0.",
           )}
         </p>
 
         <div className="mt-8 grid gap-8 md:grid-cols-3">
           <div className="space-y-1">
-            <p className="text-xs font-semibold text-muted-foreground">{t("Author", "Autrice")}</p>
+            <p className="text-xs font-semibold text-muted-foreground">
+              {t("Created by", "Ideato da")}
+            </p>
             <p className="text-sm text-foreground">Sona Guliyeva</p>
-            <p className="text-xs text-muted-foreground">
-              {t(
-                "PhD candidate, Politecnico di Torino, Italy",
-                "Dottoranda, Politecnico di Torino",
-              )}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {t("Supervisor", "Relatore")}: Prof. Piero Boccardo
-            </p>
+            <Link to="/about" hash="research" className={`text-xs ${link}`}>
+              {t("Research background", "Base scientifica")}
+            </Link>
           </div>
 
           <div className="space-y-1">
@@ -273,18 +269,6 @@ function AboutThisTool() {
             <a href={`mailto:${CONTACT_EMAIL}`} className={`text-sm font-medium ${link}`}>
               {CONTACT_EMAIL}
             </a>
-          </div>
-
-          <div className="space-y-1">
-            <p className="text-xs font-semibold text-muted-foreground">
-              {t("Funding", "Finanziamento")}
-            </p>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              {t(
-                "This research is part of a PhD funded by the Italian National Recovery and Resilience Plan (PNRR), Mission 4, Component 1, Investment 3.4, under Ministerial Decree No. 118 of 2 March 2023 (NextGenerationEU).",
-                "Questa ricerca fa parte di un dottorato finanziato dal Piano Nazionale di Ripresa e Resilienza (PNRR), Missione 4, Componente 1, Investimento 3.4, ai sensi del D.M. n. 118 del 2 marzo 2023 (NextGenerationEU).",
-              )}
-            </p>
           </div>
 
           <div className="md:col-span-3">

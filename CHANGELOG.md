@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 (December 2026), neutral branding
+
+- "Discuss a pilot with Politecnico di Torino" becomes "Request a pilot for your city"; the prefilled e-mail stays neutral.
+- Footer shows the tool and its creator; university affiliation, supervisor and PNRR funding move to a "Research background" section on About.
+- Wording "university partner" replaced by "specialist provider" / "external specialist" in the summary, roadmap and cost notes.
+
 ## 1.1.0 (December 2026), feedback from a decision-maker's review
 
 - Italian interface (EN | IT switch; `?lang=it` in a link opens it in Italian). Home, configurator, profile and Turin example are fully translated; the method sections of About and the satellite fact sheets stay in English for now.
