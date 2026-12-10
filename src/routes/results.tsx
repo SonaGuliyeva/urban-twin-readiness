@@ -47,7 +47,7 @@ type Search = {
   budget?: boolean;
   spend?: SpendId;
   area?: number;
-  lang?: "it";
+  lang?: "it" | "fr";
 };
 
 export const Route = createFileRoute("/results")({
@@ -72,7 +72,7 @@ export const Route = createFileRoute("/results")({
         ? (search.spend as SpendId)
         : undefined,
       area: Number(search.area) > 0 ? Number(search.area) : undefined,
-      lang: search.lang === "it" ? "it" : undefined,
+      lang: search.lang === "it" || search.lang === "fr" ? search.lang : undefined,
     };
   },
   head: () => ({
@@ -335,10 +335,12 @@ function ResultsPage() {
             : t(
                 `None of the ${essentialEO.length} essential open satellite datasets for your objectives is in your twin yet.`,
                 `Nessuno dei ${essentialEO.length} dati satellitari aperti essenziali per i vostri obiettivi è ancora nel gemello.`,
+                `Aucune des ${essentialEO.length} données satellitaires ouvertes essentielles pour vos objectifs n'est encore dans votre jumeau.`,
               )
           : t(
               `${essentialNotIn.length} of the ${essentialEO.length} essential open satellite datasets for your objectives ${essentialNotIn.length === 1 ? "is" : "are"} not yet in your twin.`,
               `${essentialNotIn.length} dei ${essentialEO.length} dati satellitari aperti essenziali per i vostri obiettivi ${essentialNotIn.length === 1 ? "non è" : "non sono"} ancora nel gemello.`,
+              `${essentialNotIn.length} des ${essentialEO.length} données satellitaires ouvertes essentielles pour vos objectifs ${essentialNotIn.length === 1 ? "n'est" : "ne sont"} pas encore dans votre jumeau.`,
             )
       : essentialEO.length === 1
         ? t(
@@ -348,6 +350,7 @@ function ResultsPage() {
         : t(
             `${essentialEO.length} essential open satellite datasets serve your objectives.`,
             `${essentialEO.length} dati satellitari aperti essenziali servono ai vostri obiettivi.`,
+            `${essentialEO.length} données satellitaires ouvertes essentielles servent vos objectifs.`,
           ),
     essentialEO.length === 1
       ? t(
@@ -362,11 +365,13 @@ function ResultsPage() {
       ? t(
           `You already hold ${essentialHeldNotIn.length} of them outside the twin: linking them is the quickest win.`,
           `Ne avete già ${essentialHeldNotIn.length} fuori dal gemello: collegarli è il risultato più rapido.`,
+          `Vous en avez déjà ${essentialHeldNotIn.length} hors du jumeau : les relier est le gain le plus rapide.`,
         )
       : needLocal.length > 0
         ? t(
             `For ${needLocal.map((o) => o.label.charAt(0).toLowerCase() + o.label.slice(1)).join(", ")}, satellites cover only part of the need: local records (rain, rivers, sensors) are needed too.`,
             `Per ${needLocal.map((o) => tr(o.label).charAt(0).toLowerCase() + tr(o.label).slice(1)).join(", ")} i satelliti coprono solo parte del fabbisogno: servono anche dati locali (pioggia, fiumi, sensori).`,
+            `Pour ${needLocal.map((o) => tr(o.label).charAt(0).toLowerCase() + tr(o.label).slice(1)).join(", ")}, les satellites ne couvrent qu'une partie du besoin : des données locales (pluie, cours d'eau, capteurs) sont aussi nécessaires.`,
           )
         : t(
             "Satellites observe directly what your objectives target, so they can carry most of the work.",
@@ -380,11 +385,13 @@ function ResultsPage() {
     t(
       `Choose one objective (for example ${selected[0].label.toLowerCase()}) and a pilot district${area ? ` within your ${num(area)} km²` : ""}.`,
       `Scegliete un obiettivo (per esempio ${tr(selected[0].label).toLowerCase()}) e un quartiere pilota${area ? ` nei vostri ${num(area)} km²` : ""}.`,
+      `Choisissez un objectif (par exemple ${tr(selected[0].label).toLowerCase()}) et un quartier pilote${area ? ` dans vos ${num(area)} km²` : ""}.`,
     ),
     firstData.length > 0
       ? t(
           `Bring the essential free data into the twin first: ${firstData.join("; ")}.`,
           `Portate prima nel gemello i dati gratuiti essenziali: ${firstData.join("; ")}.`,
+          `Intégrez d'abord au jumeau les données gratuites essentielles : ${firstData.join(" ; ")}.`,
         )
       : t(
           "Keep the essential data up to date and add the recommended ones.",
@@ -580,6 +587,7 @@ function ResultsPage() {
                 {t(
                   inTwin.length === 1 ? "Keep it up to date." : "Keep them up to date.",
                   inTwin.length === 1 ? "Tenetelo aggiornato." : "Teneteli aggiornati.",
+                  inTwin.length === 1 ? "Tenez-la à jour." : "Tenez-les à jour.",
                 )}
               </p>
             </div>
@@ -598,6 +606,7 @@ function ResultsPage() {
             hint={t(
               `${commercialDatasets.length} paid satellite products, and airborne surveys as an alternative`,
               `${commercialDatasets.length} prodotti satellitari a pagamento e, in alternativa, rilievi aerei`,
+              `${commercialDatasets.length} produits satellitaires payants et, en alternative, des relevés aériens`,
             )}
           >
             <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
@@ -609,6 +618,7 @@ function ResultsPage() {
                 ? t(
                     ` Your city already holds ${commercialHeld} of the ${commercialDatasets.length}.`,
                     ` La città ne ha già ${commercialHeld} su ${commercialDatasets.length}.`,
+                    ` Votre ville en détient déjà ${commercialHeld} sur ${commercialDatasets.length}.`,
                   )
                 : ""}
             </p>
@@ -811,10 +821,10 @@ function ResultsPage() {
                   rel="noreferrer"
                   className="font-semibold text-foreground underline decoration-border underline-offset-4 hover:text-primary"
                 >
-                  {t(f.name, f.nameIt)} ↗
+                  {t(f.name, f.nameIt, f.nameFr)} ↗
                 </a>
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                  {t(f.what, f.whatIt)}
+                  {t(f.what, f.whatIt, f.whatFr)}
                 </p>
               </li>
             ))}

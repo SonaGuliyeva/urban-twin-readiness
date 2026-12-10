@@ -166,6 +166,6 @@ export function money(v: number, c: Currency, locale = "en-GB") {
       : Number.isInteger(v)
         ? String(v)
         : v.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  if (locale.startsWith("it")) return c === "€" ? `${n} €` : `${n} US$`;
+  if (!locale.startsWith("en")) return c === "€" ? `${n} €` : `${n} US$`;
   return c === "€" ? `€${n}` : `US$${n}`;
 }

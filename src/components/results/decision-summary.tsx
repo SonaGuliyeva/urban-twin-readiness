@@ -35,10 +35,12 @@ export function DecisionSummary({
   const subject = t(
     `Digital twin pilot${city ? ` for ${city}` : ""}: UrbanTwinReadiness`,
     `Progetto pilota gemello digitale${city ? ` per ${city}` : ""}: UrbanTwinReadiness`,
+    `Projet pilote de jumeau numérique${city ? ` pour ${city}` : ""} : UrbanTwinReadiness`,
   );
   const body = t(
     `Hello,\n\nwe used UrbanTwinReadiness and would like to discuss a pilot${city ? ` for ${city}` : ""}.\n\nOur profile: ${profileUrl}\n\nBest regards,`,
     `Buongiorno,\n\nabbiamo usato UrbanTwinReadiness e vorremmo parlare di un progetto pilota${city ? ` per ${city}` : ""}.\n\nIl nostro profilo: ${profileUrl}\n\nCordiali saluti,`,
+    `Bonjour,\n\nnous avons utilisé UrbanTwinReadiness et souhaiterions discuter d'un projet pilote${city ? ` pour ${city}` : ""}.\n\nNotre profil : ${profileUrl}\n\nCordialement,`,
   );
 
   return (
@@ -91,6 +93,7 @@ export function DecisionSummary({
               ? t(
                   ` Optional commercial imagery: about ${eur(commercialEur)} for one coverage of your ${num(area!)} km², at list prices.`,
                   ` Immagini commerciali facoltative: circa ${eur(commercialEur)} per una copertura dei vostri ${num(area!)} km², a prezzi di listino.`,
+                  ` Images commerciales facultatives : environ ${eur(commercialEur)} pour une couverture de vos ${num(area!)} km², au prix catalogue.`,
                 )
               : hasBudget && !area
                 ? t(
@@ -111,6 +114,7 @@ export function DecisionSummary({
             {t(
               `${eu.skillsPct}% of European local authorities surveyed name the lack of skilled staff as a main barrier to using satellite data, ${eu.budgetPct}% a limited budget`,
               `Il ${eu.skillsPct}% degli enti locali europei intervistati indica la mancanza di personale qualificato come ostacolo principale all'uso dei dati satellitari, il ${eu.budgetPct}% il budget limitato`,
+              `${eu.skillsPct} % des collectivités locales européennes interrogées citent le manque de personnel qualifié comme frein principal à l'usage des données satellitaires, ${eu.budgetPct} % un budget limité`,
             )}{" "}
             (
             <a href={eu.url} target="_blank" rel="noreferrer" className={src}>
@@ -130,6 +134,7 @@ export function DecisionSummary({
             {t(
               `In Italy, ${itl.municipalitiesOutsourcePct}% of municipalities and metropolitan cities that use satellite data have it processed by companies or research centres, and ${itl.untrainedPct}% of respondents say staff are not adequately trained`,
               `In Italia il ${itl.municipalitiesOutsourcePct}% dei comuni e delle città metropolitane che usano dati satellitari li fa elaborare da aziende o centri di ricerca, e il ${itl.untrainedPct}% dei rispondenti dichiara personale non adeguatamente formato`,
+              `En Italie, ${itl.municipalitiesOutsourcePct} % des communes et métropoles qui utilisent des données satellitaires les font traiter par des entreprises ou des centres de recherche, et ${itl.untrainedPct} % des répondants jugent le personnel insuffisamment formé`,
             )}{" "}
             (
             <a href={itl.url} target="_blank" rel="noreferrer" className={src}>
@@ -146,6 +151,7 @@ export function DecisionSummary({
           {t(
             `Data costs come from published list prices (commercial imagery: the cheapest option of each product for one coverage, US dollars converted at ${USD_TO_EUR}). Staff time and its cost are not estimated: no published benchmark for a city pilot exists yet, and the effort depends on the skills a city already has. Ask a provider for a quote based on this profile.`,
             `I costi dei dati derivano da prezzi di listino pubblicati (immagini commerciali: l'opzione più economica di ciascun prodotto per una copertura, dollari convertiti a ${String(USD_TO_EUR).replace(".", ",")}). Il tempo del personale e il suo costo non sono stimati: non esiste ancora un riferimento pubblicato per un pilota cittadino, e l'impegno dipende dalle competenze già presenti. Chiedete un preventivo a un fornitore sulla base di questo profilo.`,
+            `Les coûts des données proviennent de prix catalogue publiés (images commerciales : l'option la moins chère de chaque produit pour une couverture, dollars convertis à ${String(USD_TO_EUR).replace(".", ",")}). Le temps du personnel et son coût ne sont pas estimés : il n'existe pas encore de référence publiée pour un pilote municipal, et l'effort dépend des compétences déjà présentes. Demandez un devis à un prestataire sur la base de ce profil.`,
           )}
         </p>
       </details>

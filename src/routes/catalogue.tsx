@@ -111,9 +111,11 @@ function CataloguePage() {
             "Le missioni che forniscono i dati satellitari consigliati dallo strumento. Per ciascuna: quanto dettaglio vede, quanto è larga la fascia ripresa, ogni quanto passa sullo stesso luogo e se i dati sono gratuiti.",
           )}
         </p>
-        {lang === "it" && (
+        {lang !== "en" && (
           <p className="mt-4 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
-            Le schede tecniche dei satelliti sono per ora disponibili solo in inglese.
+            {lang === "it"
+              ? "Le schede tecniche dei satelliti sono per ora disponibili solo in inglese."
+              : "Les fiches techniques des satellites ne sont pour l'instant disponibles qu'en anglais."}
           </p>
         )}
       </header>

@@ -1,18 +1,21 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { IT } from "./it";
+import { FR } from "./fr";
 
 /**
- * Two interface languages: English (default) and Italian.
+ * Three interface languages: English (default), Italian and French.
  *
- * The language is chosen on the client, in this order: `?lang=it|en` in the address (so a link
+ * The language is chosen on the client, in this order: `?lang=en|it|fr` in the address (so a link
  * can be shared in one language), the visitor's last choice (localStorage), then the browser
  * language. The server always renders English; the switch happens right after hydration.
  *
- * Use `t(en, it)` for interface text written in the component, and `tr(en)` for text that comes
- * from the data files: it looks the English string up in the Italian dictionary (./it.ts) and
- * falls back to English when no translation exists.
+ * Use `t(en, it, fr?)` for interface text written in the component. French comes from the third
+ * argument when given (needed for text with numbers in it), otherwise from the French dictionary
+ * (./fr.ts) keyed by the English string. Use `tr(en)` for text from the data files: it looks the
+ * English string up in the Italian or French dictionary. Missing translations fall back to English.
  */
-export type Lang = "en" | "it";
+export type Lang = "en" | "it" | "fr";
+export const LANGS: Lang[] = ["en", "it", "fr"];
 
 const KEY = "utr-lang";
 const LangContext = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({
@@ -21,7 +24,7 @@ const LangContext = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({
 });
 
 function isLang(v: unknown): v is Lang {
-  return v === "en" || v === "it";
+  return v === "en" || v === "it" || v === "fr";
 }
 
 export function LangProvider({ children }: { children: ReactNode }) {
@@ -43,7 +46,11 @@ export function LangProvider({ children }: { children: ReactNode }) {
         /* storage unavailable */
       }
     }
-    if (!chosen && navigator.language?.toLowerCase().startsWith("it")) chosen = "it";
+    if (!chosen) {
+      const nav = navigator.language?.toLowerCase() ?? "";
+      if (nav.startsWith("it")) chosen = "it";
+      else if (nav.startsWith("fr")) chosen = "fr";
+    }
     if (chosen) setLangState(chosen);
   }, []);
 
@@ -70,31 +77,33 @@ export function useLang() {
 /** Translation helpers for the current language. */
 export function useT() {
   const { lang } = useContext(LangContext);
-  const locale = lang === "it" ? "it-IT" : "en-GB";
+  const locale = lang === "it" ? "it-IT" : lang === "fr" ? "fr-FR" : "en-GB";
   return {
     lang,
     locale,
-    t: (en: string, it: string) => (lang === "it" ? it : en),
-    tr: (en: string | undefined) => (en ? (lang === "it" ? (IT[en] ?? en) : en) : ""),
+    t: (en: string, it: string, fr?: string) =>
+      lang === "it" ? it : lang === "fr" ? (fr ?? FR[en] ?? en) : en,
+    tr: (en: string | undefined) =>
+      en ? (lang === "it" ? (IT[en] ?? en) : lang === "fr" ? (FR[en] ?? en) : en) : "",
     num: (v: number, opts?: Intl.NumberFormatOptions) => v.toLocaleString(locale, opts),
   };
 }
 
 /** Plain lookup outside React (for example in data helpers). */
 export function translate(en: string, lang: Lang) {
-  return lang === "it" ? (IT[en] ?? en) : en;
+  return lang === "it" ? (IT[en] ?? en) : lang === "fr" ? (FR[en] ?? en) : en;
 }
 
-/** EN | IT switch for the site header. */
+/** EN | IT | FR switch for the site header. */
 export function LangSwitch({ className = "" }: { className?: string }) {
   const { lang, setLang } = useLang();
   return (
     <div
       role="group"
-      aria-label={lang === "it" ? "Lingua" : "Language"}
+      aria-label={lang === "it" ? "Lingua" : lang === "fr" ? "Langue" : "Language"}
       className={`inline-flex overflow-hidden rounded-md border border-border text-xs font-semibold ${className}`}
     >
-      {(["en", "it"] as const).map((l) => (
+      {LANGS.map((l) => (
         <button
           key={l}
           type="button"

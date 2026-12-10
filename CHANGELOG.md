@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 (December 2026), French
+
+- French interface: the switch is now EN | IT | FR, French browsers open in French, and `?lang=fr` in a link opens a page in French. Same coverage as Italian: home, configurator, profile, Turin example, footer and the top of About; the method sections of About, the satellite fact sheets and the 3D viewer labels stay in English.
+- Prices are written the French and Italian way (e.g. "10 US$", "7 700 €").
+
 ## 1.1.2 (December 2026), evidence-based summary
 
 - The summary no longer estimates staff time, person-days, months or a staff cost: no published benchmark supports them. It now shows the cost of the essential data (€0, open data), the price of optional commercial imagery from list prices, and published survey results on what holds cities back (skills and budget) and who does the work (often a partner), with links to the studies.
