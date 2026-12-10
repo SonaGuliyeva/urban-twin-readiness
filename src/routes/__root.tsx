@@ -2,22 +2,32 @@ import { useState } from "react";
 import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
+import { LangProvider, LangSwitch, useT } from "@/i18n";
+import { CONTACT_EMAIL } from "@/data/contact";
 
 function NotFoundComponent() {
+  const { t } = useT();
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <p className="text-xs font-semibold text-muted-foreground">Error 404</p>
-        <h1 className="mt-3 text-5xl text-foreground">Page not found</h1>
+        <p className="text-xs font-semibold text-muted-foreground">
+          {t("Error 404", "Errore 404")}
+        </p>
+        <h1 className="mt-3 text-5xl text-foreground">
+          {t("Page not found", "Pagina non trovata")}
+        </h1>
         <p className="mt-3 text-sm text-muted-foreground">
-          The page you are looking for does not exist or has been moved.
+          {t(
+            "The page you are looking for does not exist or has been moved.",
+            "La pagina che cerchi non esiste o è stata spostata.",
+          )}
         </p>
         <div className="mt-6">
           <Link
             to="/"
             className="inline-flex items-center justify-center rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Return home
+            {t("Return home", "Torna alla home")}
           </Link>
         </div>
       </div>
@@ -101,12 +111,13 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { t } = useT();
   const links = [
-    { to: "/", label: "Overview", exact: true },
-    { to: "/configure", label: "Configurator", exact: false },
-    { to: "/turin", label: "Turin example", exact: false },
-    { to: "/catalogue", label: "Satellites", exact: false },
-    { to: "/about", label: "About", exact: false },
+    { to: "/", label: t("Overview", "Panoramica"), exact: true },
+    { to: "/configure", label: t("Configurator", "Configuratore"), exact: false },
+    { to: "/turin", label: t("Turin example", "Esempio di Torino"), exact: false },
+    { to: "/catalogue", label: t("Satellites", "Satelliti"), exact: false },
+    { to: "/about", label: t("About", "Informazioni"), exact: false },
   ] as const;
 
   return (
@@ -149,7 +160,7 @@ function SiteHeader() {
           <div className="flex min-w-0 flex-col leading-none">
             <span className="font-serif text-base text-foreground">UrbanTwinReadiness</span>
             <span className="hidden text-xs font-semibold text-muted-foreground sm:block">
-              Decision-support prototype
+              {t("Decision-support prototype", "Prototipo di supporto alle decisioni")}
             </span>
           </div>
         </Link>
@@ -167,30 +178,34 @@ function SiteHeader() {
               {l.label}
             </Link>
           ))}
+          <LangSwitch />
         </nav>
 
-        {/* Mobile menu toggle */}
-        <button
-          type="button"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border text-foreground sm:hidden"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((v) => !v)}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            className="h-4 w-4"
-            stroke="currentColor"
-            strokeWidth="2"
+        {/* Mobile: language switch and menu toggle */}
+        <div className="flex items-center gap-2 sm:hidden">
+          <LangSwitch />
+          <button
+            type="button"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border text-foreground sm:hidden"
+            aria-label={menuOpen ? t("Close menu", "Chiudi menu") : t("Open menu", "Apri menu")}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((v) => !v)}
           >
-            {menuOpen ? (
-              <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" strokeLinejoin="round" />
-            ) : (
-              <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" strokeLinejoin="round" />
-            )}
-          </svg>
-        </button>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              className="h-4 w-4"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              {menuOpen ? (
+                <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" strokeLinejoin="round" />
+              ) : (
+                <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" strokeLinejoin="round" />
+              )}
+            </svg>
+          </button>
+        </div>
       </div>
 
       {/* Mobile menu panel */}
@@ -217,31 +232,58 @@ function SiteHeader() {
 }
 
 function AboutThisTool() {
+  const { t } = useT();
   const link = "text-primary underline-offset-4 hover:underline";
   return (
     <section className="mt-24 border-t border-border/70 bg-surface print:hidden">
       <div className="mx-auto max-w-6xl px-6 py-12">
-        <h2 className="font-serif text-lg text-foreground">Credits</h2>
+        <h2 className="font-serif text-lg text-foreground">{t("Credits", "Crediti")}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          UrbanTwinReadiness, a web-based decision-support tool. Research prototype, version 1.0.
+          {t(
+            "UrbanTwinReadiness, a web-based decision-support tool. Research prototype, version 1.0.",
+            "UrbanTwinReadiness, strumento web di supporto alle decisioni. Prototipo di ricerca, versione 1.0.",
+          )}
         </p>
 
         <div className="mt-8 grid gap-8 md:grid-cols-3">
           <div className="space-y-1">
-            <p className="text-xs font-semibold text-muted-foreground">Author</p>
+            <p className="text-xs font-semibold text-muted-foreground">{t("Author", "Autrice")}</p>
             <p className="text-sm text-foreground">Sona Guliyeva</p>
             <p className="text-xs text-muted-foreground">
-              PhD candidate, Politecnico di Torino, Italy
+              {t(
+                "PhD candidate, Politecnico di Torino, Italy",
+                "Dottoranda, Politecnico di Torino",
+              )}
             </p>
-            <p className="text-xs text-muted-foreground">Supervisor: Prof. Piero Boccardo</p>
+            <p className="text-xs text-muted-foreground">
+              {t("Supervisor", "Relatore")}: Prof. Piero Boccardo
+            </p>
           </div>
 
-          <div className="space-y-1 md:col-span-2">
-            <p className="text-xs font-semibold text-muted-foreground">Funding</p>
+          <div className="space-y-1">
+            <p className="text-xs font-semibold text-muted-foreground">
+              {t("Contact", "Contatti")}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {t(
+                "Questions, or interested in a pilot for your city?",
+                "Domande, o interesse per un progetto pilota nella vostra città?",
+              )}
+            </p>
+            <a href={`mailto:${CONTACT_EMAIL}`} className={`text-sm font-medium ${link}`}>
+              {CONTACT_EMAIL}
+            </a>
+          </div>
+
+          <div className="space-y-1">
+            <p className="text-xs font-semibold text-muted-foreground">
+              {t("Funding", "Finanziamento")}
+            </p>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              This research is part of a PhD funded by the Italian National Recovery and Resilience
-              Plan (PNRR), Mission 4, Component 1, Investment 3.4, under Ministerial Decree No. 118
-              of 2 March 2023 (NextGenerationEU).
+              {t(
+                "This research is part of a PhD funded by the Italian National Recovery and Resilience Plan (PNRR), Mission 4, Component 1, Investment 3.4, under Ministerial Decree No. 118 of 2 March 2023 (NextGenerationEU).",
+                "Questa ricerca fa parte di un dottorato finanziato dal Piano Nazionale di Ripresa e Resilienza (PNRR), Missione 4, Componente 1, Investimento 3.4, ai sensi del D.M. n. 118 del 2 marzo 2023 (NextGenerationEU).",
+              )}
             </p>
           </div>
 
@@ -252,7 +294,7 @@ function AboutThisTool() {
               rel="noopener noreferrer"
               className={`inline-flex items-center gap-1.5 text-sm ${link}`}
             >
-              Source code on GitHub
+              {t("Source code on GitHub", "Codice sorgente su GitHub")}
             </a>
           </div>
         </div>
@@ -263,12 +305,14 @@ function AboutThisTool() {
 
 function RootComponent() {
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
-      <main className="flex-1">
-        <Outlet />
-      </main>
-      <AboutThisTool />
-    </div>
+    <LangProvider>
+      <div className="flex min-h-screen flex-col bg-background">
+        <SiteHeader />
+        <main className="flex-1">
+          <Outlet />
+        </main>
+        <AboutThisTool />
+      </div>
+    </LangProvider>
   );
 }

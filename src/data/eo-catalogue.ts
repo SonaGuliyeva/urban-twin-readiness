@@ -28,6 +28,8 @@ export interface EOMission {
   swath: string;
   revisit: string;
   access: "Free" | "Commercial" | "Varies";
+  /** Detail of the thermal sensor, shown for heat datasets when it differs from `resolution`. */
+  thermalResolution?: string;
   accessNote?: string;
   uses: Topic[];
   /** Strings that identify the mission in the tool's example sources. */
@@ -86,6 +88,7 @@ export const EO_MISSIONS: EOMission[] = [
     status: "Operational",
     launch: "2016",
     resolution: "300 m (OLCI); 500–1,000 m (SLSTR)",
+    thermalResolution: "1,000 m",
     swath: "1,270 km (OLCI); 1,675 km (SLSTR)",
     revisit: "2 days (OLCI); 1.7 days (SLSTR)",
     access: "Free",
@@ -118,6 +121,7 @@ export const EO_MISSIONS: EOMission[] = [
     status: "Operational",
     launch: "2013",
     resolution: "15–30 m (OLI); 100 m (TIRS)",
+    thermalResolution: "100 m",
     swath: "185 km",
     revisit: "16 days per satellite",
     access: "Free",
@@ -134,6 +138,7 @@ export const EO_MISSIONS: EOMission[] = [
     status: "Operational",
     launch: "1999",
     resolution: "250–1,000 m",
+    thermalResolution: "1,000 m",
     swath: "2,230 km",
     revisit: "2 days",
     access: "Free",

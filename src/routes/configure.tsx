@@ -19,6 +19,7 @@ import {
   type StartKey,
   type StatusMap,
 } from "@/components/results/readiness";
+import { useT } from "@/i18n";
 
 export const Route = createFileRoute("/configure")({
   head: () => ({
@@ -39,6 +40,7 @@ export const Route = createFileRoute("/configure")({
 
 function ConfigurePage() {
   const navigate = useNavigate();
+  const { t, tr, lang } = useT();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [start, setStart] = useState<StartKey>("status");
   const [status, setStatus] = useState<StatusMap>({});
@@ -88,6 +90,7 @@ function ConfigurePage() {
     setPrefilled(true);
     setStatus(prefillFor(start, pool));
   }
+  // English title as the grouping key, so rows merge the same way in every language
   const titleOf = (n: string) => PLAIN_DATASETS[n]?.title ?? n;
   // Rows: one per plain-language title (two datasets can describe the same thing)
   const rows = useMemo(() => {
@@ -123,7 +126,8 @@ function ConfigurePage() {
         city: city.trim() || undefined,
         budget: budget || undefined,
         spend: budget ? spend : undefined,
-        area: budget && Number(area) > 0 ? Number(area) : undefined,
+        area: Number(area) > 0 ? Number(area) : undefined,
+        lang: lang === "it" ? "it" : undefined,
       },
     });
   };
@@ -131,27 +135,41 @@ function ConfigurePage() {
   return (
     <div className="mx-auto max-w-6xl px-6 py-14">
       <header className="mb-10">
-        <p className="text-xs font-semibold text-muted-foreground">Configurator</p>
-        <h1 className="mt-2 text-4xl text-foreground sm:text-5xl">Define your assessment</h1>
+        <p className="text-xs font-semibold text-muted-foreground">
+          {t("Configurator", "Configuratore")}
+        </p>
+        <h1 className="mt-2 text-4xl text-foreground sm:text-5xl">
+          {t("Define your assessment", "Imposta la valutazione")}
+        </h1>
         <p className="mt-3 max-w-2xl text-base text-muted-foreground">
-          Choose your objectives, say where your city starts, and tell us which data you already
-          have. You get a readiness summary and a list of what to add first.
+          {t(
+            "Choose your objectives, say where your city starts, and tell us which data you already have. You get a one-page summary for decision-makers and a list of what to add first.",
+            "Scegli gli obiettivi, indica da dove parte la città e quali dati avete già. Riceverai una sintesi di una pagina per gli amministratori e l'elenco di che cosa aggiungere per primo.",
+          )}
         </p>
       </header>
 
       {/* Urban environmental objectives */}
       <section className="rounded-xl border border-border bg-card p-6 shadow-card sm:p-8">
         <div className="flex items-baseline justify-between">
-          <h2 className="font-serif text-2xl text-foreground">Urban environmental objectives</h2>
-          <span className="font-mono text-xs text-muted-foreground">{totalSelected} selected</span>
+          <h2 className="font-serif text-2xl text-foreground">
+            {t("Urban environmental objectives", "Obiettivi ambientali urbani")}
+          </h2>
+          <span className="font-mono text-xs text-muted-foreground">
+            {totalSelected} {t("selected", totalSelected === 1 ? "selezionato" : "selezionati")}
+          </span>
         </div>
         <p className="mt-2 text-sm text-muted-foreground">
-          Select the objectives that matter to your city. The first version covers the ones that can
-          be selected now.
+          {t(
+            "Select the objectives that matter to your city. The first version covers the ones that can be selected now.",
+            "Seleziona gli obiettivi importanti per la tua città. Questa prima versione copre quelli selezionabili ora.",
+          )}
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
-          Objectives aligned with EU and UN environmental policy (European Green Capital Award, SDG
-          11) and checked against city climate strategies.
+          {t(
+            "Objectives aligned with EU and UN environmental policy (European Green Capital Award, SDG 11) and checked against city climate strategies.",
+            "Obiettivi allineati alle politiche ambientali di UE e ONU (European Green Capital Award, SDG 11) e verificati sulle strategie climatiche delle città.",
+          )}
         </p>
 
         <div className="mt-6 space-y-6">
@@ -159,20 +177,20 @@ function ConfigurePage() {
             <details key={group.theme} className="group rounded-lg border border-border">
               <summary className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3">
                 <span className="min-w-0">
-                  <span className="text-sm font-semibold text-foreground">{group.theme}</span>
+                  <span className="text-sm font-semibold text-foreground">{tr(group.theme)}</span>
                   {group.blurb ? (
                     <span className="mt-0.5 block text-xs text-muted-foreground">
-                      {group.blurb}
+                      {tr(group.blurb)}
                     </span>
                   ) : null}
                 </span>
                 <span className="shrink-0 text-xs text-muted-foreground">
                   {group.objectives.filter((o) => selected.has(o.id)).length > 0
-                    ? `${group.objectives.filter((o) => selected.has(o.id)).length} selected · `
+                    ? `${group.objectives.filter((o) => selected.has(o.id)).length} ${t("selected", "selezionati")} · `
                     : ""}
                   {group.objectives.filter((o) => CORE_OBJECTIVE_IDS.includes(o.id)).length > 0
-                    ? `${group.objectives.filter((o) => CORE_OBJECTIVE_IDS.includes(o.id)).length} available now`
-                    : `${group.objectives.length} planned`}
+                    ? `${group.objectives.filter((o) => CORE_OBJECTIVE_IDS.includes(o.id)).length} ${t("available now", "disponibili ora")}`
+                    : `${group.objectives.length} ${t("planned", "in programma")}`}
                 </span>
               </summary>
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 px-4 pb-4">
@@ -186,7 +204,7 @@ function ConfigurePage() {
                       disabled={!available}
                       onClick={() => toggle(obj.id)}
                       aria-pressed={available ? active : undefined}
-                      title={obj.eoFit ? EO_FIT_LABEL[obj.eoFit] : undefined}
+                      title={obj.eoFit ? tr(EO_FIT_LABEL[obj.eoFit]) : undefined}
                       className={[
                         "flex items-start gap-3 rounded-md border px-4 py-3 text-left text-sm transition-all",
                         !available
@@ -220,10 +238,12 @@ function ConfigurePage() {
                         )}
                       </span>
                       <span className="leading-snug">
-                        {obj.label}
+                        {tr(obj.label)}
                         <span className="mt-0.5 block text-xs opacity-70">
-                          {obj.eoFit ? `Satellite contribution: ${EO_FIT_SHORT[obj.eoFit]}` : ""}
-                          {!available && (obj.eoFit ? " · Planned" : "Planned")}
+                          {obj.eoFit
+                            ? `${t("Satellite contribution", "Contributo satellitare")}: ${tr(EO_FIT_SHORT[obj.eoFit])}`
+                            : ""}
+                          {!available && (obj.eoFit ? " · " : "") + t("Planned", "In programma")}
                         </span>
                       </span>
                     </button>
@@ -235,17 +255,23 @@ function ConfigurePage() {
         </div>
 
         <p className="mt-6 text-xs text-muted-foreground">
-          Objectives marked Planned will be added in later versions. Objectives can be combined; the
-          data list merges them.
+          {t(
+            "Objectives marked Planned will be added in later versions. Objectives can be combined; the data list merges them.",
+            "Gli obiettivi «In programma» arriveranno nelle prossime versioni. Gli obiettivi si possono combinare: l'elenco dei dati li unisce.",
+          )}
         </p>
       </section>
 
       {/* Starting point */}
       <section className="mt-8 rounded-xl border border-border bg-card p-6 shadow-card sm:p-8">
-        <h2 className="font-serif text-2xl text-foreground">Where does your city start?</h2>
+        <h2 className="font-serif text-2xl text-foreground">
+          {t("Where does your city start?", "Da dove parte la tua città?")}
+        </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Pick the closest description of what you have today. It fills in the data list below, and
-          you can change any answer.
+          {t(
+            "Pick the closest description of what you have today: no twin yet, or one of five maturity levels. It fills in the data list below, and you can change any answer.",
+            "Scegli la descrizione più vicina a ciò che avete oggi: nessun gemello, oppure uno dei cinque livelli di maturità. Compila l'elenco dei dati qui sotto e ogni risposta si può cambiare.",
+          )}
         </p>
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {START_OPTIONS.map((o) => {
@@ -263,8 +289,8 @@ function ConfigurePage() {
                     : "border-border bg-surface-elevated hover:border-primary/40 hover:bg-muted",
                 ].join(" ")}
               >
-                <span className="font-serif text-lg text-foreground">{o.title}</span>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{o.desc}</p>
+                <span className="font-serif text-lg text-foreground">{tr(o.title)}</span>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{tr(o.desc)}</p>
               </button>
             );
           })}
@@ -273,29 +299,38 @@ function ConfigurePage() {
 
       {/* Budget */}
       <section className="mt-8 rounded-xl border border-border bg-card p-6 shadow-card sm:p-8">
-        <h2 className="font-serif text-2xl text-foreground">Can the city invest in data?</h2>
+        <h2 className="font-serif text-2xl text-foreground">
+          {t("Can the city invest in data?", "La città può investire in dati?")}
+        </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Free, open satellite data are always included. If the city has a budget, the profile also
-          suggests commercial imagery where it improves on the open data: finer detail, images on
-          request or all-weather radar.
+          {t(
+            "Free, open satellite data are always included. If the city has a budget, the profile also suggests commercial imagery where it improves on the open data: finer detail, images on request or all-weather radar.",
+            "I dati satellitari gratuiti e aperti sono sempre inclusi. Se la città ha un budget, il profilo suggerisce anche immagini commerciali dove migliorano i dati aperti: più dettaglio, immagini su richiesta o radar con qualsiasi tempo.",
+          )}
         </p>
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           {[
             {
               on: false,
-              title: "Open data only",
-              desc: "Use freely available satellite data. No spending required.",
+              title: t("Open data only", "Solo dati aperti"),
+              desc: t(
+                "Use freely available satellite data. No spending required.",
+                "Usa i dati satellitari gratuiti. Nessuna spesa necessaria.",
+              ),
             },
             {
               on: true,
-              title: "Budget for commercial data",
-              desc: "Also include paid imagery with finer detail or taken on request, where it helps.",
+              title: t("Budget for commercial data", "Budget per dati commerciali"),
+              desc: t(
+                "Also include paid imagery with finer detail or taken on request, where it helps.",
+                "Includi anche immagini a pagamento più dettagliate o riprese su richiesta, dove servono.",
+              ),
             },
           ].map((o) => {
             const active = budget === o.on;
             return (
               <button
-                key={o.title}
+                key={String(o.on)}
                 type="button"
                 onClick={() => setBudget(o.on)}
                 aria-pressed={active}
@@ -316,13 +351,22 @@ function ConfigurePage() {
         {budget && (
           <div className="mt-6 border-t border-border pt-6">
             <h3 className="font-serif text-lg text-foreground">
-              Roughly how much could the city spend on data each year?
+              {t(
+                "Roughly how much could the city spend on data each year?",
+                "Quanto potrebbe spendere la città in dati ogni anno, all'incirca?",
+              )}
             </h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              Used only to compare with indicative prices of commercial imagery. Prices are given
-              per km², so the area to cover matters as much as the budget.
+              {t(
+                "Used only to compare with indicative prices of commercial imagery. Prices are given per km², so the area to cover matters as much as the budget.",
+                "Serve solo per il confronto con i prezzi indicativi delle immagini commerciali. I prezzi sono al km², quindi l'area da coprire conta quanto il budget.",
+              )}
             </p>
-            <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Yearly budget">
+            <div
+              className="mt-4 flex flex-wrap gap-2"
+              role="group"
+              aria-label={t("Yearly budget", "Budget annuale")}
+            >
               {SPEND_LEVELS.map((l) => {
                 const active = spend === l.id;
                 return (
@@ -337,49 +381,73 @@ function ConfigurePage() {
                         : "border-border bg-surface-elevated text-foreground hover:bg-muted"
                     }`}
                   >
-                    {l.label}
+                    {tr(l.label)}
                   </button>
                 );
               })}
             </div>
-            <label className="mt-5 block max-w-sm">
-              <span className="text-sm font-medium text-foreground">
-                Area to cover, in km² <span className="font-normal text-muted-foreground">(optional)</span>
-              </span>
-              <input
-                type="number"
-                min={1}
-                inputMode="decimal"
-                value={area}
-                onChange={(e) => setArea(e.target.value)}
-                placeholder="for example the whole city or a pilot district"
-                className="mt-1.5 w-full rounded-md border border-border bg-surface-elevated px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-              />
-            </label>
           </div>
         )}
+      </section>
+
+      {/* Area: used for the cost estimate, with or without a budget */}
+      <section className="mt-8 rounded-xl border border-border bg-card p-6 shadow-card sm:p-8">
+        <label className="block max-w-md">
+          <span className="font-serif text-2xl text-foreground">
+            {t("Area to cover, in km²", "Area da coprire, in km²")}{" "}
+            <span className="font-sans text-sm text-muted-foreground">
+              ({t("optional", "facoltativo")})
+            </span>
+          </span>
+          <span className="mt-2 block text-sm text-muted-foreground">
+            {t(
+              "The whole city or a pilot district. Used for the indicative cost in the summary.",
+              "L'intera città o un quartiere pilota. Serve per il costo indicativo nella sintesi.",
+            )}
+          </span>
+          <input
+            type="number"
+            min={1}
+            inputMode="decimal"
+            value={area}
+            onChange={(e) => setArea(e.target.value)}
+            placeholder={t("for example 130", "per esempio 130")}
+            className="mt-3 w-full rounded-md border border-border bg-surface-elevated px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+          />
+        </label>
       </section>
 
       {/* Data checklist */}
       <details className="group mt-8 rounded-xl border border-border bg-card p-6 shadow-card sm:p-8">
         <summary className="cursor-pointer list-none">
           <span className="font-serif text-2xl text-foreground">
-            Optional: mark the data you already have
+            {t(
+              "Optional: mark the data you already have",
+              "Facoltativo: segna i dati che avete già",
+            )}
           </span>
           <span className="mt-1 block text-sm text-muted-foreground">
-            Skip this if you are not sure. You still get the minimum satellite data to start with.
+            {t(
+              "Skip this if you are not sure. You still get the minimum satellite data to start with.",
+              "Salta questo passo se non sei sicuro. Riceverai comunque i dati satellitari minimi per partire.",
+            )}
           </span>
         </summary>
         <div className="mt-6">
           {pool.length === 0 ? (
             <p className="mt-2 text-sm text-muted-foreground">
-              Choose at least one objective above and the data list appears here.
+              {t(
+                "Choose at least one objective above and the data list appears here.",
+                "Scegli almeno un obiettivo qui sopra e l'elenco dei dati comparirà qui.",
+              )}
             </p>
           ) : (
             <>
               <p className="mt-2 text-sm text-muted-foreground">
-                For each item: is it already in your digital twin, do you have it but not in the
-                twin, or do you not have it? Leave an item blank if you are not sure.
+                {t(
+                  "For each item: is it already in your digital twin, do you have it but not in the twin, or do you not have it? Leave an item blank if you are not sure.",
+                  "Per ogni voce: è già nel gemello digitale, lo avete ma non nel gemello, o non lo avete? Lascia vuota la voce se non sei sicuro.",
+                )}
               </p>
               <ul className="mt-6 divide-y divide-border">
                 {rows.map((d) => {
@@ -392,30 +460,30 @@ function ConfigurePage() {
                     >
                       <div>
                         <p className="font-medium text-foreground">
-                          {plain ? plain.title : d.name}
+                          {plain ? tr(plain.title) : d.name}
                         </p>
                         <p className="mt-0.5 text-sm text-muted-foreground">
-                          {plain?.what}
+                          {tr(plain?.what)}
                           {d.priority === "essential" && (
                             <span className="ml-2 text-xs font-semibold text-essential">
-                              Must have
+                              {t("Must have", "Indispensabile")}
                             </span>
                           )}
                           {d.source === "satellite" && d.cost !== "commercial" && (
                             <span className="ml-2 text-xs font-semibold text-eo">
-                              Free satellite data
+                              {t("Free satellite data", "Dato satellitare gratuito")}
                             </span>
                           )}
                           {d.cost === "commercial" && (
                             <span className="ml-2 text-xs font-semibold text-amber-700">
-                              Commercial
+                              {t("Commercial", "Commerciale")}
                             </span>
                           )}
                         </p>
                       </div>
                       <div
                         role="group"
-                        aria-label={`Status of ${d.name}`}
+                        aria-label={`${t("Status of", "Stato di")} ${plain ? tr(plain.title) : d.name}`}
                         className="grid min-w-[17rem] grid-cols-3 overflow-hidden rounded-md border border-border text-xs"
                       >
                         {STATUS_OPTIONS.map((o) => {
@@ -430,14 +498,14 @@ function ConfigurePage() {
                             <button
                               key={o.id}
                               type="button"
-                              title={o.long}
+                              title={tr(o.long)}
                               aria-pressed={active}
                               onClick={() => setOne(d.name, active ? undefined : o.id)}
                               className={`px-2 py-2 ${o.id !== "have" ? "border-l border-border" : ""} ${
                                 active ? on : "bg-card text-muted-foreground hover:bg-muted"
                               }`}
                             >
-                              {o.short}
+                              {tr(o.short)}
                             </button>
                           );
                         })}
@@ -456,17 +524,23 @@ function ConfigurePage() {
         <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
           <div>
             <label htmlFor="city" className="font-serif text-2xl text-foreground">
-              City name <span className="text-sm font-sans text-muted-foreground">(optional)</span>
+              {t("City name", "Nome della città")}{" "}
+              <span className="text-sm font-sans text-muted-foreground">
+                ({t("optional", "facoltativo")})
+              </span>
             </label>
             <p className="mt-2 text-sm text-muted-foreground">
-              Used only to label the generated profile. No data are stored.
+              {t(
+                "Used only to label the generated profile. No data are stored.",
+                "Serve solo a intitolare il profilo. Nessun dato viene salvato.",
+              )}
             </p>
             <input
               id="city"
               type="text"
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              placeholder="e.g. Bologna, Lisbon, Helsinki"
+              placeholder={t("e.g. Bologna, Lisbon, Helsinki", "es. Bologna, Modena, Lecce")}
               className="mt-4 w-full rounded-md border border-input bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/40"
             />
           </div>
@@ -476,7 +550,7 @@ function ConfigurePage() {
             disabled={!canSubmit}
             className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-primary px-8 text-sm font-medium text-primary-foreground shadow-card transition-all hover:bg-primary/90 hover:shadow-elevated disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
           >
-            See your readiness
+            {t("See your readiness", "Vedi il risultato")}
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -490,7 +564,10 @@ function ConfigurePage() {
         </div>
         {!canSubmit && (
           <p className="mt-4 text-xs text-muted-foreground">
-            Select at least one environmental objective to continue.
+            {t(
+              "Select at least one environmental objective to continue.",
+              "Seleziona almeno un obiettivo ambientale per continuare.",
+            )}
           </p>
         )}
       </section>

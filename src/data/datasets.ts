@@ -128,7 +128,7 @@ const DATASETS_BY_OBJECTIVE: Record<string, Dataset[]> = {
       "Bare-earth terrain model driving 1D/2D hydraulic and inundation models. LiDAR-derived DTMs significantly improve depth and extent accuracy.",
       "satellite",
       "essential",
-      ["Copernicus DEM (GLO-30 / EEA-10)", "National LiDAR DTMs", "ICESat-2", "SWOT"],
+      ["Copernicus DEM (GLO-30 / EEA-10)", "National LiDAR DTMs", "ICESat-2"],
       {
         provider: "ESA / National mapping agencies",
         resolution: "1–30 m, episodic updates",

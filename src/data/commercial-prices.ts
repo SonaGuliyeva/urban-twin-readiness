@@ -159,12 +159,13 @@ export function budgetFit(cost: number, spend: SpendId): "fits" | "maybe" | "bey
   return "beyond";
 }
 
-export function money(v: number, c: Currency) {
+export function money(v: number, c: Currency, locale = "en-GB") {
   const n =
     v >= 100
-      ? Math.round(v).toLocaleString("en-GB")
+      ? Math.round(v).toLocaleString(locale)
       : Number.isInteger(v)
         ? String(v)
-        : v.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        : v.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (locale.startsWith("it")) return c === "€" ? `${n} €` : `${n} US$`;
   return c === "€" ? `€${n}` : `US$${n}`;
 }

@@ -25,7 +25,7 @@ import type { PolicyObjective, EoFit } from "@/data/types";
 export const POLICY_THEMES: { theme: string; blurb?: string; objectives: PolicyObjective[] }[] = [
   {
     theme: "Climate & hazards",
-    blurb: "Floods and droughts: the focus of the current version.",
+    blurb: "Floods, droughts and urban heat: the focus of the current version.",
     objectives: [
       {
         id: "flood-risk",

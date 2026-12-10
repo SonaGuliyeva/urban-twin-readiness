@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { useT } from "@/i18n";
 
 /** A priority group in the list of data to add: open or folded, always shown when printing. */
 export function Tier({
@@ -17,6 +18,7 @@ export function Tier({
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(defaultOpen);
+  const { t } = useT();
   if (count === 0) return null;
   return (
     <div className="mt-6 overflow-hidden rounded-lg border border-border first:mt-5 print:mt-3 print:border-0">
@@ -40,7 +42,7 @@ export function Tier({
         <span className="min-w-0 flex-1">
           <span className="font-serif text-lg text-foreground">{title}</span>
           <span className="block text-sm text-muted-foreground sm:ml-2 sm:inline">
-            {count} dataset{count === 1 ? "" : "s"}, {hint}
+            {count} {count === 1 ? t("dataset", "dato") : t("datasets", "dati")}, {hint}
           </span>
         </span>
         <svg

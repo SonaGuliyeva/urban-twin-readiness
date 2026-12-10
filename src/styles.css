@@ -51,10 +51,10 @@
   --radius: 0.5rem;
 
   /* Palette of thesis Figure 1-1: navy (climate), blue (floods), orange (droughts), crimson (heat), grey (cities) */
-  --background: #F8FAFC;
+  --background: #f8fafc;
   --foreground: oklch(0.22 0.02 230);
 
-  --surface: #EEF0F2;
+  --surface: #eef0f2;
   --surface-elevated: oklch(1 0 0);
 
   --card: oklch(1 0 0);
@@ -62,16 +62,16 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.22 0.02 230);
 
-  --primary: #0A7F86;
+  --primary: #0a7f86;
   --primary-foreground: oklch(0.985 0.005 95);
 
-  --secondary: #EBF6FA;
-  --secondary-foreground: #0A5F65;
+  --secondary: #ebf6fa;
+  --secondary-foreground: #0a5f65;
 
-  --muted: #EEF0F2;
+  --muted: #eef0f2;
   --muted-foreground: oklch(0.48 0.02 220);
 
-  --accent: #028FBE;
+  --accent: #028fbe;
   --accent-foreground: oklch(0.99 0.005 95);
 
   --destructive: oklch(0.55 0.18 28);
@@ -79,23 +79,23 @@
 
   --border: oklch(0.89 0.012 220);
   --input: oklch(0.92 0.01 220);
-  --ring: #028FBE;
+  --ring: #028fbe;
 
   /* Priority semantic colors */
-  --essential: #C0384B;
-  --recommended: #D96F00;
+  --essential: #c0384b;
+  --recommended: #d96f00;
   --optional: oklch(0.5 0.05 220);
 
   /* Earth observation accent */
-  --eo: #0B6F99;
+  --eo: #0b6f99;
 
-  --flood: #028FBE;
-  --flood-tint: #EBF6FA;
-  --drought: #EF7B00;
-  --drought-tint: #FDF4E8;
+  --flood: #028fbe;
+  --flood-tint: #ebf6fa;
+  --drought: #ef7b00;
+  --drought-tint: #fdf4e8;
 
-  --gradient-hero: linear-gradient(180deg, #F8FAFC 0%, #EBF6FA 100%);
-  --gradient-accent: linear-gradient(135deg, #0A7F86, #2CC4BD);
+  --gradient-hero: linear-gradient(180deg, #f8fafc 0%, #ebf6fa 100%);
+  --gradient-accent: linear-gradient(135deg, #0a7f86, #2cc4bd);
   --shadow-card: 0 1px 2px oklch(0.22 0.02 230 / 0.04), 0 4px 16px oklch(0.22 0.02 230 / 0.05);
   --shadow-elevated: 0 8px 32px oklch(0.22 0.02 230 / 0.08);
 }
@@ -109,19 +109,19 @@
   --card-foreground: oklch(0.96 0.005 95);
   --popover: oklch(0.22 0.018 230);
   --popover-foreground: oklch(0.96 0.005 95);
-  --primary: #5CD1CB;
+  --primary: #5cd1cb;
   --primary-foreground: oklch(0.18 0.015 230);
   --secondary: oklch(0.28 0.025 215);
   --secondary-foreground: oklch(0.96 0.005 95);
   --muted: oklch(0.26 0.02 220);
   --muted-foreground: oklch(0.7 0.02 220);
-  --accent: #3CB4E0;
+  --accent: #3cb4e0;
   --accent-foreground: oklch(0.18 0.015 230);
   --destructive: oklch(0.65 0.18 28);
   --destructive-foreground: oklch(0.99 0 0);
   --border: oklch(0.32 0.02 225);
   --input: oklch(0.3 0.02 225);
-  --ring: #3CB4E0;
+  --ring: #3cb4e0;
 }
 
 @layer base {
@@ -138,9 +138,12 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    }
+  }
 
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     font-family: var(--font-serif);
     letter-spacing: -0.015em;
     font-weight: 450;
@@ -171,6 +174,11 @@
 }
 
 @media print {
+  /* "Print summary" prints only the one-page summary for decision-makers */
+  body.print-summary-only .print-rest {
+    display: none !important;
+  }
+
   /* Print a clean document: no chrome, no shadows, no decorative background */
   header:has(nav),
   nav[aria-label="Sections in this profile"],

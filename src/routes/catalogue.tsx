@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useT } from "@/i18n";
 import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import { CollapsibleSection } from "@/components/common/collapsible-section";
 import { COMPENDIUM, EO_MISSIONS, type EOMission, type Topic } from "@/data/eo-catalogue";
@@ -68,6 +69,7 @@ function groupHint(missions: EOMission[]) {
 }
 
 function CataloguePage() {
+  const { t, lang } = useT();
   const { hash } = useLocation();
   const [topic, setTopic] = useState<Topic | "All">("All");
 
@@ -76,11 +78,11 @@ function CataloguePage() {
   useEffect(() => {
     if (!hash) return;
     setTopic("All");
-    const t = window.setTimeout(
+    const timer = window.setTimeout(
       () => document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "center" }),
       80,
     );
-    return () => window.clearTimeout(t);
+    return () => window.clearTimeout(timer);
   }, [hash]);
 
   const groups = useMemo(
@@ -97,15 +99,23 @@ function CataloguePage() {
   return (
     <div className="mx-auto max-w-6xl px-6 py-14">
       <header className="max-w-3xl">
-        <p className="text-xs font-semibold text-muted-foreground">Satellite catalogue</p>
+        <p className="text-xs font-semibold text-muted-foreground">
+          {t("Satellite catalogue", "Catalogo dei satelliti")}
+        </p>
         <h1 className="mt-2 text-4xl text-foreground sm:text-5xl">
-          The satellites behind the data
+          {t("The satellites behind the data", "I satelliti dietro i dati")}
         </h1>
         <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-          The missions that provide the satellite data this tool recommends. For each one: how much
-          detail it sees, how wide a strip it covers, how often it passes over the same place, and
-          whether the data are free.
+          {t(
+            "The missions that provide the satellite data this tool recommends. For each one: how much detail it sees, how wide a strip it covers, how often it passes over the same place, and whether the data are free.",
+            "Le missioni che forniscono i dati satellitari consigliati dallo strumento. Per ciascuna: quanto dettaglio vede, quanto è larga la fascia ripresa, ogni quanto passa sullo stesso luogo e se i dati sono gratuiti.",
+          )}
         </p>
+        {lang === "it" && (
+          <p className="mt-4 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
+            Le schede tecniche dei satelliti sono per ora disponibili solo in inglese.
+          </p>
+        )}
       </header>
 
       <dl className="mt-8 grid gap-3 sm:grid-cols-3">
