@@ -33,7 +33,7 @@ import { AIRBORNE, SPEND_LEVELS, type SpendId } from "@/data/commercial-prices";
 import { PriceBlock } from "@/components/results/price-block";
 import { DataRow, MissionList } from "@/components/results/data-row";
 import { DecisionSummary } from "@/components/results/decision-summary";
-import { estimatePilot } from "@/data/cost-model";
+import { commercialCoverageEur } from "@/data/cost-model";
 import { FUNDING_OPTIONS } from "@/data/funding";
 import { CONTACT_EMAIL } from "@/data/contact";
 import { useT } from "@/i18n";
@@ -312,12 +312,12 @@ function ResultsPage() {
   // ---- Summary for decision-makers ----
   const essentialToAdd = toAdd.filter((d) => d.rank === 0);
   const essentialHeldNotIn = essentialToAdd.filter(isPartial);
-  const estimate = estimatePilot({
-    newDatasets: essentialToAdd.length - essentialHeldNotIn.length,
-    heldDatasets: essentialHeldNotIn.length,
-    commercialNames: budget ? commercialDatasets.map((d) => d.name) : [],
-    areaKm2: area,
-  });
+  const commercialEur = budget
+    ? commercialCoverageEur(
+        commercialDatasets.map((d) => d.name),
+        area,
+      )
+    : undefined;
   const needLocal = selected.filter((o) => o.eoFit === "partial" || o.eoFit === "indirect");
   const findings = [
     answered
@@ -326,18 +326,38 @@ function ResultsPage() {
             "All essential satellite data for your objectives are already in your twin.",
             "Tutti i dati satellitari essenziali per i vostri obiettivi sono già nel gemello.",
           )
-        : t(
-            `${essentialNotIn.length} of the ${essentialEO.length} essential open satellite datasets for your objectives are not yet in your twin.`,
-            `${essentialNotIn.length} dei ${essentialEO.length} dati satellitari aperti essenziali per i vostri obiettivi non sono ancora nel gemello.`,
+        : essentialNotIn.length === essentialEO.length
+          ? essentialEO.length === 1
+            ? t(
+                "The essential open satellite dataset for your objectives is not yet in your twin.",
+                "Il dato satellitare aperto essenziale per i vostri obiettivi non è ancora nel gemello.",
+              )
+            : t(
+                `None of the ${essentialEO.length} essential open satellite datasets for your objectives is in your twin yet.`,
+                `Nessuno dei ${essentialEO.length} dati satellitari aperti essenziali per i vostri obiettivi è ancora nel gemello.`,
+              )
+          : t(
+              `${essentialNotIn.length} of the ${essentialEO.length} essential open satellite datasets for your objectives ${essentialNotIn.length === 1 ? "is" : "are"} not yet in your twin.`,
+              `${essentialNotIn.length} dei ${essentialEO.length} dati satellitari aperti essenziali per i vostri obiettivi ${essentialNotIn.length === 1 ? "non è" : "non sono"} ancora nel gemello.`,
+            )
+      : essentialEO.length === 1
+        ? t(
+            "One essential open satellite dataset serves your objectives.",
+            "Un dato satellitare aperto essenziale serve ai vostri obiettivi.",
           )
+        : t(
+            `${essentialEO.length} essential open satellite datasets serve your objectives.`,
+            `${essentialEO.length} dati satellitari aperti essenziali servono ai vostri obiettivi.`,
+          ),
+    essentialEO.length === 1
+      ? t(
+          "It is free (Copernicus, NASA or USGS). The main effort is staff time and skills, not data.",
+          "È gratuito (Copernicus, NASA o USGS). L'impegno principale è il tempo e le competenze del personale, non i dati.",
+        )
       : t(
-          `${essentialEO.length} essential open satellite datasets serve your objectives.`,
-          `${essentialEO.length} dati satellitari aperti essenziali servono ai vostri obiettivi.`,
+          "All of them are free (Copernicus, NASA and USGS). The main effort is staff time and skills, not data.",
+          "Sono tutti gratuiti (Copernicus, NASA e USGS). L'impegno principale è il tempo e le competenze del personale, non i dati.",
         ),
-    t(
-      "All of them are free (Copernicus, NASA and USGS). The main cost is staff time and skills, not data.",
-      "Sono tutti gratuiti (Copernicus, NASA e USGS). Il costo principale è il tempo e le competenze del personale, non i dati.",
-    ),
     essentialHeldNotIn.length > 0
       ? t(
           `You already hold ${essentialHeldNotIn.length} of them outside the twin: linking them is the quickest win.`,
@@ -452,7 +472,7 @@ function ResultsPage() {
         city={city}
         findings={findings}
         steps={steps}
-        estimate={estimate}
+        commercialEur={commercialEur}
         area={area}
         hasBudget={budget}
         profileUrl={profileUrl}

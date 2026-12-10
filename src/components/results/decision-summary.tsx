@@ -1,17 +1,17 @@
 import { useT } from "@/i18n";
-import { COST_ASSUMPTIONS, roundCost, type PilotEstimate } from "@/data/cost-model";
+import { EVIDENCE, USD_TO_EUR, roundCost } from "@/data/cost-model";
 import { mailto } from "@/data/contact";
 
 /**
  * One-page summary for decision-makers, at the top of the profile: three findings, three first
- * steps, an indicative first-year cost with the people and time it needs, and how to go on.
+ * steps, the cost of the data, what usually holds cities back, and how to go on.
  * It is the part a mayor or a council reads; the technical lists follow below.
  */
 export function DecisionSummary({
   city,
   findings,
   steps,
-  estimate,
+  commercialEur,
   area,
   hasBudget,
   profileUrl,
@@ -19,16 +19,18 @@ export function DecisionSummary({
   city?: string;
   findings: string[];
   steps: string[];
-  estimate: PilotEstimate;
+  commercialEur?: number;
   area?: number;
   hasBudget: boolean;
   profileUrl: string;
 }) {
   const { t, num } = useT();
-  const eur = (v: number) => `€ ${num(roundCost(v))}`;
-  const low = estimate.staffCostEur;
-  const high = low + (estimate.commercialEur ?? 0);
-  const a = COST_ASSUMPTIONS;
+  // "always": Italian otherwise writes 7700 without the thousands separator
+  const eur = (v: number) =>
+    `€ ${num(roundCost(v), { useGrouping: "always" } as unknown as Intl.NumberFormatOptions)}`;
+  const eu = EVIDENCE.europe;
+  const itl = EVIDENCE.italy;
+  const src = "text-primary underline-offset-2 hover:underline";
 
   const subject = t(
     `Digital twin pilot${city ? ` for ${city}` : ""}: UrbanTwinReadiness`,
@@ -77,71 +79,73 @@ export function DecisionSummary({
       <div className="mt-6 grid gap-3 sm:grid-cols-3 print:mt-3">
         <div className="rounded-lg bg-muted/50 p-4 print:border print:border-black/20 print:p-2">
           <p className="text-xs text-muted-foreground">
-            {t("Indicative cost of a pilot, first year", "Costo indicativo del pilota, primo anno")}
+            {t("Cost of the essential satellite data", "Costo dei dati satellitari essenziali")}
           </p>
-          <p className="mt-1 font-serif text-2xl leading-tight text-foreground tabular-nums">
-            <span className="whitespace-nowrap">{eur(low)}</span>
-            {estimate.commercialEur ? (
-              <>
-                {" – "}
-                <span className="whitespace-nowrap">{eur(high)}</span>
-              </>
-            ) : null}
-          </p>
+          <p className="mt-1 font-serif text-2xl leading-tight text-foreground tabular-nums">€ 0</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            {estimate.commercialEur
+            {t(
+              "All essential datasets are open and free (Copernicus, NASA, USGS).",
+              "Tutti i dati essenziali sono aperti e gratuiti (Copernicus, NASA, USGS).",
+            )}
+            {commercialEur
               ? t(
-                  "Open data only, up to one coverage of your area with each commercial product.",
-                  "Solo dati aperti, fino a una copertura della vostra area con ciascun prodotto commerciale.",
+                  ` Optional commercial imagery: about ${eur(commercialEur)} for one coverage of your ${num(area!)} km², at list prices.`,
+                  ` Immagini commerciali facoltative: circa ${eur(commercialEur)} per una copertura dei vostri ${num(area!)} km², a prezzi di listino.`,
                 )
               : hasBudget && !area
                 ? t(
-                    "Open data only. Enter the area to cover in the configurator to add commercial imagery.",
-                    "Solo dati aperti. Inserisci l'area da coprire nel configuratore per aggiungere le immagini commerciali.",
+                    " Enter the area to cover in the configurator to price commercial imagery.",
+                    " Inserisci l'area da coprire nel configuratore per stimare le immagini commerciali.",
                   )
-                : t(
-                    "Staff time only: the open satellite data are free.",
-                    "Solo tempo del personale: i dati satellitari aperti sono gratuiti.",
-                  )}
+                : ""}
           </p>
         </div>
         <div className="rounded-lg bg-muted/50 p-4 print:border print:border-black/20 print:p-2">
-          <p className="text-xs text-muted-foreground">{t("People", "Persone")}</p>
+          <p className="text-xs text-muted-foreground">
+            {t("What usually holds cities back", "Che cosa frena di solito le città")}
+          </p>
           <p className="mt-1 font-serif text-2xl leading-tight text-foreground tabular-nums">
-            {t(
-              `1 person at ${Math.round(a.staffShare * 100)}%`,
-              `1 persona al ${Math.round(a.staffShare * 100)}%`,
-            )}
+            {t("Skills, not data", "Competenze, non dati")}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {t(
-              `About ${estimate.personDays} person-days of a GIS analyst or an external specialist.`,
-              `Circa ${estimate.personDays} giornate-persona di un analista GIS o di uno specialista esterno.`,
-            )}
+              `${eu.skillsPct}% of European local authorities surveyed name the lack of skilled staff as a main barrier to using satellite data, ${eu.budgetPct}% a limited budget`,
+              `Il ${eu.skillsPct}% degli enti locali europei intervistati indica la mancanza di personale qualificato come ostacolo principale all'uso dei dati satellitari, il ${eu.budgetPct}% il budget limitato`,
+            )}{" "}
+            (
+            <a href={eu.url} target="_blank" rel="noreferrer" className={src}>
+              {eu.cite}
+            </a>
+            ).
           </p>
         </div>
         <div className="rounded-lg bg-muted/50 p-4 print:border print:border-black/20 print:p-2">
-          <p className="text-xs text-muted-foreground">{t("Time", "Tempi")}</p>
+          <p className="text-xs text-muted-foreground">
+            {t("Who does the work", "Chi fa il lavoro")}
+          </p>
           <p className="mt-1 font-serif text-2xl leading-tight text-foreground tabular-nums">
-            {t(`About ${estimate.months} months`, `Circa ${estimate.months} mesi`)}
+            {t("Often a partner", "Spesso un partner")}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {t(
-              "For a pilot on one district and the essential data.",
-              "Per un pilota su un quartiere con i dati essenziali.",
-            )}
+              `In Italy, ${itl.municipalitiesOutsourcePct}% of municipalities and metropolitan cities that use satellite data have it processed by companies or research centres, and ${itl.untrainedPct}% of respondents say staff are not adequately trained`,
+              `In Italia il ${itl.municipalitiesOutsourcePct}% dei comuni e delle città metropolitane che usano dati satellitari li fa elaborare da aziende o centri di ricerca, e il ${itl.untrainedPct}% dei rispondenti dichiara personale non adeguatamente formato`,
+            )}{" "}
+            (
+            <a href={itl.url} target="_blank" rel="noreferrer" className={src}>
+              {itl.cite}
+            </a>
+            ).
           </p>
         </div>
       </div>
 
       <details className="mt-3 text-xs text-muted-foreground print:hidden">
-        <summary className="cursor-pointer">
-          {t("How the cost is estimated", "Come è stimato il costo")}
-        </summary>
+        <summary className="cursor-pointer">{t("About these figures", "Su queste cifre")}</summary>
         <p className="mt-2 max-w-3xl leading-relaxed">
           {t(
-            `A rule of thumb, not a quotation: ${a.setupDays} days to set up the project, ${a.daysPerNewDataset} days for each essential dataset the city does not have yet and ${a.daysPerHeldDataset} days to link one it already holds, at €${a.dayRateEur} per day. Commercial imagery: the cheapest option of each product for one coverage of the area, with US dollar prices converted at ${a.usdToEur}. Adapt the rates to your city; taxes, software and hardware are not included.`,
-            `Una stima di massima, non un preventivo: ${a.setupDays} giorni per avviare il progetto, ${a.daysPerNewDataset} giorni per ogni dato essenziale che la città non ha ancora e ${a.daysPerHeldDataset} giorni per collegarne uno già disponibile, a ${a.dayRateEur} € al giorno. Immagini commerciali: l'opzione più economica di ciascun prodotto per una copertura dell'area, con i prezzi in dollari convertiti a ${String(a.usdToEur).replace(".", ",")}. Adatta le tariffe alla tua città; IVA, software e hardware non sono inclusi.`,
+            `Data costs come from published list prices (commercial imagery: the cheapest option of each product for one coverage, US dollars converted at ${USD_TO_EUR}). Staff time and its cost are not estimated: no published benchmark for a city pilot exists yet, and the effort depends on the skills a city already has. Ask a provider for a quote based on this profile.`,
+            `I costi dei dati derivano da prezzi di listino pubblicati (immagini commerciali: l'opzione più economica di ciascun prodotto per una copertura, dollari convertiti a ${String(USD_TO_EUR).replace(".", ",")}). Il tempo del personale e il suo costo non sono stimati: non esiste ancora un riferimento pubblicato per un pilota cittadino, e l'impegno dipende dalle competenze già presenti. Chiedete un preventivo a un fornitore sulla base di questo profilo.`,
           )}
         </p>
       </details>

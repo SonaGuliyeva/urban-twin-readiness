@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2 (December 2026), evidence-based summary
+
+- The summary no longer estimates staff time, person-days, months or a staff cost: no published benchmark supports them. It now shows the cost of the essential data (€0, open data), the price of optional commercial imagery from list prices, and published survey results on what holds cities back (skills and budget) and who does the work (often a partner), with links to the studies.
+- Grammar of the findings fixed for one essential dataset ("1 of the 1 … are").
+
 ## 1.1.1 (December 2026), neutral branding
 
 - "Discuss a pilot with Politecnico di Torino" becomes "Request a pilot for your city"; the prefilled e-mail stays neutral.

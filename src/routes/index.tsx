@@ -91,8 +91,8 @@ function HomePage() {
               n: "3",
               t: t("Get your profile", "Ricevi il profilo"),
               d: t(
-                "A one-page summary for decision-makers with an indicative first-year cost, the satellite data to add first and where to get them, funding options and a step-by-step path.",
-                "Una sintesi di una pagina per gli amministratori con un costo indicativo per il primo anno, i dati satellitari da aggiungere per primi e dove trovarli, le possibili fonti di finanziamento e un percorso passo per passo.",
+                "A one-page summary for decision-makers with the cost of the data, the satellite data to add first and where to get them, funding options and a step-by-step path.",
+                "Una sintesi di una pagina per gli amministratori con il costo dei dati, i dati satellitari da aggiungere per primi e dove trovarli, le possibili fonti di finanziamento e un percorso passo per passo.",
               ),
             },
           ].map((s) => (
