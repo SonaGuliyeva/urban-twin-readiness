@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1 (December 2026), summary at the end
+
+- The summary for decision-makers is now a folded section at the end of the profile, after funding; "Print the one-page summary" still prints it on one page, unfolded.
+- Folded sections no longer print their one-line hint.
+- About › Research background: shorter wording, in all three languages.
+- Footer: "Developed by" instead of "Created by" (IT "Sviluppato da", FR "Développé par").
+
 ## 1.2.0 (December 2026), French
 
 - French interface: the switch is now EN | IT | FR, French browsers open in French, and `?lang=fr` in a link opens a page in French. Same coverage as Italian: home, configurator, profile, Turin example, footer and the top of About; the method sections of About, the satellite fact sheets and the 3D viewer labels stay in English.

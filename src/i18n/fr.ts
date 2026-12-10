@@ -58,7 +58,7 @@ export const FR: Record<string, string> = {
   Configurator: "Configurateur",
   Contact: "Contact",
   "Cost of the essential satellite data": "Coût des données satellitaires essentielles",
-  "Created by": "Créé par",
+  "Developed by": "Développé par",
   Data: "Donnée",
   "Data requirement profile": "Profil des besoins en données",
   "Decision-support prototype": "Prototype d'aide à la décision",
@@ -211,8 +211,8 @@ export const FR: Record<string, string> = {
     "Testez sur un quartier ou un ensemble d'objets avant d'étendre à toute la ville, pour en montrer la valeur, comme l'a fait Turin.",
   "The essential open satellite dataset for your objectives is not yet in your twin.":
     "La donnée satellitaire ouverte essentielle pour vos objectifs n'est pas encore dans votre jumeau.",
-  "The method comes from Sona Guliyeva's doctoral research at Politecnico di Torino, supervised by Prof. Piero Boccardo. The PhD is funded by the Italian National Recovery and Resilience Plan (PNRR), Mission 4, Component 1, Investment 3.4, under Ministerial Decree No. 118 of 2 March 2023 (NextGenerationEU).":
-    "La méthode est issue de la recherche doctorale de Sona Guliyeva au Politecnico di Torino, sous la direction du Prof. Piero Boccardo. Le doctorat est financé par le Plan national italien de relance et de résilience (PNRR), Mission 4, Composante 1, Investissement 3.4, au titre du décret ministériel n° 118 du 2 mars 2023 (NextGenerationEU).",
+  "Sona Guliyeva's doctoral research at Politecnico di Torino, supervised by Prof. Piero Boccardo. The PhD is funded by the Italian National Recovery and Resilience Plan (PNRR), Mission 4, Component 1, Investment 3.4, under Ministerial Decree No. 118 of 2 March 2023 (NextGenerationEU).":
+    "Recherche doctorale de Sona Guliyeva au Politecnico di Torino, sous la direction du Prof. Piero Boccardo. Le doctorat est financé par le Plan national italien de relance et de résilience (PNRR), Mission 4, Composante 1, Investissement 3.4, au titre du décret ministériel n° 118 du 2 mars 2023 (NextGenerationEU).",
   "The missions that provide the satellite data this tool recommends. For each one: how much detail it sees, how wide a strip it covers, how often it passes over the same place, and whether the data are free.":
     "Les missions qui fournissent les données satellitaires recommandées par l'outil. Pour chacune : le niveau de détail, la largeur de la bande couverte, la fréquence de passage au même endroit et la gratuité des données.",
   "The next step is the recommended data below.":
@@ -267,7 +267,7 @@ export const FR: Record<string, string> = {
   "Where several problems meet: candidates for acting first":
     "Là où plusieurs problèmes se cumulent : candidats pour agir en premier",
   "Where the funding can come from": "D'où peuvent venir les financements",
-  "Where the funding can come from ↓": "D'où peuvent venir les financements ↓",
+
   "Where to start": "Par où commencer",
   "Whether your city already has a digital twin or is only planning one, find out which data it needs, which of it you already have, and which you can get from satellites for urban environmental management.":
     "Que votre ville ait déjà un jumeau numérique ou qu'elle en prépare un, découvrez de quelles données elle a besoin, lesquelles vous avez déjà et lesquelles les satellites peuvent fournir pour la gestion environnementale urbaine.",

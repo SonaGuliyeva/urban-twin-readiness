@@ -140,8 +140,8 @@ function AboutPage() {
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-foreground/85">
           {t(
-            "The method comes from Sona Guliyeva's doctoral research at Politecnico di Torino, supervised by Prof. Piero Boccardo. The PhD is funded by the Italian National Recovery and Resilience Plan (PNRR), Mission 4, Component 1, Investment 3.4, under Ministerial Decree No. 118 of 2 March 2023 (NextGenerationEU).",
-            "Il metodo nasce dalla ricerca di dottorato di Sona Guliyeva al Politecnico di Torino, con la supervisione del Prof. Piero Boccardo. Il dottorato è finanziato dal Piano Nazionale di Ripresa e Resilienza (PNRR), Missione 4, Componente 1, Investimento 3.4, ai sensi del D.M. n. 118 del 2 marzo 2023 (NextGenerationEU).",
+            "Sona Guliyeva's doctoral research at Politecnico di Torino, supervised by Prof. Piero Boccardo. The PhD is funded by the Italian National Recovery and Resilience Plan (PNRR), Mission 4, Component 1, Investment 3.4, under Ministerial Decree No. 118 of 2 March 2023 (NextGenerationEU).",
+            "Ricerca di dottorato di Sona Guliyeva al Politecnico di Torino, con la supervisione del Prof. Piero Boccardo. Il dottorato è finanziato dal Piano Nazionale di Ripresa e Resilienza (PNRR), Missione 4, Componente 1, Investimento 3.4, ai sensi del D.M. n. 118 del 2 marzo 2023 (NextGenerationEU).",
           )}
         </p>
       </section>
