@@ -4,9 +4,15 @@ import { AccessBadge, MissionFacts } from "@/components/catalogue/mission-facts"
 import { PORTAL_INFO, type DataLink } from "@/data/dataset-links";
 import { portalFor } from "@/data/eo-catalogue";
 import type { EOMission } from "@/data/eo-catalogue";
+import { useT } from "@/i18n";
 
-/** Short form of a mission's detail for a list: the first value, without the sensor name. */
-function detail(m: EOMission) {
+/**
+ * Short form of a mission's detail for a list: the first value, without the sensor name. For
+ * thermal datasets the detail of the thermal sensor is shown, which is often much coarser than
+ * the optical one (Landsat: 30 m optical, 100 m thermal).
+ */
+function detail(m: EOMission, thermal = false) {
+  if (thermal && m.thermalResolution) return m.thermalResolution;
   return m.resolution === "Not listed" ? "" : m.resolution.split(" (")[0].split(";")[0];
 }
 
@@ -15,12 +21,15 @@ export function MissionList({
   missions,
   other = [],
   tone = "eo",
+  thermal = false,
 }: {
   missions: EOMission[];
   other?: string[];
   tone?: "eo" | "commercial";
+  thermal?: boolean;
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
+  const { t } = useT();
   if (missions.length === 0 && other.length === 0) return null;
   const nameClass =
     tone === "commercial" ? "text-amber-800 decoration-amber-800/30" : "text-eo decoration-eo/30";
@@ -43,11 +52,11 @@ export function MissionList({
               </span>
               <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
                 {[
-                  detail(m),
+                  detail(m, thermal),
                   tone === "commercial"
                     ? ""
                     : m.access === "Free"
-                      ? "free"
+                      ? t("free", "gratuito")
                       : m.access.toLowerCase(),
                 ]
                   .filter(Boolean)
@@ -77,7 +86,9 @@ export function MissionList({
                     rel="noreferrer"
                     className="mt-3 flex items-center justify-between gap-2 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90"
                   >
-                    <span>Download from {portalFor(m)!.label.split(" (")[0]}</span>
+                    <span>
+                      {t("Download from", "Scarica da")} {portalFor(m)!.label.split(" (")[0]}
+                    </span>
                     <span aria-hidden>↗</span>
                   </a>
                 )}
@@ -88,14 +99,15 @@ export function MissionList({
                     rel="noreferrer"
                     className="mt-1 inline-block text-[11px] text-muted-foreground underline decoration-border underline-offset-2 hover:text-primary"
                   >
-                    Free account needed: {PORTAL_INFO[portalFor(m)!.url]!.register!.label} ↗
+                    {t("Free account needed", "Serve un account gratuito")}:{" "}
+                    {PORTAL_INFO[portalFor(m)!.url]!.register!.label} ↗
                   </a>
                 )}
                 <Link
                   to="/catalogue"
                   className="mt-2.5 inline-block text-xs font-medium text-primary underline-offset-2 hover:underline"
                 >
-                  Compare all satellites →
+                  {t("Compare all satellites →", "Confronta tutti i satelliti →")}
                 </Link>
               </div>
             )}
@@ -104,7 +116,7 @@ export function MissionList({
       })}
       {other.length > 0 && (
         <li className="pt-0.5 text-xs text-muted-foreground">
-          {missions.length > 0 ? "Other sources: " : ""}
+          {missions.length > 0 ? t("Other sources: ", "Altre fonti: ") : ""}
           {other.join(", ")}
         </li>
       )}
@@ -122,7 +134,9 @@ export function DataRow({
   missions,
   other,
   links,
+  thermal = false,
 }: {
+  thermal?: boolean;
   title: string;
   what?: string;
   objectives: string[];
@@ -132,6 +146,7 @@ export function DataRow({
   other: string[];
   links: DataLink[];
 }) {
+  const { t } = useT();
   return (
     <li className="grid gap-x-10 gap-y-3 py-5 break-inside-avoid md:grid-cols-[minmax(0,1fr)_17rem] print:grid-cols-[minmax(0,1fr)_14rem] print:py-2">
       <div className="min-w-0">
@@ -139,7 +154,7 @@ export function DataRow({
           <h4 className="text-base font-semibold text-foreground print:text-sm">{title}</h4>
           {partial && (
             <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
-              You have it, not yet in the twin
+              {t("You have it, not yet in the twin", "Lo avete, non ancora nel gemello")}
             </span>
           )}
         </div>
@@ -148,7 +163,7 @@ export function DataRow({
         )}
         {objectives.length > 0 && (
           <p className="mt-1.5 text-xs text-muted-foreground">
-            <span className="font-semibold text-foreground/70">For: </span>
+            <span className="font-semibold text-foreground/70">{t("For: ", "Per: ")}</span>
             {objectives.join(" · ")}
           </p>
         )}
@@ -161,9 +176,9 @@ export function DataRow({
       {(missions.length > 0 || other.length > 0) && (
         <div className="md:border-l md:border-border md:pl-6 print:border-l print:pl-4">
           <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-            {missions.length > 0 ? "Satellites" : "Sources"}
+            {missions.length > 0 ? t("Satellites", "Satelliti") : t("Sources", "Fonti")}
           </p>
-          <MissionList missions={missions} other={other} />
+          <MissionList missions={missions} other={other} thermal={thermal} />
           {/* Products without a satellite of their own: link to the portal that holds them */}
           {missions.length === 0 &&
             links.map((l) => (
@@ -174,7 +189,9 @@ export function DataRow({
                   rel="noreferrer"
                   className="flex items-center justify-between gap-2 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90"
                 >
-                  <span>Download from {l.label.split(" (")[0]}</span>
+                  <span>
+                    {t("Download from", "Scarica da")} {l.label.split(" (")[0]}
+                  </span>
                   <span aria-hidden>↗</span>
                 </a>
                 {PORTAL_INFO[l.url]?.register && (
@@ -184,7 +201,8 @@ export function DataRow({
                     rel="noreferrer"
                     className="mt-1 inline-block text-[11px] text-muted-foreground underline decoration-border underline-offset-2 hover:text-primary"
                   >
-                    Free account needed: {PORTAL_INFO[l.url]!.register!.label} ↗
+                    {t("Free account needed", "Serve un account gratuito")}:{" "}
+                    {PORTAL_INFO[l.url]!.register!.label} ↗
                   </a>
                 )}
               </div>

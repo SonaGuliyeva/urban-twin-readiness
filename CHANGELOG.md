@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.0 (December 2026), feedback from a decision-maker's review
+
+- Italian interface (EN | IT switch; `?lang=it` in a link opens it in Italian). Home, configurator, profile and Turin example are fully translated; the method sections of About and the satellite fact sheets stay in English for now.
+- Profile: new one-page summary for decision-makers with three findings, three first steps, an indicative first-year cost (open data and optional commercial imagery), people and time, and a "Print the one-page summary" button.
+- Profile: new section on EU and regional funding programmes (checked December 2026).
+- Contact (sona.guliyeva@polito.it) in the footer, on the About page and as a prefilled "Discuss a pilot" e-mail on the profile.
+- Fix: answers passed in the link (`have=`) are now read during rendering, so the first page already shows them (the server-rendered page used to say no data were declared).
+- Fix: Turin's assessment now separates the state before the work (6 of 13 essential datasets held) from after (8 of 13), with counts taken from the same data as the profile, and explains that the profile lists open satellite data only (9 essential).
+- Fix: the terrain model no longer lists SWOT (a water-surface altimeter); SWOT is also removed from the LiDAR family.
+- Fix: heat datasets show the thermal detail of each satellite (Landsat 100 m, Sentinel-3 and MODIS 1 km) instead of the optical one.
+- Fix: wording on scope (floods, droughts and urban heat) and on maturity levels (five levels plus "nothing yet") made consistent across pages.
+- The area to cover is asked for every city, not only with a budget, so the cost estimate can use it.
+
 ## 1.0.0 (December 2026), first release
 
 - Satellite contribution of each objective shown as Direct, Indirect or Partial.

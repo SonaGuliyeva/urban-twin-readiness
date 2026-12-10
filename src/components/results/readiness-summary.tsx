@@ -1,3 +1,5 @@
+import { useT } from "@/i18n";
+
 /**
  * Readiness at a glance: one verdict, three counts and one bar that splits the open satellite
  * data for the chosen objectives into "in your twin", "held, not yet in the twin" and "to add".
@@ -19,42 +21,80 @@ export function ReadinessSummary({
   essentialPartial: number;
   answered: boolean;
 }) {
+  const { t } = useT();
   const missing = Math.max(total - have - partial, 0);
 
   let verdict: string;
   let next: string;
   if (!answered) {
-    verdict = `${total} satellite dataset${total === 1 ? "" : "s"} serve your objectives, ${essentialTotal} of them essential.`;
-    next =
-      "You did not say which data you already have, so all of them are listed below, essentials first.";
+    verdict = t(
+      `${total} open satellite dataset${total === 1 ? "" : "s"} serve your objectives, ${essentialTotal} of them essential.`,
+      `${total} dati satellitari aperti servono ai vostri obiettivi, di cui ${essentialTotal} essenziali.`,
+    );
+    next = t(
+      "You did not say which data you already have, so all of them are listed below, essentials first.",
+      "Non avete indicato quali dati avete già, quindi sono tutti elencati qui sotto, prima gli essenziali.",
+    );
   } else if (essentialNotIn === 0) {
-    verdict = "All essential satellite data are already in your twin.";
-    next = "The next step is the recommended data below.";
+    verdict = t(
+      "All essential open satellite data are already in your twin.",
+      "Tutti i dati satellitari aperti essenziali sono già nel gemello.",
+    );
+    next = t(
+      "The next step is the recommended data below.",
+      "Il prossimo passo sono i dati consigliati qui sotto.",
+    );
   } else {
-    verdict = `${essentialNotIn} of ${essentialTotal} essential satellite dataset${essentialTotal === 1 ? " is" : "s are"} not yet in your twin.`;
+    verdict = t(
+      `${essentialNotIn} of ${essentialTotal} essential open satellite dataset${essentialTotal === 1 ? " is" : "s are"} not yet in your twin.`,
+      `${essentialNotIn} dei ${essentialTotal} dati satellitari aperti essenziali non sono ancora nel gemello.`,
+    );
     next =
       essentialPartial > 0
-        ? `You already hold ${essentialPartial} of them. Linking these to the twin is the quickest step.`
-        : "Start with these. They are listed first below.";
+        ? t(
+            `You already hold ${essentialPartial} of them. Linking these to the twin is the quickest step.`,
+            `Ne avete già ${essentialPartial}. Collegarli al gemello è il passo più rapido.`,
+          )
+        : t(
+            "Start with these. They are listed first below.",
+            "Partite da questi: sono i primi dell'elenco.",
+          );
   }
 
   const segments = [
-    { key: "have", label: "In your twin", n: have, className: "bg-primary" },
-    { key: "partial", label: "Held, not yet in the twin", n: partial, className: "bg-primary/45" },
-    { key: "missing", label: "To add", n: missing, className: "bg-muted-foreground/25" },
+    { key: "have", label: t("In your twin", "Nel gemello"), n: have, className: "bg-primary" },
+    {
+      key: "partial",
+      label: t("Held, not yet in the twin", "Disponibili, non ancora nel gemello"),
+      n: partial,
+      className: "bg-primary/45",
+    },
+    {
+      key: "missing",
+      label: t("To add", "Da aggiungere"),
+      n: missing,
+      className: "bg-muted-foreground/25",
+    },
   ];
   const stats = answered
     ? segments
     : [
-        { key: "total", label: "Satellite datasets", n: total, className: "" },
-        { key: "ess", label: "Essential", n: essentialTotal, className: "" },
+        {
+          key: "total",
+          label: t("Open satellite datasets", "Dati satellitari aperti"),
+          n: total,
+          className: "",
+        },
+        { key: "ess", label: t("Essential", "Essenziali"), n: essentialTotal, className: "" },
       ];
 
   return (
     <section className="mt-8 rounded-xl border border-border bg-card p-6 shadow-card break-inside-avoid sm:p-8 print:p-4">
       <div className="grid gap-6 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:items-center">
         <div>
-          <p className="text-xs font-semibold text-accent">Readiness at a glance</p>
+          <p className="text-xs font-semibold text-accent">
+            {t("Readiness at a glance", "Prontezza in sintesi")}
+          </p>
           <p className="mt-2 font-serif text-2xl leading-snug text-foreground sm:text-[1.7rem] print:text-xl">
             {verdict}
           </p>
@@ -85,7 +125,10 @@ export function ReadinessSummary({
           <div
             className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full"
             role="img"
-            aria-label={`Open satellite data for your objectives: ${have} in your twin, ${partial} held but not in the twin, ${missing} to add, out of ${total}.`}
+            aria-label={t(
+              `Open satellite data for your objectives: ${have} in your twin, ${partial} held but not in the twin, ${missing} to add, out of ${total}.`,
+              `Dati satellitari aperti per i vostri obiettivi: ${have} nel gemello, ${partial} disponibili ma non nel gemello, ${missing} da aggiungere, su ${total}.`,
+            )}
           >
             {segments
               .filter((s) => s.n > 0)
@@ -98,8 +141,10 @@ export function ReadinessSummary({
               ))}
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            {total} open satellite datasets serve your objectives, {essentialTotal} of them
-            essential.
+            {t(
+              `${total} open satellite datasets serve your objectives, ${essentialTotal} of them essential. Local data (records, sensors, official maps) are not counted.`,
+              `${total} dati satellitari aperti servono ai vostri obiettivi, di cui ${essentialTotal} essenziali. I dati locali (archivi, sensori, mappe ufficiali) non sono contati.`,
+            )}
           </p>
         </div>
       )}

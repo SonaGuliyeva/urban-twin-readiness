@@ -3,6 +3,7 @@
  * and what came out. All facts and figures are from thesis Chapter 3.
  */
 import { TurinFindings } from "@/components/turin/turin-findings";
+import { useT } from "@/i18n";
 
 type Row = { data: string; source: string; detail: string; gives: string };
 
@@ -131,6 +132,7 @@ function Fold({ title, children }: { title: string; children: React.ReactNode })
 }
 
 function DataTable({ rows }: { rows: Row[] }) {
+  const { t, tr } = useT();
   return (
     <div>
       <div className="overflow-x-auto">
@@ -143,19 +145,19 @@ function DataTable({ rows }: { rows: Row[] }) {
           </colgroup>
           <thead>
             <tr className="text-xs text-muted-foreground">
-              <th className="py-2 pr-4 font-semibold">Data</th>
-              <th className="py-2 pr-4 font-semibold">Source and date</th>
-              <th className="py-2 pr-4 font-semibold">Detail</th>
-              <th className="py-2 font-semibold">What it gives</th>
+              <th className="py-2 pr-4 font-semibold">{t("Data", "Dato")}</th>
+              <th className="py-2 pr-4 font-semibold">{t("Source and date", "Fonte e data")}</th>
+              <th className="py-2 pr-4 font-semibold">{t("Detail", "Dettaglio")}</th>
+              <th className="py-2 font-semibold">{t("What it gives", "Che cosa fornisce")}</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.data} className="border-t border-border align-top">
-                <td className="py-3 pr-4 font-medium text-foreground">{r.data}</td>
-                <td className="py-3 pr-4 text-foreground/85">{r.source}</td>
-                <td className="py-3 pr-4 text-foreground/85">{r.detail}</td>
-                <td className="py-3 text-foreground/85">{r.gives}</td>
+                <td className="py-3 pr-4 font-medium text-foreground">{tr(r.data)}</td>
+                <td className="py-3 pr-4 text-foreground/85">{tr(r.source)}</td>
+                <td className="py-3 pr-4 text-foreground/85">{tr(r.detail)}</td>
+                <td className="py-3 text-foreground/85">{tr(r.gives)}</td>
               </tr>
             ))}
           </tbody>
@@ -166,52 +168,57 @@ function DataTable({ rows }: { rows: Row[] }) {
 }
 
 export function TurinStory() {
+  const { t, tr } = useT();
   return (
     <section aria-labelledby="turin-story" className="mt-12">
       <h2 id="turin-story" className="font-serif text-2xl text-foreground sm:text-3xl">
-        How Turin did it
+        {t("How Turin did it", "Come ha fatto Torino")}
       </h2>
       <p className="mt-3 max-w-3xl leading-relaxed text-foreground/85">
-        Turin already had a CityGML city model and a catalogue of airborne, mobile-mapping and
-        commercial data, but none of it was linked to the objects of the model. The work processed
-        these data, added open satellite data and official hazard maps, and attached everything to
-        each object as new attributes, each with its date and source.
+        {t(
+          "Turin already had a CityGML city model and a catalogue of airborne, mobile-mapping and commercial data, but none of it was linked to the objects of the model. The work processed these data, added open satellite data and official hazard maps, and attached everything to each object as new attributes, each with its date and source.",
+          "Torino aveva già un modello della città in CityGML e un catalogo di dati aerei, di mobile mapping e commerciali, ma nessuno era collegato agli oggetti del modello. Il lavoro ha elaborato questi dati, ha aggiunto dati satellitari aperti e mappe ufficiali di pericolosità e ha collegato tutto a ogni oggetto come nuovi attributi, ciascuno con data e fonte.",
+        )}
       </p>
 
       <div className="mt-6 space-y-3">
-        <Fold title="What Turin already had">
+        <Fold title={t("What Turin already had", "Che cosa aveva già Torino")}>
           <DataTable rows={BASE} />
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-            These data were held in the research group's geodata catalogue but were not yet linked to
-            the objects of the model.
+            {t(
+              "These data were held in the research group's geodata catalogue but were not yet linked to the objects of the model.",
+              "Questi dati erano nel catalogo geografico del gruppo di ricerca ma non erano ancora collegati agli oggetti del modello.",
+            )}
           </p>
         </Fold>
-        <Fold title="What was added from open sources">
+        <Fold
+          title={t("What was added from open sources", "Che cosa è stato aggiunto da fonti aperte")}
+        >
           <DataTable rows={ADDED} />
         </Fold>
-        <Fold title="How it was put together">
+        <Fold title={t("How it was put together", "Come è stato messo insieme")}>
           <ol className="grid gap-x-8 gap-y-5 md:grid-cols-3">
             {STEPS.map((s, i) => (
               <li key={s.t} className="border-t-2 border-primary pt-3">
                 <p className="font-serif text-lg text-foreground">
-                  {i + 1}. {s.t}
+                  {i + 1}. {tr(s.t)}
                 </p>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{s.d}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{tr(s.d)}</p>
               </li>
             ))}
           </ol>
         </Fold>
-        <Fold title="Which objectives it addresses">
+        <Fold title={t("Which objectives it addresses", "Quali obiettivi affronta")}>
           <ul className="grid gap-x-8 gap-y-4 md:grid-cols-2">
             {OBJECTIVES.map((o) => (
               <li key={o.t} className="border-t-2 border-primary pt-3">
-                <p className="font-serif text-lg text-foreground">{o.t}</p>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{o.d}</p>
+                <p className="font-serif text-lg text-foreground">{tr(o.t)}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{tr(o.d)}</p>
               </li>
             ))}
           </ul>
         </Fold>
-        <Fold title="What it showed">
+        <Fold title={t("What it showed", "Che cosa ha mostrato")}>
           <TurinFindings />
         </Fold>
       </div>

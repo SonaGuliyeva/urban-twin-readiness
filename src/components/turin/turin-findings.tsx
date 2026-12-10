@@ -6,6 +6,7 @@
  * so bars share one colour and are labelled directly.
  */
 import { useState } from "react";
+import { useT } from "@/i18n";
 
 const TOTAL = 6000;
 
@@ -16,9 +17,21 @@ const STATS = [
 ];
 
 const BY_CRITERION = [
-  { name: "Surface heat", n: 692, note: "Among the hottest surfaces by day (airborne thermal survey)" },
-  { name: "Drought impact on vegetation", n: 639, note: "Vegetation lost more vigour over the summer than in its usual year" },
-  { name: "Flood exposure", n: 308, note: "At least 10% of the object inside the official medium-probability flood scenario" },
+  {
+    name: "Surface heat",
+    n: 692,
+    note: "Among the hottest surfaces by day (airborne thermal survey)",
+  },
+  {
+    name: "Drought impact on vegetation",
+    n: 639,
+    note: "Vegetation lost more vigour over the summer than in its usual year",
+  },
+  {
+    name: "Flood exposure",
+    n: 308,
+    note: "At least 10% of the object inside the official medium-probability flood scenario",
+  },
   { name: "Low summer greenness", n: 109, note: "Little vegetation in August (PlanetScope, 3 m)" },
 ];
 
@@ -111,7 +124,9 @@ function HBars({
                 style={{ width: `${Math.max((r.value / r.max) * 100, 0.8)}%` }}
               />
             </div>
-            <span className="w-14 shrink-0 text-right text-sm tabular-nums text-foreground/85">{r.text}</span>
+            <span className="w-14 shrink-0 text-right text-sm tabular-nums text-foreground/85">
+              {r.text}
+            </span>
           </div>
         </div>
       ))}
@@ -120,6 +135,8 @@ function HBars({
 }
 
 export function TurinFindings() {
+  const { t, tr, lang, num } = useT();
+  const loc = lang === "it" ? "it-IT" : "en-GB";
   const maxCrit = Math.max(...BY_CRITERION.map((c) => c.n));
   const maxYear = 35;
   return (
@@ -127,54 +144,75 @@ export function TurinFindings() {
       {/* Headline numbers */}
       <div className="grid gap-4 sm:grid-cols-3">
         {STATS.map((s) => (
-          <div key={s.value + s.label} className="rounded-lg border border-border bg-surface-elevated p-4">
-            <p className="font-serif text-4xl text-foreground">{s.value}</p>
-            <p className="mt-1 text-sm leading-snug text-muted-foreground">{s.label}</p>
+          <div
+            key={s.value + s.label}
+            className="rounded-lg border border-border bg-surface-elevated p-4"
+          >
+            <p className="font-serif text-4xl text-foreground">
+              {lang === "it" ? s.value.replace(",", ".") : s.value}
+            </p>
+            <p className="mt-1 text-sm leading-snug text-muted-foreground">{tr(s.label)}</p>
           </div>
         ))}
       </div>
 
       {/* Which problem */}
       <div>
-        <SubHeading>Which problem, how many objects</SubHeading>
+        <SubHeading>
+          {t("Which problem, how many objects", "Quale problema, quanti oggetti")}
+        </SubHeading>
         <HBars
           rows={BY_CRITERION.map((c) => ({
             key: c.name,
-            label: c.name,
+            label: tr(c.name),
             value: c.n,
             max: maxCrit,
-            text: `${c.n.toLocaleString("en-GB")}`,
-            title: `${c.name}: ${c.n.toLocaleString("en-GB")} objects. ${c.note}.`,
+            text: num(c.n),
+            title: `${tr(c.name)}: ${num(c.n)} ${t("objects", "oggetti")}. ${tr(c.note)}.`,
           }))}
         />
         <p className="mt-2 text-xs text-muted-foreground">
-          Number of objects meeting each criterion, summer 2025. An object can meet more than one.
+          {t(
+            "Number of objects meeting each criterion, summer 2025. An object can meet more than one.",
+            "Numero di oggetti che soddisfano ciascun criterio, estate 2025. Un oggetto può soddisfarne più di uno.",
+          )}
         </p>
       </div>
 
       {/* Which objects */}
       <div>
-        <SubHeading>Which kinds of object are affected</SubHeading>
+        <SubHeading>
+          {t("Which kinds of object are affected", "Quali tipi di oggetto sono colpiti")}
+        </SubHeading>
         <HBars
           rows={BY_CLASS.map((c) => ({
             key: c.name,
-            label: `${c.name} (${c.n.toLocaleString("en-GB")})`,
+            label: `${tr(c.name)} (${num(c.n)})`,
             value: (c.flagged / c.n) * 100,
             max: 100,
-            text: `${((c.flagged / c.n) * 100).toFixed(1)}%`,
-            title: `${c.name}: ${c.flagged.toLocaleString("en-GB")} of ${c.n.toLocaleString("en-GB")} flagged, mainly for ${c.main}.`,
+            text: `${((c.flagged / c.n) * 100).toLocaleString(loc, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`,
+            title: t(
+              `${c.name}: ${num(c.flagged)} of ${num(c.n)} flagged, mainly for ${c.main}.`,
+              `${tr(c.name)}: ${num(c.flagged)} su ${num(c.n)} segnalati, soprattutto per ${tr(c.main)}.`,
+            ),
           }))}
         />
         <p className="mt-2 text-xs text-muted-foreground">
-          Share of each kind of object that meets at least one criterion; the total of each kind is
-          in brackets. Water bodies and bridges are flagged almost only for flood exposure, land-use
-          areas and vegetation mostly for drought impact, streets and squares for heat.
+          {t(
+            "Share of each kind of object that meets at least one criterion; the total of each kind is in brackets. Water bodies and bridges are flagged almost only for flood exposure, land-use areas and vegetation mostly for drought impact, streets and squares for heat.",
+            "Quota di ciascun tipo di oggetto che soddisfa almeno un criterio; il totale di ogni tipo è tra parentesi. Corpi idrici e ponti sono segnalati quasi solo per l'esposizione alle alluvioni, aree di uso del suolo e vegetazione soprattutto per la siccità, strade e piazze per il calore.",
+          )}
         </p>
       </div>
 
       {/* Where problems meet */}
       <div>
-        <SubHeading>Where several problems meet: candidates for acting first</SubHeading>
+        <SubHeading>
+          {t(
+            "Where several problems meet: candidates for acting first",
+            "Dove si sommano più problemi: candidati per intervenire per primi",
+          )}
+        </SubHeading>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[40rem] table-fixed border-collapse text-left text-sm">
             <colgroup>
@@ -185,41 +223,65 @@ export function TurinFindings() {
             </colgroup>
             <thead>
               <tr className="text-xs text-muted-foreground">
-                <th className="py-2 pr-4 font-semibold">Problems together</th>
-                <th className="py-2 pr-4 font-semibold">Objects</th>
-                <th className="py-2 pr-4 font-semibold">Where</th>
-                <th className="py-2 font-semibold">Options to consider</th>
+                <th className="py-2 pr-4 font-semibold">
+                  {t("Problems together", "Problemi insieme")}
+                </th>
+                <th className="py-2 pr-4 font-semibold">{t("Objects", "Oggetti")}</th>
+                <th className="py-2 pr-4 font-semibold">{t("Where", "Dove")}</th>
+                <th className="py-2 font-semibold">
+                  {t("Options to consider", "Opzioni da valutare")}
+                </th>
               </tr>
             </thead>
             <tbody>
               {COMBOS.map((c) => (
                 <tr key={c.combo} className="border-t border-border align-top">
-                  <td className="py-2.5 pr-4 font-medium text-foreground">{c.combo}</td>
+                  <td className="py-2.5 pr-4 font-medium text-foreground">{tr(c.combo)}</td>
                   <td className="py-2.5 pr-4 tabular-nums text-foreground/85">{c.n}</td>
-                  <td className="py-2.5 pr-4 text-foreground/85">{c.where}</td>
-                  <td className="py-2.5 text-foreground/85">{c.options}</td>
+                  <td className="py-2.5 pr-4 text-foreground/85">{tr(c.where)}</td>
+                  <td className="py-2.5 text-foreground/85">{tr(c.options)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
-          155 of the {TOTAL.toLocaleString("en-GB")} objects meet two or more criteria. Here one
-          measure can address more than one problem. The options are indicative and need checking
-          on site.
+          {t(
+            `155 of the ${num(TOTAL)} objects meet two or more criteria. Here one measure can address more than one problem. The options are indicative and need checking on site.`,
+            `155 dei ${num(TOTAL)} oggetti soddisfano due o più criteri. Qui un solo intervento può risolvere più di un problema. Le opzioni sono indicative e vanno verificate sul posto.`,
+          )}
         </p>
       </div>
 
       {/* Unusual summers */}
       <div>
-        <SubHeading>Which summers were unusual</SubHeading>
-        <div className="mt-4 flex h-44 items-end gap-2 sm:gap-4" role="img" aria-label="Share of objects with vegetation under stress, 2018 to 2025">
+        <SubHeading>
+          {t("Which summers were unusual", "Quali estati sono state anomale")}
+        </SubHeading>
+        <div
+          className="mt-4 flex h-44 items-end gap-2 sm:gap-4"
+          role="img"
+          aria-label={t(
+            "Share of objects with vegetation under stress, 2018 to 2025",
+            "Quota di oggetti con vegetazione in sofferenza, dal 2018 al 2025",
+          )}
+        >
           {YEARS.map((y) => {
             const hi = Boolean(y.note);
             return (
-              <div key={y.y} className="flex h-full flex-1 flex-col items-center justify-end" title={`${y.y}: ${y.pct}% of objects with vegetation under stress${y.note ? `. ${y.note}` : ""}`}>
-                <span className={`mb-1 text-xs tabular-nums ${hi ? "font-semibold text-foreground" : "text-muted-foreground"}`}>
-                  {y.pct.toFixed(1)}%
+              <div
+                key={y.y}
+                className="flex h-full flex-1 flex-col items-center justify-end"
+                title={`${y.y}: ${y.pct}% ${t("of objects with vegetation under stress", "degli oggetti con vegetazione in sofferenza")}${y.note ? `. ${tr(y.note)}` : ""}`}
+              >
+                <span
+                  className={`mb-1 text-xs tabular-nums ${hi ? "font-semibold text-foreground" : "text-muted-foreground"}`}
+                >
+                  {y.pct.toLocaleString(loc, {
+                    minimumFractionDigits: 1,
+                    maximumFractionDigits: 1,
+                  })}
+                  %
                 </span>
                 <div
                   className={`w-full max-w-12 rounded-t-[4px] ${hi ? "bg-primary" : "bg-primary/30"}`}
@@ -232,22 +294,32 @@ export function TurinFindings() {
         <div className="mt-1.5 flex gap-2 border-t border-border pt-1.5 sm:gap-4">
           {YEARS.map((y) => (
             <div key={y.y} className="flex-1 text-center">
-              <p className={`text-xs ${y.note ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{y.y}</p>
-              {y.note && <p className="mt-0.5 text-[11px] leading-tight text-muted-foreground">{y.note}</p>}
+              <p
+                className={`text-xs ${y.note ? "font-semibold text-foreground" : "text-muted-foreground"}`}
+              >
+                {y.y}
+              </p>
+              {y.note && (
+                <p className="mt-0.5 text-[11px] leading-tight text-muted-foreground">
+                  {tr(y.note)}
+                </p>
+              )}
             </div>
           ))}
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
-          Share of the {TOTAL.toLocaleString("en-GB")} objects whose vegetation was under stress in
-          each summer (Sentinel-2, 2018–2025). The record picked out 2022 and 2025 without being told
-          which years to look for. 2022 was a drought; 2025 was a wet year in northern Italy, so its
-          signal reflects heat after a very green spring, not a lack of water.
+          {t(
+            `Share of the ${num(TOTAL)} objects whose vegetation was under stress in each summer (Sentinel-2, 2018–2025). The record picked out 2022 and 2025 without being told which years to look for. 2022 was a drought; 2025 was a wet year in northern Italy, so its signal reflects heat after a very green spring, not a lack of water.`,
+            `Quota dei ${num(TOTAL)} oggetti con vegetazione in sofferenza in ogni estate (Sentinel-2, 2018–2025). La serie ha individuato il 2022 e il 2025 senza che le fossero indicati gli anni da cercare. Il 2022 è stato un anno di siccità; il 2025 un anno piovoso nel Nord Italia, quindi il segnale riflette il caldo dopo una primavera molto verde, non la mancanza d'acqua.`,
+          )}
         </p>
       </div>
 
       <p className="text-sm text-foreground/85">
-        These results support screening and prioritisation: where to look first and where to send
-        inspections or maintenance. They do not forecast future events.
+        {t(
+          "These results support screening and prioritisation: where to look first and where to send inspections or maintenance. They do not forecast future events.",
+          "Questi risultati servono per lo screening e le priorità: dove guardare prima e dove mandare ispezioni o manutenzione. Non prevedono eventi futuri.",
+        )}
       </p>
     </div>
   );

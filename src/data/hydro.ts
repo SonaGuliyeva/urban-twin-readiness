@@ -89,7 +89,7 @@ export const EO_SENSOR_FAMILIES: EOSensorFamily[] = [
   },
   {
     family: "LiDAR (laser altimetry)",
-    missions: ["ICESat-2", "GEDI", "SWOT", "Airborne / UAV LiDAR", "Mobile LiDAR (MMS)"],
+    missions: ["ICESat-2", "GEDI", "Airborne / UAV LiDAR", "Mobile LiDAR (MMS)"],
     resolution: "High (cm–m, on-demand) · Moderate–low (50–250 m, 10–90 d)",
     roles: [
       {
