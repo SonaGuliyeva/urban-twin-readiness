@@ -248,7 +248,7 @@ function AboutThisTool() {
         <div className="mt-8 grid gap-8 md:grid-cols-3">
           <div className="space-y-1">
             <p className="text-xs font-semibold text-muted-foreground">
-              {t("Created by", "Ideato da")}
+              {t("Developed by", "Sviluppato da")}
             </p>
             <p className="text-sm text-foreground">Sona Guliyeva</p>
             <Link to="/about" hash="research" className={`text-xs ${link}`}>

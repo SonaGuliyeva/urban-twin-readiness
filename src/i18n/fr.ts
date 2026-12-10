@@ -58,7 +58,7 @@ export const FR: Record<string, string> = {
   Configurator: "Configurateur",
   Contact: "Contact",
   "Cost of the essential satellite data": "Coût des données satellitaires essentielles",
-  "Created by": "Créé par",
+  "Developed by": "Développé par",
   Data: "Donnée",
   "Data requirement profile": "Profil des besoins en données",
   "Decision-support prototype": "Prototype d'aide à la décision",

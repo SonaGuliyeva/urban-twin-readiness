@@ -5,6 +5,7 @@
 - The summary for decision-makers is now a folded section at the end of the profile, after funding; "Print the one-page summary" still prints it on one page, unfolded.
 - Folded sections no longer print their one-line hint.
 - About › Research background: shorter wording, in all three languages.
+- Footer: "Developed by" instead of "Created by" (IT "Sviluppato da", FR "Développé par").
 
 ## 1.2.0 (December 2026), French
 
