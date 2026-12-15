@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "UrbanTwinReadiness: A decision-support tool for Urban Digital Twin readiness in environmental management"
+authors:
+  - family-names: Guliyeva
+    given-names: Sona
+    affiliation: "Politecnico di Torino"
+version: "1.0.0"
+date-released: "2026-12-14"
+license: PolyForm-Noncommercial-1.0.0
+url: "https://urban-twin-readiness.sona-guliyeva.workers.dev/"
+repository-code: "https://github.com/SonaGuliyeva/urban-twin-readiness"
+abstract: "A free, web-based decision-support tool that shows a municipality what satellite data can add to its Urban Digital Twin for environmental management."
+keywords:
+  - Urban Digital Twin
+  - Earth observation
+  - satellite data
+  - decision support
+  - municipalities
+  - climate adaptation

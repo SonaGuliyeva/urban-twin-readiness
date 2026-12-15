@@ -1,0 +1,19 @@
+# Changelog
+
+## 1.0.0 (December 2026), first release
+
+- Thirteen environmental objectives, six of them active (floods, droughts, urban heat and the urban water cycle), with the satellite contribution of each shown as Direct, Indirect or Partial.
+- Five maturity levels, plus "nothing yet" for cities without a twin.
+- Data requirement profile: open satellite data to add first, staged as start with, next and later, each linked to its satellites and download portals; heat datasets show the thermal detail of each satellite.
+- With a budget, commercial imagery that improves on the open data, with indicative list prices and the cost of one coverage of the area to cover; airborne surveys shown as an alternative.
+- Roadmap in five steps and a list of EU and regional funding programmes (checked December 2026).
+- Summary for decision-makers at the end of the profile: three findings, three first steps, the cost of the data and published survey results on what holds cities back; "Print the one-page summary" prints it on one page.
+- Interface in English, Italian and French (`?lang=it` or `?lang=fr` in a link); the method sections of About, the satellite fact sheets and the 3D viewer labels are in English.
+- Satellite catalogue with free, commercial and national missions, including IRIDE.
+- Turin worked example: interactive 3D view of the city model with the screening of each object, Turin's own assessment before and after the work, and a message when the 3D view cannot load.
+- Contact for questions and pilot requests in the footer and on About; research background on About.
+- Four-page brief for municipalities.
+
+## Development versions (March to December 2026)
+
+Prototype and development versions before the first release. They were not published as releases.
