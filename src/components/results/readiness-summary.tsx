@@ -8,21 +8,25 @@ export function ReadinessSummary({
   total,
   have,
   partial,
+  update = 0,
   essentialTotal,
   essentialNotIn,
   essentialPartial,
+  essentialUpdate = 0,
   answered,
 }: {
   total: number;
   have: number;
   partial: number;
+  update?: number;
   essentialTotal: number;
   essentialNotIn: number;
   essentialPartial: number;
+  essentialUpdate?: number;
   answered: boolean;
 }) {
   const { t } = useT();
-  const missing = Math.max(total - have - partial, 0);
+  const missing = Math.max(total - have - partial - update, 0);
 
   let verdict: string;
   let next: string;
@@ -46,11 +50,18 @@ export function ReadinessSummary({
       "Il prossimo passo sono i dati consigliati qui sotto.",
     );
   } else {
-    verdict = t(
-      `${essentialNotIn} of ${essentialTotal} essential open satellite dataset${essentialTotal === 1 ? " is" : "s are"} not yet in your twin.`,
-      `${essentialNotIn} dei ${essentialTotal} dati satellitari aperti essenziali non sono ancora nel gemello.`,
-      `${essentialNotIn} des ${essentialTotal} données satellitaires ouvertes essentielles ${essentialNotIn === 1 ? "n'est" : "ne sont"} pas encore dans votre jumeau.`,
-    );
+    verdict =
+      essentialUpdate > 0
+        ? t(
+            `${essentialNotIn} of ${essentialTotal} essential open satellite dataset${essentialTotal === 1 ? " is" : "s are"} not yet in your twin or need${essentialNotIn === 1 ? "s" : ""} updating.`,
+            `${essentialNotIn} dei ${essentialTotal} dati satellitari aperti essenziali non sono ancora nel gemello o vanno aggiornati.`,
+            `${essentialNotIn} des ${essentialTotal} données satellitaires ouvertes essentielles ne sont pas encore dans votre jumeau ou doivent être mises à jour.`,
+          )
+        : t(
+            `${essentialNotIn} of ${essentialTotal} essential open satellite dataset${essentialTotal === 1 ? " is" : "s are"} not yet in your twin.`,
+            `${essentialNotIn} dei ${essentialTotal} dati satellitari aperti essenziali non sono ancora nel gemello.`,
+            `${essentialNotIn} des ${essentialTotal} données satellitaires ouvertes essentielles ${essentialNotIn === 1 ? "n'est" : "ne sont"} pas encore dans votre jumeau.`,
+          );
     next =
       essentialPartial > 0
         ? t(
@@ -64,6 +75,16 @@ export function ReadinessSummary({
           );
   }
 
+  if (answered && essentialUpdate > 0) {
+    next +=
+      " " +
+      t(
+        `${essentialUpdate} of them ${essentialUpdate === 1 ? "is" : "are"} held but older than five years or not detailed enough, so ${essentialUpdate === 1 ? "it needs" : "they need"} an update.`,
+        `${essentialUpdate} di questi ${essentialUpdate === 1 ? "è disponibile ma ha" : "sono disponibili ma hanno"} più di cinque anni o ${essentialUpdate === 1 ? "è poco dettagliato" : "sono poco dettagliati"}, quindi ${essentialUpdate === 1 ? "va aggiornato" : "vanno aggiornati"}.`,
+        `${essentialUpdate} d'entre elles ${essentialUpdate === 1 ? "est disponible mais a" : "sont disponibles mais ont"} plus de cinq ans ou ${essentialUpdate === 1 ? "n'est" : "ne sont"} pas assez détaillée${essentialUpdate === 1 ? "" : "s"} : ${essentialUpdate === 1 ? "elle doit" : "elles doivent"} être mise${essentialUpdate === 1 ? "" : "s"} à jour.`,
+      );
+  }
+
   const segments = [
     { key: "have", label: t("In your twin", "Nel gemello"), n: have, className: "bg-primary" },
     {
@@ -72,6 +93,20 @@ export function ReadinessSummary({
       n: partial,
       className: "bg-primary/45",
     },
+    ...(update > 0
+      ? [
+          {
+            key: "update",
+            label: t(
+              "Held, needs updating",
+              "Disponibili, da aggiornare",
+              "Disponibles, à mettre à jour",
+            ),
+            n: update,
+            className: "bg-amber-500/70",
+          },
+        ]
+      : []),
     {
       key: "missing",
       label: t("To add", "Da aggiungere"),

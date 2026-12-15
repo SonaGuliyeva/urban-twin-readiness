@@ -16,7 +16,7 @@ A city chooses its environmental objectives, says what kind of digital twin it h
 1. **Choose what matters.** Each objective shows how far satellite data can support it: _Direct_, _Indirect_ or _Partial_.
 2. **Say where your city starts.** From no digital twin at all to a real-time twin, with an optional checklist of the data the city already has.
 3. **Get your profile.**
-   - _Readiness at a glance_: how many of the satellite datasets for the chosen objectives are already in the twin, held but not yet linked, or still to add.
+   - _Readiness at a glance_: how many of the satellite datasets for the chosen objectives are already in the twin, held but not yet linked, held but in need of an update (older than five years or less detailed than needed), or still to add.
    - _Satellite data to add_, in three groups: start with (essential), next (recommended) and later (optional). Each dataset shows the objectives it serves and the satellites that provide it; selecting a satellite shows its detail, strip width and revisit, with a link to download the data and to create the free account the portal requires.
    - _Commercial imagery_ that improves on the open data, if the city has a budget.
    - _Where to start_: five steps, from one objective to a city-wide twin.

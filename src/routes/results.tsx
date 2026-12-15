@@ -22,7 +22,12 @@ import { DatasetCard } from "@/components/results/dataset-card";
 import { PLAIN_DATASETS } from "@/data/plain-language";
 import { EVIDENCE_BASE, LOCAL_ALTERNATIVE, linksFor, type DataLink } from "@/data/dataset-links";
 import { ReadinessPanel } from "@/components/results/readiness-panel";
-import { decodeStatus, type StatusMap } from "@/components/results/readiness";
+import {
+  decodeQuality,
+  decodeStatus,
+  type QualityMap,
+  type StatusMap,
+} from "@/components/results/readiness";
 import { OSLayerCard } from "@/components/results/os-layer-card";
 import { PathwayCard } from "@/components/results/pathway-card";
 import { ReadinessSummary } from "@/components/results/readiness-summary";
@@ -43,6 +48,7 @@ type Search = {
   level: ImplementationLevel;
   start?: string;
   have?: string;
+  q?: string;
   city?: string;
   budget?: boolean;
   spend?: SpendId;
@@ -66,6 +72,7 @@ export const Route = createFileRoute("/results")({
       level: validLevel,
       start: typeof search.start === "string" ? search.start : undefined,
       have: typeof search.have === "string" ? search.have : undefined,
+      q: typeof search.q === "string" ? search.q : undefined,
       city: typeof search.city === "string" ? search.city : undefined,
       budget: search.budget === true || search.budget === "true" || undefined,
       spend: SPEND_LEVELS.some((l) => l.id === search.spend)
@@ -95,6 +102,7 @@ function ResultsPage() {
     city,
     start,
     have,
+    q,
     budget: budgetParam,
     spend,
     area,
@@ -122,6 +130,18 @@ function ResultsPage() {
     [objectives, have, budget],
   );
   const [status, setStatus] = useState<StatusMap>(statusFromLink ?? {});
+  // Age and detail of the data the city holds, from the link only
+  const quality = useMemo<QualityMap>(
+    () =>
+      q
+        ? decodeQuality(
+            getDatasetsForObjectives(ids, "predictive", budget).map((d) => d.name),
+            q,
+          )
+        : {},
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [objectives, q, budget],
+  );
   const [profileUrl, setProfileUrl] = useState("");
   useEffect(() => {
     setProfileUrl(window.location.href);
@@ -209,12 +229,22 @@ function ResultsPage() {
   })();
   // Data the city marked as already in its twin leave the to-do list; the rest is ordered
   // by priority, with data that is missing before data that exists but is not yet integrated.
-  const isInTwin = (d: { names: string[] }) => d.names.some((n) => status[n] === "have");
-  const isPartial = (d: { names: string[] }) => d.names.some((n) => status[n] === "partial");
+  // Data older than five years or less detailed than needed count as needing an update.
+  const isInTwin = (d: { names: string[] }) =>
+    d.names.some((n) => status[n] === "have" && !quality[n]);
+  const isPartial = (d: { names: string[] }) =>
+    d.names.some((n) => status[n] === "partial" && !quality[n]);
+  const needsUpdate = (d: { names: string[] }) =>
+    !isInTwin(d) &&
+    d.names.some((n) => (status[n] === "have" || status[n] === "partial") && quality[n]);
   const inTwin = minimumEO.filter(isInTwin);
   const toAdd = minimumEO
     .filter((d) => !isInTwin(d))
-    .sort((a, b) => a.rank - b.rank || Number(isPartial(a)) - Number(isPartial(b)));
+    .sort(
+      (a, b) =>
+        a.rank - b.rank ||
+        Number(isPartial(a) || needsUpdate(a)) - Number(isPartial(b) || needsUpdate(b)),
+    );
   const answered = Object.keys(status).length > 0;
   const essentialEO = minimumEO.filter((d) => d.rank === 0);
   const essentialNotIn = essentialEO.filter((d) => !isInTwin(d));
@@ -481,9 +511,11 @@ function ResultsPage() {
           total={minimumEO.length}
           have={inTwin.length}
           partial={toAdd.filter(isPartial).length}
+          update={toAdd.filter(needsUpdate).length}
           essentialTotal={essentialEO.length}
           essentialNotIn={essentialNotIn.length}
           essentialPartial={essentialNotIn.filter(isPartial).length}
+          essentialUpdate={essentialNotIn.filter(needsUpdate).length}
           answered={answered}
         />
 
@@ -551,6 +583,7 @@ function ResultsPage() {
                         what={tr(PLAIN_DATASETS[d.name]?.what)}
                         objectives={d.objectives.map(tr)}
                         partial={isPartial(d)}
+                        update={needsUpdate(d)}
                         note={tr(d.names.map((n) => LOCAL_ALTERNATIVE[n]).find(Boolean))}
                         missions={missionsFor(d.examples).filter((m) => m.access === "Free")}
                         thermal={d.names.some((n) => /Land Surface Temperature/.test(n))}

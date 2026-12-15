@@ -4,6 +4,7 @@
 
 - Thirteen environmental objectives, six of them active (floods, droughts, urban heat and the urban water cycle), with the satellite contribution of each shown as Direct, Indirect or Partial.
 - Five maturity levels, plus "nothing yet" for cities without a twin.
+- Data the city already holds can be marked as older than five years or less detailed than needed; such data count as needing an update, so outdated or coarse data do not make a city look ready.
 - Data requirement profile: open satellite data to add first, staged as start with, next and later, each linked to its satellites and download portals; heat datasets show the thermal detail of each satellite.
 - With a budget, commercial imagery that improves on the open data, with indicative list prices and the cost of one coverage of the area to cover; airborne surveys shown as an alternative.
 - Roadmap in five steps and a list of EU and regional funding programmes (checked December 2026).

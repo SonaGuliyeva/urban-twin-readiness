@@ -108,3 +108,41 @@ export function decodeStatus(names: string[], code: string): StatusMap {
   });
   return out;
 }
+
+// ---- Age and detail of the data a city already holds ----------------------
+/** Data older than this many years are treated as needing an update. */
+export const QUALITY_YEARS = 5;
+/** "old": older than QUALITY_YEARS; "coarse": less detailed or covering less than needed. */
+export type Quality = "old" | "coarse" | "both";
+export type QualityMap = Record<string, Quality>;
+
+const QCODE: Record<Quality, string> = { old: "o", coarse: "c", both: "b" };
+const QDECODE: Record<string, Quality> = { o: "old", c: "coarse", b: "both" };
+
+export function encodeQuality(names: string[], quality: QualityMap): string {
+  const code = names.map((n) => (quality[n] ? QCODE[quality[n]] : "-")).join("");
+  return /[ocb]/.test(code) ? code : "";
+}
+
+export function decodeQuality(names: string[], code: string): QualityMap {
+  const out: QualityMap = {};
+  names.forEach((n, i) => {
+    const v = QDECODE[code[i] ?? ""];
+    if (v) out[n] = v;
+  });
+  return out;
+}
+
+export function hasFlag(q: Quality | undefined, flag: "old" | "coarse"): boolean {
+  return q === flag || q === "both";
+}
+
+export function withFlag(
+  q: Quality | undefined,
+  flag: "old" | "coarse",
+  on: boolean,
+): Quality | undefined {
+  const old = flag === "old" ? on : hasFlag(q, "old");
+  const coarse = flag === "coarse" ? on : hasFlag(q, "coarse");
+  return old && coarse ? "both" : old ? "old" : coarse ? "coarse" : undefined;
+}

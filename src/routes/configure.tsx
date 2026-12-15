@@ -13,9 +13,14 @@ import { PLAIN_DATASETS } from "@/data/plain-language";
 import {
   START_OPTIONS,
   STATUS_OPTIONS,
+  QUALITY_YEARS,
+  encodeQuality,
   encodeStatus,
+  hasFlag,
   prefillFor,
+  withFlag,
   type HaveStatus,
+  type QualityMap,
   type StartKey,
   type StatusMap,
 } from "@/components/results/readiness";
@@ -44,6 +49,7 @@ function ConfigurePage() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [start, setStart] = useState<StartKey>("status");
   const [status, setStatus] = useState<StatusMap>({});
+  const [quality, setQuality] = useState<QualityMap>({});
   const [city, setCity] = useState("");
   const [budget, setBudget] = useState(false);
   const [spend, setSpend] = useState<SpendId | undefined>(undefined);
@@ -112,6 +118,18 @@ function ConfigurePage() {
       }
       return next;
     });
+  // Age and detail of data the city holds, set for every dataset with the same title
+  const setFlag = (name: string, flag: "old" | "coarse", on: boolean) =>
+    setQuality((prev) => {
+      const next = { ...prev };
+      for (const d of pool) {
+        if (titleOf(d.name) !== titleOf(name)) continue;
+        const v = withFlag(prev[d.name], flag, on);
+        if (v) next[d.name] = v;
+        else delete next[d.name];
+      }
+      return next;
+    });
   const level: ImplementationLevel = start === "none" ? "status" : start;
 
   const handleGenerate = () => {
@@ -123,6 +141,7 @@ function ConfigurePage() {
         level,
         start,
         have: encodeStatus(poolNames, status),
+        q: encodeQuality(poolNames, quality) || undefined,
         city: city.trim() || undefined,
         budget: budget || undefined,
         spend: budget ? spend : undefined,
@@ -445,14 +464,17 @@ function ConfigurePage() {
             <>
               <p className="mt-2 text-sm text-muted-foreground">
                 {t(
-                  "For each item: is it already in your digital twin, do you have it but not in the twin, or do you not have it? Leave an item blank if you are not sure.",
-                  "Per ogni voce: è già nel gemello digitale, lo avete ma non nel gemello, o non lo avete? Lascia vuota la voce se non sei sicuro.",
+                  "For each item: is it already in your digital twin, do you have it but not in the twin, or do you not have it? Leave an item blank if you are not sure. For data you have, also say whether they are older than five years or less detailed than needed: such data count as needing an update.",
+                  "Per ogni voce: è già nel gemello digitale, lo avete ma non nel gemello, o non lo avete? Lascia vuota la voce se non sei sicuro. Per i dati che avete, indica anche se hanno più di cinque anni o sono meno dettagliati del necessario: questi dati contano come da aggiornare.",
+                  "Pour chaque élément : est-il déjà dans votre jumeau numérique, l'avez-vous sans qu'il soit dans le jumeau, ou ne l'avez-vous pas ? Laissez vide si vous n'êtes pas sûr. Pour les données que vous avez, indiquez aussi si elles ont plus de cinq ans ou sont moins détaillées que nécessaire : elles comptent alors comme à mettre à jour.",
                 )}
               </p>
               <ul className="mt-6 divide-y divide-border">
                 {rows.map((d) => {
                   const plain = PLAIN_DATASETS[d.name];
                   const cur = status[d.name];
+                  const q = quality[d.name];
+                  const held = cur === "have" || cur === "partial";
                   return (
                     <li
                       key={d.name}
@@ -510,6 +532,43 @@ function ConfigurePage() {
                           );
                         })}
                       </div>
+                      {held && (
+                        <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-muted-foreground md:col-span-2">
+                          {(
+                            [
+                              [
+                                "old",
+                                t(
+                                  `Older than ${QUALITY_YEARS} years`,
+                                  `Più vecchio di ${QUALITY_YEARS} anni`,
+                                  `Plus de ${QUALITY_YEARS} ans`,
+                                ),
+                              ],
+                              [
+                                "coarse",
+                                t(
+                                  "Less detailed or covering less than needed",
+                                  "Meno dettagliato o con copertura minore del necessario",
+                                  "Moins détaillé ou couvrant moins que nécessaire",
+                                ),
+                              ],
+                            ] as const
+                          ).map(([flag, label]) => (
+                            <label
+                              key={flag}
+                              className="inline-flex cursor-pointer items-center gap-1.5"
+                            >
+                              <input
+                                type="checkbox"
+                                className="h-3.5 w-3.5 accent-[hsl(var(--primary))]"
+                                checked={hasFlag(q, flag)}
+                                onChange={(e) => setFlag(d.name, flag, e.target.checked)}
+                              />
+                              {label}
+                            </label>
+                          ))}
+                        </div>
+                      )}
                     </li>
                   );
                 })}

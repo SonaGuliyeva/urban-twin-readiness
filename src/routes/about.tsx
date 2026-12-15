@@ -97,8 +97,9 @@ function AboutPage() {
           [
             t("Say where your city starts", "Indica da dove parte la città"),
             t(
-              "From “nothing yet” to one of five maturity levels, whether the city can invest in data and roughly how much, and, if you like, which data you already have.",
-              "Da «ancora niente» a uno dei cinque livelli di maturità, se la città può investire in dati e quanto, e se vuoi quali dati avete già.",
+              "From “nothing yet” to one of five maturity levels, whether the city can invest in data and roughly how much, and, if you like, which data you already have and whether they are older than five years or less detailed than needed.",
+              "Da «ancora niente» a uno dei cinque livelli di maturità, se la città può investire in dati e quanto, e se vuoi quali dati avete già e se hanno più di cinque anni o sono meno dettagliati del necessario.",
+              "De « rien pour l'instant » à l'un des cinq niveaux de maturité, si la ville peut investir dans des données et combien, et si vous le souhaitez les données dont vous disposez déjà et si elles ont plus de cinq ans ou sont moins détaillées que nécessaire.",
             ),
           ],
           [

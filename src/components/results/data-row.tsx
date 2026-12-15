@@ -130,6 +130,7 @@ export function DataRow({
   what,
   objectives,
   partial,
+  update = false,
   note,
   missions,
   other,
@@ -141,6 +142,7 @@ export function DataRow({
   what?: string;
   objectives: string[];
   partial: boolean;
+  update?: boolean;
   note?: string;
   missions: EOMission[];
   other: string[];
@@ -155,6 +157,15 @@ export function DataRow({
           {partial && (
             <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
               {t("You have it, not yet in the twin", "Lo avete, non ancora nel gemello")}
+            </span>
+          )}
+          {update && (
+            <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+              {t(
+                "You have it, but it is old or not detailed enough: update it",
+                "Lo avete, ma è vecchio o poco dettagliato: aggiornatelo",
+                "Vous l'avez, mais elle est ancienne ou pas assez détaillée : mettez-la à jour",
+              )}
             </span>
           )}
         </div>
