@@ -4,7 +4,8 @@ A decision-support tool that shows a municipality what satellite data can add to
 
 **Live application:** https://urban-twin-readiness.sona-guliyeva.workers.dev/
 **Version:** 1.0, first release (December 2026)
-**License:** [PolyForm Noncommercial 1.0.0](LICENSE)
+**License:** [PolyForm Noncommercial 1.0.0](LICENSE)  
+**DOI:** [10.5281/zenodo.25243083](https://doi.org/10.5281/zenodo.25243083)
 
 ---
 
@@ -65,7 +66,7 @@ npm run dev
 
 Please cite the software, and the doctoral dissertation in which it was developed:
 
-> Guliyeva, S. (2026). *UrbanTwinReadiness: A decision-support tool for Urban Digital Twin readiness in environmental management* (Version 1.0) [Computer software]. https://github.com/SonaGuliyeva/urban-twin-readiness
+> Guliyeva, S. (2026). *UrbanTwinReadiness: A decision-support tool for Urban Digital Twin readiness in environmental management* (Version 1.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25243083
 
 > Guliyeva, S. (2027). *Innovative urban environmental management: Integrating multi-source Earth observation data into urban digital twins for data-driven decision-making* [Doctoral dissertation, Politecnico di Torino and Università degli Studi di Torino].
 
@@ -77,11 +78,13 @@ BibTeX:
   title     = {{UrbanTwinReadiness: A decision-support tool for Urban Digital Twin readiness in environmental management}},
   version   = {1.0},
   year      = {2026},
-  url       = {https://github.com/SonaGuliyeva/urban-twin-readiness}
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25243083},
+  url       = {https://doi.org/10.5281/zenodo.25243083}
 }
 ```
 
-The "Cite this repository" button on GitHub gives the same reference in APA and BibTeX.
+The DOI above always points to version 1.0. The "Cite this repository" button on GitHub gives the same reference in APA and BibTeX.
 
 ## License
 
