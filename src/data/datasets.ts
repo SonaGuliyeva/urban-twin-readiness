@@ -374,7 +374,7 @@ const DATASETS_BY_OBJECTIVE: Record<string, Dataset[]> = {
       "Canopy stress detection at field to regional scale; NDVI time series enables retrospective drought-impact analysis.",
       "satellite",
       "essential",
-      ["MODIS", "VIIRS", "AVHRR", "Sentinel-2", "Landsat 8/9"],
+      ["Sentinel-2", "Landsat 8/9", "MODIS", "VIIRS", "AVHRR"],
       {
         provider: "NASA / ESA / NOAA",
         resolution: "10–1000 m, daily to 16-day",
