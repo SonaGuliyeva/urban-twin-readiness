@@ -5,7 +5,7 @@ A decision-support tool that shows a municipality what satellite data can add to
 **Live application:** https://urban-twin-readiness.sona-guliyeva.workers.dev/
 **Version:** 1.0, first release (December 2026)
 **License:** [PolyForm Noncommercial 1.0.0](LICENSE)  
-**DOI:** [10.5281/zenodo.25243082](https://doi.org/10.5281/zenodo.25243082) (all versions; resolves to the latest)
+**DOI:** [10.5281/zenodo.25246416](https://doi.org/10.5281/zenodo.25246416)
 
 ---
 
@@ -66,7 +66,7 @@ npm run dev
 
 Please cite the software, and the doctoral dissertation in which it was developed:
 
-> Guliyeva, S. (2026). *UrbanTwinReadiness: A decision-support tool for Urban Digital Twin readiness in environmental management* (Version 1.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25243082
+> Guliyeva, S. (2026). *UrbanTwinReadiness: A decision-support tool for Urban Digital Twin readiness in environmental management* (Version 1.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25246416
 
 > Guliyeva, S. (2027). *Innovative urban environmental management: Integrating multi-source Earth observation data into urban digital twins for data-driven decision-making* [Doctoral dissertation, Politecnico di Torino and Università degli Studi di Torino].
 
@@ -79,8 +79,8 @@ BibTeX:
   version   = {1.0},
   year      = {2026},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.25243082},
-  url       = {https://doi.org/10.5281/zenodo.25243082}
+  doi       = {10.5281/zenodo.25246416},
+  url       = {https://doi.org/10.5281/zenodo.25246416}
 }
 ```
 
