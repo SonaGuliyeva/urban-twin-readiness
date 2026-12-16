@@ -98,7 +98,7 @@ const STEPS = [
 const OBJECTIVES = [
   {
     t: "Reduce river flood risk",
-    d: "Flood exposure from the official hazard maps: 308 objects exposed.",
+    d: "Flood exposure from the official hazard maps: 468 objects exposed, 433 of them on land.",
   },
   {
     t: "Reduce urban heat",

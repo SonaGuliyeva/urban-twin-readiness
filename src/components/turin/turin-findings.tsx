@@ -11,9 +11,13 @@ import { useT } from "@/i18n";
 const TOTAL = 6000;
 
 const STATS = [
-  { value: "1,592", label: "of 6,000 objects (26.5%) need attention in summer 2025" },
-  { value: "155", label: "objects face two problems at once" },
-  { value: "0", label: "objects left unassessed (567 with open satellite data alone)" },
+  { value: "1,719", label: "of 6,000 objects (28.6%) need attention in summer 2025" },
+  { value: "187", label: "objects face two or more problems at once" },
+  {
+    value: "567",
+    label:
+      "pedestrian areas that open satellite data could check only for flood; the airborne survey checks them all",
+  },
 ];
 
 const BY_CRITERION = [
@@ -29,7 +33,7 @@ const BY_CRITERION = [
   },
   {
     name: "Flood exposure",
-    n: 308,
+    n: 468,
     note: "At least 10% of the object inside the official medium-probability flood scenario",
   },
   { name: "Low summer greenness", n: 109, note: "Little vegetation in August (PlanetScope, 3 m)" },
@@ -40,17 +44,23 @@ const BY_CLASS = [
   { name: "Water bodies", n: 39, flagged: 31, main: "flood exposure" },
   { name: "Road segments", n: 82, flagged: 50, main: "surface heat" },
   { name: "Land-use areas", n: 1800, flagged: 677, main: "drought impact" },
-  { name: "Pedestrian areas", n: 828, flagged: 258, main: "surface heat" },
-  { name: "Vegetation", n: 1258, flagged: 345, main: "drought impact" },
+  { name: "Pedestrian areas", n: 828, flagged: 311, main: "surface heat" },
+  { name: "Vegetation", n: 1258, flagged: 419, main: "drought impact" },
   { name: "Buildings", n: 1988, flagged: 227, main: "flood exposure and heat" },
 ];
 
 const COMBOS = [
   {
     combo: "Surface heat + drought impact",
-    n: 53,
-    where: "32 land-use areas, 19 vegetation, 2 road segments",
+    n: 52,
+    where: "32 land-use areas, 18 vegetation, 2 road segments",
     options: "Shade and summer care of green areas, drought-tolerant planting",
+  },
+  {
+    combo: "Flood exposure + drought impact",
+    n: 50,
+    where: "30 land-use areas, 20 vegetation",
+    options: "Planting that tolerates both wet and dry periods",
   },
   {
     combo: "Surface heat + low greenness",
@@ -59,15 +69,9 @@ const COMBOS = [
     options: "Trees and shade in hot, sealed places",
   },
   {
-    combo: "Flood exposure + drought impact",
-    n: 30,
-    where: "30 land-use areas",
-    options: "Planting that tolerates both wet and dry periods",
-  },
-  {
     combo: "Flood exposure + surface heat",
-    n: 27,
-    where: "17 land-use areas, 9 buildings, 1 road segment",
+    n: 39,
+    where: "17 land-use areas, 9 buildings, 8 pedestrian areas, 4 vegetation, 1 road segment",
     options: "Cooling that does not seal more ground: permeable and green surfaces",
   },
   {
@@ -78,8 +82,8 @@ const COMBOS = [
   },
   {
     combo: "Flood + heat + drought",
-    n: 1,
-    where: "1 land-use area",
+    n: 2,
+    where: "1 land-use area, 1 vegetation",
     options: "Case for a site visit",
   },
 ];
@@ -251,9 +255,9 @@ export function TurinFindings() {
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
           {t(
-            `155 of the ${num(TOTAL)} objects meet two or more criteria. Here one measure can address more than one problem. The options are indicative and need checking on site.`,
-            `155 dei ${num(TOTAL)} oggetti soddisfano due o più criteri. Qui un solo intervento può risolvere più di un problema. Le opzioni sono indicative e vanno verificate sul posto.`,
-            `155 des ${num(TOTAL)} objets remplissent deux critères ou plus. Ici, une seule mesure peut traiter plusieurs problèmes. Les options sont indicatives et doivent être vérifiées sur le terrain.`,
+            `187 of the ${num(TOTAL)} objects meet two or more criteria. Here one measure can address more than one problem. The options are indicative and need checking on site.`,
+            `187 dei ${num(TOTAL)} oggetti soddisfano due o più criteri. Qui un solo intervento può risolvere più di un problema. Le opzioni sono indicative e vanno verificate sul posto.`,
+            `187 des ${num(TOTAL)} objets remplissent deux critères ou plus. Ici, une seule mesure peut traiter plusieurs problèmes. Les options sont indicatives et doivent être vérifiées sur le terrain.`,
           )}
         </p>
       </div>

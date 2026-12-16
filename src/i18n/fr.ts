@@ -590,8 +590,8 @@ export const FR: Record<string, string> = {
   "Each value records when it was measured and whether it describes the object itself (measured) or its surroundings (context), so that it is read at the right scale.":
     "Chaque valeur indique quand elle a été mesurée et si elle décrit l'objet lui-même (mesurée) ou son environnement (contexte), pour être lue à la bonne échelle.",
   "Reduce river flood risk": "Réduire le risque d'inondation fluviale",
-  "Flood exposure from the official hazard maps: 308 objects exposed.":
-    "Exposition d'après les cartes officielles d'aléa : 308 objets exposés.",
+  "Flood exposure from the official hazard maps: 468 objects exposed, 433 of them on land.":
+    "Exposition d'après les cartes officielles d'aléa : 468 objets exposés, dont 433 hors de l'eau.",
   "Surface heat from the airborne thermal survey: 692 objects among the hottest by day.":
     "Chaleur de surface d'après le relevé thermique aérien : 692 objets parmi les plus chauds le jour.",
   "Prepare for drought": "Se préparer à la sécheresse",
@@ -599,11 +599,11 @@ export const FR: Record<string, string> = {
     "Stress de la végétation sur huit étés d'après Sentinel-2 : 639 objets touchés en 2025.",
   "Low summer greenness from PlanetScope: 109 objects.":
     "Faible verdure estivale d'après PlanetScope : 109 objets.",
-  "of 6,000 objects (26.5%) need attention in summer 2025":
-    "objets sur 6 000 (26,5 %) demandent de l'attention à l'été 2025",
-  "objects face two problems at once": "objets cumulent deux problèmes",
-  "objects left unassessed (567 with open satellite data alone)":
-    "objet non évalué (567 avec les seules données satellitaires ouvertes)",
+  "of 6,000 objects (28.6%) need attention in summer 2025":
+    "objets sur 6 000 (28,6 %) demandent de l'attention à l'été 2025",
+  "objects face two or more problems at once": "objets cumulent deux problèmes ou plus",
+  "pedestrian areas that open satellite data could check only for flood; the airborne survey checks them all":
+    "espaces piétons que les données satellitaires ouvertes ne pouvaient vérifier que pour l'inondation ; le levé aérien les vérifie tous",
   "Surface heat": "Chaleur de surface",
   "Among the hottest surfaces by day (airborne thermal survey)":
     "Parmi les surfaces les plus chaudes le jour (relevé thermique aérien)",
@@ -627,8 +627,8 @@ export const FR: Record<string, string> = {
   "drought impact": "l'impact de la sécheresse",
   "flood exposure and heat": "l'exposition aux inondations et la chaleur",
   "Surface heat + drought impact": "Chaleur de surface + impact de la sécheresse",
-  "32 land-use areas, 19 vegetation, 2 road segments":
-    "32 zones d'occupation du sol, 19 de végétation, 2 tronçons routiers",
+  "32 land-use areas, 18 vegetation, 2 road segments":
+    "32 zones d'occupation du sol, 18 de végétation, 2 tronçons routiers",
   "Shade and summer care of green areas, drought-tolerant planting":
     "Ombre et entretien estival des espaces verts, plantations résistantes à la sécheresse",
   "Surface heat + low greenness": "Chaleur de surface + faible verdure",
@@ -637,19 +637,19 @@ export const FR: Record<string, string> = {
   "Trees and shade in hot, sealed places":
     "Arbres et ombre dans les lieux chauds et imperméabilisés",
   "Flood exposure + drought impact": "Exposition aux inondations + impact de la sécheresse",
-  "30 land-use areas": "30 zones d'occupation du sol",
+  "30 land-use areas, 20 vegetation": "30 zones d'occupation du sol, 20 de végétation",
   "Planting that tolerates both wet and dry periods":
     "Plantations tolérant à la fois les périodes humides et sèches",
   "Flood exposure + surface heat": "Exposition aux inondations + chaleur de surface",
-  "17 land-use areas, 9 buildings, 1 road segment":
-    "17 zones d'occupation du sol, 9 bâtiments, 1 tronçon routier",
+  "17 land-use areas, 9 buildings, 8 pedestrian areas, 4 vegetation, 1 road segment":
+    "17 zones d'occupation du sol, 9 bâtiments, 8 espaces piétons, 4 de végétation, 1 tronçon routier",
   "Cooling that does not seal more ground: permeable and green surfaces":
     "Rafraîchir sans imperméabiliser davantage : surfaces perméables et végétalisées",
   "Flood exposure + low greenness": "Exposition aux inondations + faible verdure",
   "3 land-use areas, 1 road segment": "3 zones d'occupation du sol, 1 tronçon routier",
   "Removing sealed surfaces in the flood zone": "Désimperméabiliser en zone inondable",
   "Flood + heat + drought": "Inondation + chaleur + sécheresse",
-  "1 land-use area": "1 zone d'occupation du sol",
+  "1 land-use area, 1 vegetation": "1 zone d'occupation du sol, 1 de végétation",
   "Case for a site visit": "Cas à vérifier sur le terrain",
   "Po drought": "Sécheresse du Pô",
   "Green spring, then July heat": "Printemps vert, puis chaleur de juillet",

@@ -277,8 +277,8 @@ export const IT: Record<string, string> = {
   "Each value records when it was measured and whether it describes the object itself (measured) or its surroundings (context), so that it is read at the right scale.":
     "Ogni valore registra quando è stato misurato e se descrive l'oggetto stesso (misurato) o il suo intorno (contesto), così da leggerlo alla scala giusta.",
   "Reduce river flood risk": "Ridurre il rischio di alluvione fluviale",
-  "Flood exposure from the official hazard maps: 308 objects exposed.":
-    "Esposizione dalle mappe ufficiali di pericolosità: 308 oggetti esposti.",
+  "Flood exposure from the official hazard maps: 468 objects exposed, 433 of them on land.":
+    "Esposizione dalle mappe ufficiali di pericolosità: 468 oggetti esposti, 433 dei quali sulla terraferma.",
   "Surface heat from the airborne thermal survey: 692 objects among the hottest by day.":
     "Calore superficiale dal rilievo termico aereo: 692 oggetti tra i più caldi di giorno.",
   "Prepare for drought": "Prepararsi alla siccità",
@@ -286,11 +286,11 @@ export const IT: Record<string, string> = {
     "Stress della vegetazione in otto estati da Sentinel-2: 639 oggetti colpiti nel 2025.",
   "Low summer greenness from PlanetScope: 109 objects.":
     "Poco verde in estate da PlanetScope: 109 oggetti.",
-  "of 6,000 objects (26.5%) need attention in summer 2025":
-    "oggetti su 6.000 (26,5%) richiedono attenzione nell'estate 2025",
-  "objects face two problems at once": "oggetti hanno due problemi insieme",
-  "objects left unassessed (567 with open satellite data alone)":
-    "oggetti non valutati (567 con i soli dati satellitari aperti)",
+  "of 6,000 objects (28.6%) need attention in summer 2025":
+    "oggetti su 6.000 (28,6%) richiedono attenzione nell'estate 2025",
+  "objects face two or more problems at once": "oggetti hanno due o più problemi insieme",
+  "pedestrian areas that open satellite data could check only for flood; the airborne survey checks them all":
+    "aree pedonali che i dati satellitari aperti potevano verificare solo per le alluvioni; il rilievo aereo le verifica tutte",
   "Surface heat": "Calore superficiale",
   "Among the hottest surfaces by day (airborne thermal survey)":
     "Tra le superfici più calde di giorno (rilievo termico aereo)",
@@ -314,8 +314,8 @@ export const IT: Record<string, string> = {
   "drought impact": "impatto della siccità",
   "flood exposure and heat": "esposizione alle alluvioni e calore",
   "Surface heat + drought impact": "Calore superficiale + impatto della siccità",
-  "32 land-use areas, 19 vegetation, 2 road segments":
-    "32 aree di uso del suolo, 19 di vegetazione, 2 tratti stradali",
+  "32 land-use areas, 18 vegetation, 2 road segments":
+    "32 aree di uso del suolo, 18 di vegetazione, 2 tratti stradali",
   "Shade and summer care of green areas, drought-tolerant planting":
     "Ombra e cura estiva delle aree verdi, piante resistenti alla siccità",
   "Surface heat + low greenness": "Calore superficiale + poco verde",
@@ -323,12 +323,12 @@ export const IT: Record<string, string> = {
     "16 edifici, 10 aree di uso del suolo, 9 aree pedonali, 5 tratti stradali",
   "Trees and shade in hot, sealed places": "Alberi e ombra nei luoghi caldi e impermeabili",
   "Flood exposure + drought impact": "Esposizione alle alluvioni + impatto della siccità",
-  "30 land-use areas": "30 aree di uso del suolo",
+  "30 land-use areas, 20 vegetation": "30 aree di uso del suolo, 20 di vegetazione",
   "Planting that tolerates both wet and dry periods":
     "Piante che tollerano sia periodi umidi sia secchi",
   "Flood exposure + surface heat": "Esposizione alle alluvioni + calore superficiale",
-  "17 land-use areas, 9 buildings, 1 road segment":
-    "17 aree di uso del suolo, 9 edifici, 1 tratto stradale",
+  "17 land-use areas, 9 buildings, 8 pedestrian areas, 4 vegetation, 1 road segment":
+    "17 aree di uso del suolo, 9 edifici, 8 aree pedonali, 4 di vegetazione, 1 tratto stradale",
   "Cooling that does not seal more ground: permeable and green surfaces":
     "Raffrescamento senza impermeabilizzare altro suolo: superfici permeabili e verdi",
   "Flood exposure + low greenness": "Esposizione alle alluvioni + poco verde",
@@ -336,7 +336,7 @@ export const IT: Record<string, string> = {
   "Removing sealed surfaces in the flood zone":
     "Rimuovere superfici impermeabili nella zona alluvionabile",
   "Flood + heat + drought": "Alluvione + calore + siccità",
-  "1 land-use area": "1 area di uso del suolo",
+  "1 land-use area, 1 vegetation": "1 area di uso del suolo, 1 di vegetazione",
   "Case for a site visit": "Caso da verificare con un sopralluogo",
   "Po drought": "Siccità del Po",
   "Green spring, then July heat": "Primavera verde, poi caldo di luglio",

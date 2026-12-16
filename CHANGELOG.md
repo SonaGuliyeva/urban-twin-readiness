@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 (December 2026)
+
+- Turin worked example: flood exposure is now evaluated for every object class, including vegetation objects and pedestrian areas, as in the updated screening of the doctoral thesis. 1,719 of 6,000 objects (28.6%) need attention in summer 2025, 468 lie in the official flood scenario (433 of them on land) and 187 meet two or more criteria. The 3D view, the findings and the table of problems that occur together are updated.
+
 ## 1.0.0 (December 2026), first release
 
 - Thirteen environmental objectives, six of them active (floods, droughts, urban heat and the urban water cycle), with the satellite contribution of each shown as Direct, Indirect or Partial.

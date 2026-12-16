@@ -110,16 +110,17 @@ export const TURIN_SUMMARY = {
 
 /**
  * The same four checks applied to every object of the city model (thesis Chapter 3, Table 3-2).
- * 2025: airborne thermal at 1 m resolves every object, so none is left unassessed.
- * 2022: open 30 m thermal data; objects smaller than one pixel could not be assessed for heat.
+ * Flood exposure is evaluated for every class, so no object is left unassessed in either year.
+ * 2025: airborne thermal at 1 m resolves every object for heat.
+ * 2022: open 30 m thermal data; 567 pedestrian areas could be checked only for flood exposure.
  */
 export const OBJECT_SUMMARY = {
   objectCount: 6000,
   classes: 7,
-  flaggedCount: 1592,
-  flaggedPct: 26.5,
+  flaggedCount: 1719,
+  flaggedPct: 28.6,
   notAssessed: 0,
-  reference2022: { flaggedCount: 1869, flaggedPct: 31.2, notAssessed: 567 },
+  reference2022: { flaggedCount: 1990, flaggedPct: 33.2, notAssessed: 0, floodOnly: 567 },
   years: "2018-2025",
   anomalousSummers: [2022, 2025],
 };
