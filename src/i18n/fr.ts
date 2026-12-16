@@ -597,10 +597,10 @@ export const FR: Record<string, string> = {
   "Prepare for drought": "Se préparer à la sécheresse",
   "Stress of vegetation over eight summers from Sentinel-2: 639 objects affected in 2025.":
     "Stress de la végétation sur huit étés d'après Sentinel-2 : 639 objets touchés en 2025.",
-  "Low summer greenness from PlanetScope: 109 objects.":
-    "Faible verdure estivale d'après PlanetScope : 109 objets.",
-  "of 6,000 objects (28.6%) need attention in summer 2025":
-    "objets sur 6 000 (28,6 %) demandent de l'attention à l'été 2025",
+  "Low summer greenness from PlanetScope: 87 objects.":
+    "Faible verdure estivale d'après PlanetScope : 87 objets.",
+  "of 6,000 objects (28.4%) need attention in summer 2025":
+    "objets sur 6 000 (28,4 %) demandent de l'attention à l'été 2025",
   "objects face two or more problems at once": "objets cumulent deux problèmes ou plus",
   "pedestrian areas that open satellite data could check only for flood; the airborne survey checks them all":
     "espaces piétons que les données satellitaires ouvertes ne pouvaient vérifier que pour l'inondation ; le levé aérien les vérifie tous",
@@ -632,8 +632,8 @@ export const FR: Record<string, string> = {
   "Shade and summer care of green areas, drought-tolerant planting":
     "Ombre et entretien estival des espaces verts, plantations résistantes à la sécheresse",
   "Surface heat + low greenness": "Chaleur de surface + faible verdure",
-  "16 buildings, 10 land-use areas, 9 pedestrian areas, 5 road segments":
-    "16 bâtiments, 10 zones d'occupation du sol, 9 espaces piétons, 5 tronçons routiers",
+  "16 buildings, 7 pedestrian areas, 5 road segments, 4 land-use areas":
+    "16 bâtiments, 7 espaces piétons, 5 tronçons routiers, 4 zones d'occupation du sol",
   "Trees and shade in hot, sealed places":
     "Arbres et ombre dans les lieux chauds et imperméabilisés",
   "Flood exposure + drought impact": "Exposition aux inondations + impact de la sécheresse",

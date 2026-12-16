@@ -117,8 +117,8 @@ export const TURIN_SUMMARY = {
 export const OBJECT_SUMMARY = {
   objectCount: 6000,
   classes: 7,
-  flaggedCount: 1719,
-  flaggedPct: 28.6,
+  flaggedCount: 1705,
+  flaggedPct: 28.4,
   notAssessed: 0,
   reference2022: { flaggedCount: 1990, flaggedPct: 33.2, notAssessed: 0, floodOnly: 567 },
   years: "2018-2025",

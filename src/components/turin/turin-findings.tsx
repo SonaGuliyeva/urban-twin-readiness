@@ -11,8 +11,8 @@ import { useT } from "@/i18n";
 const TOTAL = 6000;
 
 const STATS = [
-  { value: "1,719", label: "of 6,000 objects (28.6%) need attention in summer 2025" },
-  { value: "187", label: "objects face two or more problems at once" },
+  { value: "1,705", label: "of 6,000 objects (28.4%) need attention in summer 2025" },
+  { value: "179", label: "objects face two or more problems at once" },
   {
     value: "567",
     label:
@@ -36,15 +36,15 @@ const BY_CRITERION = [
     n: 468,
     note: "At least 10% of the object inside the official medium-probability flood scenario",
   },
-  { name: "Low summer greenness", n: 109, note: "Little vegetation in August (PlanetScope, 3 m)" },
+  { name: "Low summer greenness", n: 87, note: "Little vegetation in August (PlanetScope, 3 m)" },
 ];
 
 const BY_CLASS = [
   { name: "Bridges", n: 5, flagged: 4, main: "flood exposure" },
   { name: "Water bodies", n: 39, flagged: 31, main: "flood exposure" },
   { name: "Road segments", n: 82, flagged: 50, main: "surface heat" },
-  { name: "Land-use areas", n: 1800, flagged: 677, main: "drought impact" },
-  { name: "Pedestrian areas", n: 828, flagged: 311, main: "surface heat" },
+  { name: "Land-use areas", n: 1800, flagged: 670, main: "drought impact" },
+  { name: "Pedestrian areas", n: 828, flagged: 304, main: "surface heat" },
   { name: "Vegetation", n: 1258, flagged: 419, main: "drought impact" },
   { name: "Buildings", n: 1988, flagged: 227, main: "flood exposure and heat" },
 ];
@@ -63,16 +63,16 @@ const COMBOS = [
     options: "Planting that tolerates both wet and dry periods",
   },
   {
-    combo: "Surface heat + low greenness",
-    n: 40,
-    where: "16 buildings, 10 land-use areas, 9 pedestrian areas, 5 road segments",
-    options: "Trees and shade in hot, sealed places",
-  },
-  {
     combo: "Flood exposure + surface heat",
     n: 39,
     where: "17 land-use areas, 9 buildings, 8 pedestrian areas, 4 vegetation, 1 road segment",
     options: "Cooling that does not seal more ground: permeable and green surfaces",
+  },
+  {
+    combo: "Surface heat + low greenness",
+    n: 32,
+    where: "16 buildings, 7 pedestrian areas, 5 road segments, 4 land-use areas",
+    options: "Trees and shade in hot, sealed places",
   },
   {
     combo: "Flood exposure + low greenness",
@@ -255,9 +255,9 @@ export function TurinFindings() {
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
           {t(
-            `187 of the ${num(TOTAL)} objects meet two or more criteria. Here one measure can address more than one problem. The options are indicative and need checking on site.`,
-            `187 dei ${num(TOTAL)} oggetti soddisfano due o più criteri. Qui un solo intervento può risolvere più di un problema. Le opzioni sono indicative e vanno verificate sul posto.`,
-            `187 des ${num(TOTAL)} objets remplissent deux critères ou plus. Ici, une seule mesure peut traiter plusieurs problèmes. Les options sont indicatives et doivent être vérifiées sur le terrain.`,
+            `179 of the ${num(TOTAL)} objects meet two or more criteria. Here one measure can address more than one problem. The options are indicative and need checking on site.`,
+            `179 dei ${num(TOTAL)} oggetti soddisfano due o più criteri. Qui un solo intervento può risolvere più di un problema. Le opzioni sono indicative e vanno verificate sul posto.`,
+            `179 des ${num(TOTAL)} objets remplissent deux critères ou plus. Ici, une seule mesure peut traiter plusieurs problèmes. Les options sont indicatives et doivent être vérifiées sur le terrain.`,
           )}
         </p>
       </div>

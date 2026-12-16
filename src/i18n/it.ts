@@ -284,10 +284,10 @@ export const IT: Record<string, string> = {
   "Prepare for drought": "Prepararsi alla siccità",
   "Stress of vegetation over eight summers from Sentinel-2: 639 objects affected in 2025.":
     "Stress della vegetazione in otto estati da Sentinel-2: 639 oggetti colpiti nel 2025.",
-  "Low summer greenness from PlanetScope: 109 objects.":
-    "Poco verde in estate da PlanetScope: 109 oggetti.",
-  "of 6,000 objects (28.6%) need attention in summer 2025":
-    "oggetti su 6.000 (28,6%) richiedono attenzione nell'estate 2025",
+  "Low summer greenness from PlanetScope: 87 objects.":
+    "Poco verde in estate da PlanetScope: 87 oggetti.",
+  "of 6,000 objects (28.4%) need attention in summer 2025":
+    "oggetti su 6.000 (28,4%) richiedono attenzione nell'estate 2025",
   "objects face two or more problems at once": "oggetti hanno due o più problemi insieme",
   "pedestrian areas that open satellite data could check only for flood; the airborne survey checks them all":
     "aree pedonali che i dati satellitari aperti potevano verificare solo per le alluvioni; il rilievo aereo le verifica tutte",
@@ -319,8 +319,8 @@ export const IT: Record<string, string> = {
   "Shade and summer care of green areas, drought-tolerant planting":
     "Ombra e cura estiva delle aree verdi, piante resistenti alla siccità",
   "Surface heat + low greenness": "Calore superficiale + poco verde",
-  "16 buildings, 10 land-use areas, 9 pedestrian areas, 5 road segments":
-    "16 edifici, 10 aree di uso del suolo, 9 aree pedonali, 5 tratti stradali",
+  "16 buildings, 7 pedestrian areas, 5 road segments, 4 land-use areas":
+    "16 edifici, 7 aree pedonali, 5 tratti stradali, 4 aree di uso del suolo",
   "Trees and shade in hot, sealed places": "Alberi e ombra nei luoghi caldi e impermeabili",
   "Flood exposure + drought impact": "Esposizione alle alluvioni + impatto della siccità",
   "30 land-use areas, 20 vegetation": "30 aree di uso del suolo, 20 di vegetazione",

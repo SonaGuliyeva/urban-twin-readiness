@@ -110,7 +110,7 @@ const OBJECTIVES = [
   },
   {
     t: "Expand green and blue infrastructure",
-    d: "Low summer greenness from PlanetScope: 109 objects.",
+    d: "Low summer greenness from PlanetScope: 87 objects.",
   },
 ];
 
